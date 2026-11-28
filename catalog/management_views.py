@@ -9,57 +9,101 @@ Django's built-in admin site.
 
 from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404, render
-
+from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.shortcuts import redirect
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_safe
 
 from .forms import CategoryForm, CatalogItemForm
 from django.core.paginator import Paginator
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.db.models.deletion import ProtectedError
-from core.models import UserProfile
+from core.models import StudentRegistrationRequest, UserProfile
 from core.permissions import role_required
 from .models import Category, CatalogItem
 
 
 @role_required(UserProfile.Role.ADMIN)
+@require_safe
 def management_dashboard(request):
     """
-    Display the Administrator-only catalogue dashboard.
+    Display TaskFlow's centralized administration dashboard.
 
-    Statistics are calculated directly from the database.
+    Provide real-time database statistics for catalogue
+    management, registered accounts and student registration
+    requests without duplicating administrative functionality.
     """
 
-    # Count all catalogue items.
-    total_items = CatalogItem.objects.count()
+    # Inactive administrators must not access the dashboard.
+    if not request.user.is_active:
+        raise PermissionDenied(
+            "An active administrator account is required."
+        )
 
-    # Count items that are active and available.
-    available_items = CatalogItem.objects.filter(
-        is_active=True,
-        is_available=True
-    ).count()
+    # Retrieve catalogue statistics in a single aggregate query.
+    catalogue_statistics = CatalogItem.objects.aggregate(
+        total_items=Count("pk"),
+        available_items=Count(
+            "pk",
+            filter=Q(
+                is_active=True,
+                is_available=True
+            )
+        )
+    )
 
-    # Count catalogue categories and subcategories.
+    # Include both categories and their subcategories.
     total_categories = Category.objects.count()
 
-    # Count registered user accounts.
+    # Retrieve account statistics in a single aggregate query.
     User = get_user_model()
-    total_users = User.objects.count()
 
-    # Retrieve the six most recently created items.
+    account_statistics = User.objects.aggregate(
+        total_users=Count("pk"),
+        active_users=Count(
+            "pk",
+            filter=Q(is_active=True)
+        ),
+        inactive_users=Count(
+            "pk",
+            filter=Q(is_active=False)
+        )
+    )
+
+    # Count student applications awaiting administrator review.
+    pending_registrations = (
+        StudentRegistrationRequest.objects.filter(
+            status=StudentRegistrationRequest.Status.PENDING
+        ).count()
+    )
+
+    # Retrieve recent catalogue items and their categories
+    # without issuing additional category queries per item.
     recent_items = (
         CatalogItem.objects
         .select_related("category")
         .order_by("-created_at", "-pk")[:6]
     )
 
+    # Preserve existing context keys for compatibility
+    # with the current template and regression tests.
     context = {
-        "page_title": "Catalogue Management",
-        "total_items": total_items,
-        "available_items": available_items,
+        "page_title": "Administration Overview",
+
+        # Catalogue statistics.
+        "total_items": catalogue_statistics["total_items"],
+        "available_items": catalogue_statistics["available_items"],
         "total_categories": total_categories,
-        "total_users": total_users,
+
+        # Registered account statistics.
+        "total_users": account_statistics["total_users"],
+        "active_users": account_statistics["active_users"],
+        "inactive_users": account_statistics["inactive_users"],
+
+        # Registration management statistics.
+        "pending_registrations": pending_registrations,
+
+        # Recent catalogue activity.
         "recent_items": recent_items,
     }
 

@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-    Catalogue Management | TaskFlow
+    Administration Overview | TaskFlow
 {% endblock %}
 
 {% block page_class %}
@@ -11,208 +11,615 @@
 {% endblock %}
 
 {% block extra_css %}
+    {{ block.super }}
     <link
         rel="stylesheet"
-        href="{% static 'css/catalog-management.css' %}"
+        href="{% static 'css/admin-dashboard.css' %}"
     >
 {% endblock %}
 
 {% block content %}
 
-    <!-- Administration page header -->
-    <header class="tf-admin-header">
+<div class="container tf-admin-dashboard">
 
-        <div class="tf-admin-header-copy">
-            <p class="tf-admin-eyebrow">
+    <!-- Central administration overview. -->
+    <header class="ad-hero">
+
+        <div class="ad-hero-copy">
+
+            <p class="ad-eyebrow">
                 TASKFLOW / ADMINISTRATION
             </p>
 
-            <h1>Catalogue Management</h1>
+            <h1>Administration Overview</h1>
 
-            <p class="tf-admin-description">
-                Oversee career services, workshops,
-                catalogue categories and platform activity
-                from one central workspace.
+            <p class="ad-hero-description">
+                Manage your Career Services catalogue,
+                registered accounts and student applications
+                from one centralized workspace.
             </p>
 
-            <!-- Primary administration actions -->
-            <div class="catalog-admin-hero-actions d-flex flex-wrap gap-3 mt-4">
+            <div class="ad-actions">
 
-            <a
-                href="{% url 'catalog_management:category_create' %}"
-                class="btn btn-warning fw-semibold px-4 py-2"
-            >
-                <span aria-hidden="true">+</span>
-                Create Category
-            </a>
+                <a
+                    href="{% url 'registration_management:request_list' %}"
+                    class="ad-button ad-button-hero"
+                >
+                    Review Registrations
+                </a>
 
-            <a
-                href="{% url 'catalog_management:category_list' %}"
-                class="btn btn-outline-light fw-semibold px-4 py-2"
-            >
-                Manage Categories
-            </a>
+                <a
+                    href="{% url 'user_management:user_list' %}"
+                    class="ad-button ad-button-hero-secondary"
+                >
+                    Manage Users
+                </a>
 
             </div>
 
         </div>
 
-        <div class="tf-admin-header-label">
-            <span class="tf-admin-status-dot"
+        <div class="ad-admin-label">
+            <span class="ad-status-dot"
                   aria-hidden="true"></span>
             Administrator workspace
         </div>
 
     </header>
 
-    <!-- Catalogue summary -->
+    <!-- Account statistics and outstanding applications. -->
     <section
-        class="tf-admin-overview"
-        aria-labelledby="catalogue-overview-heading"
+        class="ad-section"
+        aria-labelledby="account-overview-heading"
     >
 
-        <div class="tf-admin-section-heading">
+        <div class="ad-section-heading">
+
             <div>
-                <h2 id="catalogue-overview-heading">
-                    Catalogue Overview
+                <h2 id="account-overview-heading">
+                    Account Overview
                 </h2>
+
                 <p>
-                    A snapshot of your catalogue and platform.
+                    Registered accounts and applications
+                    awaiting administrative review.
                 </p>
             </div>
+
         </div>
 
         <div class="row g-3">
 
             <div class="col-12 col-sm-6 col-xl-3">
-                <article class="tf-admin-stat-card">
-                    <span class="tf-admin-stat-label">
-                        Total Items
-                    </span>
 
-                    <strong class="tf-admin-stat-value">
-                        {{ total_items|default:"0" }}
-                    </strong>
+                <article class="ad-stat-card">
 
-                    <span class="tf-admin-stat-description">
-                        Catalogue entries
-                    </span>
-                </article>
-            </div>
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <article class="tf-admin-stat-card">
-                    <span class="tf-admin-stat-label">
-                        Available Items
-                    </span>
-
-                    <strong class="tf-admin-stat-value">
-                        {{ available_items|default:"0" }}
-                    </strong>
-
-                    <span class="tf-admin-stat-description">
-                        Active and available
-                    </span>
-                </article>
-            </div>
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <article class="tf-admin-stat-card">
-                    <span class="tf-admin-stat-label">
-                        Categories
-                    </span>
-
-                    <strong class="tf-admin-stat-value">
-                        {{ total_categories|default:"0" }}
-                    </strong>
-
-                    <span class="tf-admin-stat-description">
-                        Catalogue classifications
-                    </span>
-                </article>
-            </div>
-
-            <div class="col-12 col-sm-6 col-xl-3">
-                <article class="tf-admin-stat-card">
-                    <span class="tf-admin-stat-label">
+                    <span class="ad-stat-label">
                         Registered Users
                     </span>
 
-                    <strong class="tf-admin-stat-value">
-                        {{ total_users|default:"0" }}
+                    <strong class="ad-stat-value">
+                        {{ total_users }}
                     </strong>
 
-                    <span class="tf-admin-stat-description">
-                        Platform accounts
+                    <span class="ad-stat-description">
+                        All platform accounts
                     </span>
+
+                    <a href="{% url 'user_management:user_list' %}"
+                       class="ad-text-link">
+                        View users
+                        <span aria-hidden="true">&#8594;</span>
+                    </a>
+
                 </article>
+
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <article class="ad-stat-card ad-stat-success">
+
+                    <span class="ad-stat-label">
+                        Active Accounts
+                    </span>
+
+                    <strong class="ad-stat-value">
+                        {{ active_users }}
+                    </strong>
+
+                    <span class="ad-stat-description">
+                        Enabled for authentication
+                    </span>
+
+                    <a href="{% url 'user_management:user_list' %}?status=active"
+                       class="ad-text-link">
+                        View active accounts
+                        <span aria-hidden="true">&#8594;</span>
+                    </a>
+
+                </article>
+
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <article class="ad-stat-card">
+
+                    <span class="ad-stat-label">
+                        Inactive Accounts
+                    </span>
+
+                    <strong class="ad-stat-value">
+                        {{ inactive_users }}
+                    </strong>
+
+                    <span class="ad-stat-description">
+                        Authentication disabled
+                    </span>
+
+                    <a href="{% url 'user_management:user_list' %}?status=inactive"
+                       class="ad-text-link">
+                        View inactive accounts
+                        <span aria-hidden="true">&#8594;</span>
+                    </a>
+
+                </article>
+
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+
+                <article class="ad-stat-card
+                    {% if pending_registrations %}
+                        ad-stat-attention
+                    {% endif %}">
+
+                    <span class="ad-stat-label">
+                        Pending Registrations
+                    </span>
+
+                    <strong class="ad-stat-value">
+                        {{ pending_registrations }}
+                    </strong>
+
+                    <span class="ad-stat-description">
+                        {% if pending_registrations %}
+                            Awaiting administrator review
+                        {% else %}
+                            No applications awaiting review
+                        {% endif %}
+                    </span>
+
+                    <a href="{% url 'registration_management:request_list' %}"
+                       class="ad-text-link">
+                        Review applications
+                        <span aria-hidden="true">&#8594;</span>
+                    </a>
+
+                </article>
+
             </div>
 
         </div>
 
     </section>
 
-    <!-- Recent catalogue activity -->
+    <!-- Centralized links to existing administration modules. -->
     <section
-        class="tf-admin-recent"
+        class="ad-section"
+        aria-labelledby="management-modules-heading"
+    >
+
+        <div class="ad-section-heading">
+
+            <div>
+
+                <h2 id="management-modules-heading">
+                    Management Modules
+                </h2>
+
+                <p>
+                    Access dedicated administrative tools.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="row g-3">
+
+            <!-- Catalogue management module. -->
+            <div class="col-12 col-lg-4">
+
+                <article class="ad-module">
+
+                    <div class="ad-module-heading">
+
+                        <span class="ad-module-number"
+                              aria-hidden="true">
+                            01
+                        </span>
+
+                        <span class="ad-module-label">
+                            Catalogue
+                        </span>
+
+                    </div>
+
+                    <h3>Catalogue Management</h3>
+
+                    <p>
+                        Manage career services, workshops,
+                        pricing, images, availability and
+                        catalogue classifications.
+                    </p>
+
+                    <div class="ad-module-links">
+
+                        <a href="{% url 'catalog_management:item_list' %}">
+                            Manage Items
+                            <span aria-hidden="true">&#8594;</span>
+                        </a>
+
+                        <a href="{% url 'catalog_management:category_list' %}">
+                            Manage Categories
+                            <span aria-hidden="true">&#8594;</span>
+                        </a>
+
+                        <a href="{% url 'catalog_management:item_create' %}">
+                            Create Item
+                            <span aria-hidden="true">+</span>
+                        </a>
+
+                        <a href="{% url 'catalog_management:category_create' %}">
+                            Create Category
+                            <span aria-hidden="true">+</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- User administration module. -->
+            <div class="col-12 col-lg-4">
+
+                <article class="ad-module">
+
+                    <div class="ad-module-heading">
+
+                        <span class="ad-module-number"
+                              aria-hidden="true">
+                            02
+                        </span>
+
+                        <span class="ad-module-label">
+                            Identity and access
+                        </span>
+
+                    </div>
+
+                    <h3>User Administration</h3>
+
+                    <p>
+                        Manage registered accounts, application
+                        roles, workspace access and account
+                        lifecycle operations.
+                    </p>
+
+                    <div class="ad-module-links">
+
+                        <a href="{% url 'user_management:user_list' %}">
+                            Manage Users
+                            <span aria-hidden="true">&#8594;</span>
+                        </a>
+
+                        <a href="{% url 'user_management:user_create' %}">
+                            Create User
+                            <span aria-hidden="true">+</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- Student registration review module. -->
+            <div class="col-12 col-lg-4">
+
+                <article class="ad-module">
+
+                    <div class="ad-module-heading">
+
+                        <span class="ad-module-number"
+                              aria-hidden="true">
+                            03
+                        </span>
+
+                        <span class="ad-module-label">
+                            Registration
+                        </span>
+
+                    </div>
+
+                    <h3>Registration Requests</h3>
+
+                    <p>
+                        Review student applications and manage
+                        approval decisions before granting
+                        access to registered accounts.
+                    </p>
+
+                    <div class="ad-module-links">
+
+                        <a href="{% url 'registration_management:request_list' %}">
+                            Review Requests
+                            <span aria-hidden="true">&#8594;</span>
+                        </a>
+
+                    </div>
+
+                    <div class="ad-registration-note">
+
+                        {% if pending_registrations %}
+
+                            <strong>
+                                {{ pending_registrations }}
+                                pending request{{ pending_registrations|pluralize }}
+                            </strong>
+
+                            <span>
+                                Administrative review required.
+                            </span>
+
+                        {% else %}
+
+                            <strong>All caught up</strong>
+
+                            <span>No pending applications.</span>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Preserve the existing catalogue overview functionality. -->
+    <section
+        class="ad-section"
+        aria-labelledby="catalogue-overview-heading"
+    >
+
+        <div class="ad-section-heading">
+
+            <div>
+
+                <h2 id="catalogue-overview-heading">
+                    Catalogue Overview
+                </h2>
+
+                <p>
+                    Current catalogue inventory and
+                    administrative availability.
+                </p>
+
+            </div>
+
+            <a href="{% url 'catalog_management:item_list' %}"
+               class="ad-button ad-button-secondary">
+                View Catalogue Items
+            </a>
+
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-sm-4">
+
+                <article class="ad-stat-card">
+
+                    <span class="ad-stat-label">
+                        Total Items
+                    </span>
+
+                    <strong class="ad-stat-value">
+                        {{ total_items }}
+                    </strong>
+
+                    <span class="ad-stat-description">
+                        All catalogue entries
+                    </span>
+
+                </article>
+
+            </div>
+
+            <div class="col-12 col-sm-4">
+
+                <article class="ad-stat-card ad-stat-success">
+
+                    <span class="ad-stat-label">
+                        Available Items
+                    </span>
+
+                    <strong class="ad-stat-value">
+                        {{ available_items }}
+                    </strong>
+
+                    <span class="ad-stat-description">
+                        Active and available flags enabled
+                    </span>
+
+                </article>
+
+            </div>
+
+            <div class="col-12 col-sm-4">
+
+                <article class="ad-stat-card">
+
+                    <span class="ad-stat-label">
+                        Categories
+                    </span>
+
+                    <strong class="ad-stat-value">
+                        {{ total_categories }}
+                    </strong>
+
+                    <span class="ad-stat-description">
+                        Categories and subcategories
+                    </span>
+
+                </article>
+
+            </div>
+
+        </div>
+
+        <p class="ad-availability-note">
+            Public item visibility also depends on the
+            availability of its category hierarchy.
+        </p>
+
+    </section>
+
+    <!-- Display recent catalogue entries using genuine data. -->
+    <section
+        class="ad-section"
         aria-labelledby="recent-catalogue-heading"
     >
 
-        <div class="tf-admin-section-heading">
+        <div class="ad-section-heading">
+
             <div>
+
                 <h2 id="recent-catalogue-heading">
                     Recent Catalogue Items
                 </h2>
 
                 <p>
-                    Your most recently added catalogue entries.
+                    Up to six of the most recently
+                    created catalogue entries.
                 </p>
+
             </div>
+
+            <a href="{% url 'catalog_management:item_create' %}"
+               class="ad-button ad-button-primary">
+                + Create Item
+            </a>
+
         </div>
 
-        <div class="tf-admin-table-panel">
+        <div class="ad-table-panel">
 
             {% if recent_items %}
 
-                <div class="table-responsive">
+                <div class="table-responsive"
+                     role="region"
+                     aria-label="Recent catalogue items"
+                     tabindex="0">
 
-                    <table class="table tf-admin-table">
+                    <table class="table ad-table">
+
+                        <caption class="visually-hidden">
+                            Recently created catalogue entries
+                            and their administrative status.
+                        </caption>
+
                         <thead>
                             <tr>
                                 <th scope="col">Item</th>
                                 <th scope="col">Category</th>
                                 <th scope="col">Availability</th>
+                                <th scope="col">Created</th>
+                                <th scope="col">Action</th>
                             </tr>
                         </thead>
 
                         <tbody>
+
                             {% for item in recent_items %}
+
                                 <tr>
-                                    <td>{{ item.name }}</td>
-                                    <td>{{ item.category.name }}</td>
+
+                                    <th scope="row">
+                                        {{ item.name }}
+                                    </th>
+
                                     <td>
-                                        {% if item.is_active and item.is_available %}
-                                            Available
-                                        {% else %}
-                                            Unavailable
-                                        {% endif %}
+                                        {{ item.category.name }}
                                     </td>
+
+                                    <td>
+
+                                        {% if item.is_active and item.is_available %}
+
+                                            <span class="ad-item-status ad-item-available">
+                                                Available
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="ad-item-status ad-item-unavailable">
+                                                Unavailable
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+                                        <time datetime="{{ item.created_at|date:'c' }}">
+                                            {{ item.created_at|date:"M j, Y" }}
+                                        </time>
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="{% url 'catalog_management:item_edit' item.pk %}"
+                                            class="ad-text-link"
+                                            aria-label="Edit {{ item.name }}"
+                                        >
+                                            Edit
+                                        </a>
+                                    </td>
+
                                 </tr>
+
                             {% endfor %}
+
                         </tbody>
+
                     </table>
 
                 </div>
 
             {% else %}
 
-                <div class="tf-admin-empty-state">
+                <div class="ad-empty-state">
+
                     <h3>No catalogue items yet</h3>
 
                     <p>
-                        Catalogue entries will appear here
-                        once they have been added.
+                        Recently created catalogue entries
+                        will appear here.
                     </p>
+
+                    <a href="{% url 'catalog_management:item_create' %}"
+                       class="ad-button ad-button-primary">
+                        Create First Item
+                    </a>
+
                 </div>
 
             {% endif %}
@@ -220,6 +627,19 @@
         </div>
 
     </section>
+
+    <!-- Explain the boundary of application administration. -->
+    <aside class="ad-security-note">
+
+        <strong>Authorized administration workspace</strong>
+
+        <p>
+            Management operations are independently protected
+            by server-side authorization. Sensitive account
+            operations require additional confirmation.
+        </p>
+
+    </aside>
 
 </div>
 

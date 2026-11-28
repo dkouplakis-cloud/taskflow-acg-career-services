@@ -1,0 +1,654 @@
+
+/* ==========================================================
+   TASKFLOW — CENTRAL ADMINISTRATION DASHBOARD
+   Responsive account, catalogue and registration overview.
+   ========================================================== */
+
+
+/* 1. Page-scoped light theme tokens. */
+
+.tf-admin-dashboard {
+    --ad-surface: #ffffff;
+    --ad-subtle: #f1f5f9;
+    --ad-text: #172033;
+    --ad-muted: #526176;
+    --ad-border: #cbd5e1;
+    --ad-control-border: #64748b;
+    --ad-accent: #1d4ed8;
+    --ad-focus: #2563eb;
+
+    --ad-success-bg: #dcfce7;
+    --ad-success-text: #166534;
+    --ad-success-border: #15803d;
+
+    --ad-warning-bg: #fff7e6;
+    --ad-warning-text: #854d0e;
+    --ad-warning-border: #b45309;
+
+    --ad-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+
+    padding-top: 2rem;
+    padding-bottom: 3.5rem;
+    color: var(--ad-text);
+    overflow-wrap: anywhere;
+}
+
+
+/* 2. Dark theme tokens. */
+
+:is(
+    .dark-mode,
+    .dark-theme,
+    .theme-dark,
+    .dark,
+    [data-theme="dark"],
+    [data-bs-theme="dark"]
+) .tf-admin-dashboard {
+    --ad-surface: #172336;
+    --ad-subtle: #101b2c;
+    --ad-text: #f1f5f9;
+    --ad-muted: #b6c4d6;
+    --ad-border: #3c5069;
+    --ad-control-border: #8296b0;
+    --ad-accent: #93c5fd;
+    --ad-focus: #93c5fd;
+
+    --ad-success-bg: #17352b;
+    --ad-success-text: #bbf7d0;
+    --ad-success-border: #4ade80;
+
+    --ad-warning-bg: #30271c;
+    --ad-warning-text: #fde68a;
+    --ad-warning-border: #b99553;
+
+    --ad-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+
+/* 3. Central administration header. */
+
+.tf-admin-dashboard .ad-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    margin-bottom: 2.25rem;
+    border: 1px solid #416587;
+    border-radius: 20px;
+    background: linear-gradient(
+        120deg,
+        #10263e,
+        #1b436b
+    );
+    color: #ffffff;
+}
+
+.tf-admin-dashboard .ad-hero-copy {
+    max-width: 760px;
+    min-width: 0;
+}
+
+.tf-admin-dashboard .ad-eyebrow {
+    margin: 0 0 0.85rem;
+    color: #bfdbfe;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+}
+
+.tf-admin-dashboard .ad-hero h1 {
+    margin: 0 0 0.85rem;
+    color: #ffffff;
+    font-size: clamp(1.85rem, 4vw, 2.8rem);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+}
+
+.tf-admin-dashboard .ad-hero-description {
+    max-width: 650px;
+    margin: 0 0 1.5rem;
+    color: #dbeafe;
+    font-size: 0.98rem;
+    line-height: 1.75;
+}
+
+.tf-admin-dashboard .ad-admin-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #7396b7;
+    border-radius: 999px;
+    color: #f1f5f9;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.tf-admin-dashboard .ad-status-dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #86efac;
+}
+
+
+/* 4. Shared buttons and navigation links. */
+
+.tf-admin-dashboard .ad-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.tf-admin-dashboard .ad-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.tf-admin-dashboard .ad-button-hero {
+    background: #ffffff;
+    color: #142e4c;
+    border-color: #ffffff;
+}
+
+.tf-admin-dashboard .ad-button-hero:hover {
+    background: #dbeafe;
+    border-color: #dbeafe;
+    color: #142e4c;
+}
+
+.tf-admin-dashboard .ad-button-hero-secondary {
+    background: transparent;
+    color: #ffffff;
+    border-color: #a4bfda;
+}
+
+.tf-admin-dashboard .ad-button-hero-secondary:hover {
+    background: #ffffff;
+    color: #142e4c;
+}
+
+.tf-admin-dashboard .ad-button-primary {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}
+
+.tf-admin-dashboard .ad-button-primary:hover {
+    background: #1e40af;
+    border-color: #1e40af;
+    color: #ffffff;
+}
+
+.tf-admin-dashboard .ad-button-secondary {
+    background: var(--ad-surface);
+    border-color: var(--ad-control-border);
+    color: var(--ad-text);
+}
+
+.tf-admin-dashboard .ad-button-secondary:hover {
+    background: var(--ad-subtle);
+    color: var(--ad-text);
+}
+
+.tf-admin-dashboard .ad-text-link {
+    color: var(--ad-accent);
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.tf-admin-dashboard .ad-text-link:hover {
+    text-decoration: underline;
+}
+
+
+/* 5. Section hierarchy. */
+
+.tf-admin-dashboard .ad-section {
+    margin-bottom: 2.25rem;
+}
+
+.tf-admin-dashboard .ad-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+}
+
+.tf-admin-dashboard .ad-section-heading h2 {
+    margin: 0 0 0.35rem;
+    color: var(--ad-text);
+    font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+.tf-admin-dashboard .ad-section-heading p {
+    margin: 0;
+    color: var(--ad-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+
+/* 6. Database-driven statistic cards. */
+
+.tf-admin-dashboard .ad-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    height: 100%;
+    padding: 1.35rem;
+    border: 1px solid var(--ad-border);
+    border-radius: 13px;
+    background: var(--ad-surface);
+    box-shadow: var(--ad-shadow);
+}
+
+.tf-admin-dashboard .ad-stat-label {
+    color: var(--ad-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.tf-admin-dashboard .ad-stat-value {
+    color: var(--ad-text);
+    font-size: 2.2rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+}
+
+.tf-admin-dashboard .ad-stat-description {
+    flex: 1;
+    color: var(--ad-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.tf-admin-dashboard .ad-stat-card .ad-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    margin-top: 0.25rem;
+}
+
+.tf-admin-dashboard .ad-stat-success {
+    border-top: 3px solid var(--ad-success-border);
+}
+
+.tf-admin-dashboard .ad-stat-success .ad-stat-value {
+    color: var(--ad-success-text);
+}
+
+.tf-admin-dashboard .ad-stat-attention {
+    border-top: 3px solid var(--ad-warning-border);
+}
+
+.tf-admin-dashboard .ad-stat-attention .ad-stat-value {
+    color: var(--ad-warning-text);
+}
+
+
+/* 7. Dedicated administration modules. */
+
+.tf-admin-dashboard .ad-module {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--ad-border);
+    border-radius: 15px;
+    background: var(--ad-surface);
+    box-shadow: var(--ad-shadow);
+}
+
+.tf-admin-dashboard .ad-module-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.tf-admin-dashboard .ad-module-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--ad-border);
+    border-radius: 11px;
+    background: var(--ad-subtle);
+    color: var(--ad-accent);
+    font-size: 0.9rem;
+    font-weight: 750;
+}
+
+.tf-admin-dashboard .ad-module-label {
+    color: var(--ad-accent);
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+}
+
+.tf-admin-dashboard .ad-module h3 {
+    margin: 0 0 0.7rem;
+    color: var(--ad-text);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.tf-admin-dashboard .ad-module > p {
+    min-height: 5rem;
+    margin: 0 0 1.25rem;
+    color: var(--ad-muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.tf-admin-dashboard .ad-module-links {
+    display: grid;
+    border-top: 1px solid var(--ad-border);
+}
+
+.tf-admin-dashboard .ad-module-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 46px;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid var(--ad-border);
+    color: var(--ad-accent);
+    font-size: 0.87rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tf-admin-dashboard .ad-module-links a:hover {
+    background: var(--ad-subtle);
+    text-decoration: underline;
+}
+
+.tf-admin-dashboard .ad-module-links a:last-child {
+    border-bottom: 0;
+}
+
+
+/* 8. Registration workload indicator. */
+
+.tf-admin-dashboard .ad-registration-note {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding: 1rem;
+    border: 1px solid var(--ad-border);
+    border-radius: 10px;
+    background: var(--ad-subtle);
+}
+
+.tf-admin-dashboard .ad-registration-note strong {
+    color: var(--ad-text);
+    font-size: 0.88rem;
+}
+
+.tf-admin-dashboard .ad-registration-note span {
+    color: var(--ad-muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+
+/* 9. Availability explanation and catalogue table. */
+
+.tf-admin-dashboard .ad-availability-note {
+    margin: 0.85rem 0 0;
+    color: var(--ad-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.tf-admin-dashboard .ad-table-panel {
+    overflow: hidden;
+    border: 1px solid var(--ad-border);
+    border-radius: 14px;
+    background: var(--ad-surface);
+    box-shadow: var(--ad-shadow);
+}
+
+.tf-admin-dashboard .ad-table {
+    --bs-table-bg: var(--ad-surface);
+    --bs-table-color: var(--ad-text);
+    --bs-table-border-color: var(--ad-border);
+
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    color: var(--ad-text);
+}
+
+.tf-admin-dashboard .ad-table thead th {
+    padding: 1rem 1.15rem;
+    background: var(--ad-subtle);
+    color: var(--ad-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+}
+
+.tf-admin-dashboard .ad-table tbody :is(th, td) {
+    padding: 1.1rem 1.15rem;
+    vertical-align: middle;
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+
+.tf-admin-dashboard .ad-table tbody th {
+    font-weight: 650;
+}
+
+.tf-admin-dashboard .ad-table tbody tr:last-child
+:is(th, td) {
+    border-bottom: 0;
+}
+
+
+/* 10. Catalogue availability indicators. */
+
+.tf-admin-dashboard .ad-item-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 650;
+}
+
+.tf-admin-dashboard .ad-item-available {
+    background: var(--ad-success-bg);
+    color: var(--ad-success-text);
+    border-color: var(--ad-success-border);
+}
+
+.tf-admin-dashboard .ad-item-unavailable {
+    background: var(--ad-subtle);
+    color: var(--ad-muted);
+    border-color: var(--ad-control-border);
+}
+
+
+/* 11. Empty state and security guidance. */
+
+.tf-admin-dashboard .ad-empty-state {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+}
+
+.tf-admin-dashboard .ad-empty-state h3 {
+    color: var(--ad-text);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.tf-admin-dashboard .ad-empty-state p {
+    margin: 0.75rem 0 1.25rem;
+    color: var(--ad-muted);
+    font-size: 0.9rem;
+}
+
+.tf-admin-dashboard .ad-security-note {
+    padding: 1.15rem 1.4rem;
+    border: 1px solid var(--ad-border);
+    border-radius: 12px;
+    background: var(--ad-subtle);
+}
+
+.tf-admin-dashboard .ad-security-note strong {
+    color: var(--ad-text);
+    font-size: 0.88rem;
+}
+
+.tf-admin-dashboard .ad-security-note p {
+    margin: 0.4rem 0 0;
+    color: var(--ad-muted);
+    font-size: 0.83rem;
+    line-height: 1.65;
+}
+
+
+/* 12. Accessible keyboard focus. */
+
+.tf-admin-dashboard :is(a, [tabindex]):focus-visible {
+    outline: 3px solid var(--ad-focus);
+    outline-offset: 3px;
+}
+
+.tf-admin-dashboard .ad-hero a:focus-visible {
+    outline-color: #ffffff;
+}
+
+.tf-admin-dashboard .table-responsive:focus-visible {
+    outline-offset: -3px;
+}
+
+
+/* 13. Responsive tablet and mobile layouts. */
+
+@media (max-width: 991.98px) {
+
+    .tf-admin-dashboard .ad-hero {
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .tf-admin-dashboard .ad-module > p {
+        min-height: 0;
+    }
+
+    .tf-admin-dashboard .ad-registration-note {
+        margin-top: 1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    .tf-admin-dashboard {
+        padding-top: 1.25rem;
+        padding-bottom: 2rem;
+    }
+
+    .tf-admin-dashboard .ad-hero {
+        padding: 1.4rem;
+        border-radius: 14px;
+    }
+
+    .tf-admin-dashboard .ad-section-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tf-admin-dashboard .ad-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tf-admin-dashboard .ad-section-heading .ad-button {
+        width: 100%;
+    }
+
+    .tf-admin-dashboard .ad-module,
+    .tf-admin-dashboard .ad-stat-card {
+        padding: 1.15rem;
+    }
+
+    .tf-admin-dashboard .ad-stat-value {
+        font-size: 1.9rem;
+    }
+}
+
+
+/* 14. Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-admin-dashboard .ad-button {
+        transition: none;
+    }
+}
+
+/* 15. Dashboard visual refinements.
+   Maintain button contrast across themes and prevent
+   unnecessary vertical scrolling in the catalogue table. */
+
+.tf-admin-dashboard .ad-hero .ad-button-hero,
+.tf-admin-dashboard .ad-hero .ad-button-hero:visited {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #142e4c;
+}
+
+.tf-admin-dashboard .ad-hero .ad-button-hero:hover,
+.tf-admin-dashboard .ad-hero .ad-button-hero:focus-visible {
+    background-color: #dbeafe;
+    border-color: #dbeafe;
+    color: #142e4c;
+}
+
+/* Preserve horizontal scrolling on narrow screens while
+   allowing the table to expand vertically with its content. */
+
+.tf-admin-dashboard .ad-table-panel .table-responsive {
+    height: auto;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
