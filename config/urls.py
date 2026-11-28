@@ -58,6 +58,12 @@ urlpatterns = [
         name="login"
     ),
 
+    # Authenticated personal account and dashboard routes.
+    path(
+        "accounts/",
+        include("core.profile_urls")
+    ),
+
     # Preserve Django's logout and password management.
     path(
         "accounts/",

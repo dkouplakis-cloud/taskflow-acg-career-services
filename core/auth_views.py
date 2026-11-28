@@ -23,33 +23,30 @@ from .forms import StudentRegistrationForm
 from .models import StudentRegistrationRequest, UserProfile
 from .permissions import can_access_workspace
 
+
 class TaskFlowLoginView(LoginView):
     """
-    Redirect Administrators to their management
-    dashboard after a normal login.
+    Redirect authenticated users to their appropriate
+    TaskFlow portal according to their authorized access.
 
-    Other users retain the standard TaskFlow
-    login destination.
-
-    Django's existing handling of the 'next'
-    parameter remains unchanged.
+    Preserve Django's built-in authentication and
+    safe handling of the 'next' redirect parameter.
     """
 
     def get_default_redirect_url(self):
         """
-        Redirect users according to their authorized portal.
+        Administrators access the administration dashboard.
 
-        Administrators access catalogue management.
         Authorized workspace members retain their
-        existing internal destination.
-        Regular students access the public catalogue.
+        existing internal workspace destination.
 
-        Django's safe 'next' handling remains unchanged.
+        All other users access their personalized
+        career services dashboard.
         """
 
         user = self.request.user
 
-        # Administrators access their management dashboard.
+        # Administrators retain their management destination.
         is_administrator = UserProfile.objects.filter(
             user=user,
             role=UserProfile.Role.ADMIN
@@ -58,13 +55,13 @@ class TaskFlowLoginView(LoginView):
         if is_administrator:
             return reverse("catalog_management:dashboard")
 
-        # Ordinary students must not be redirected
-        # to the restricted Projects workspace.
+        # Users without internal workspace authorization
+        # access their personalized career services portal.
         if not can_access_workspace(user):
-            return reverse("catalog:list")
+            return reverse("profile:dashboard")
 
-        # Preserve the existing destination for
-        # explicitly authorized workspace personnel.
+        # Preserve the existing destination for explicitly
+        # authorized workspace personnel.
         return super().get_default_redirect_url()
 
 @login_not_required

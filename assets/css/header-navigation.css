@@ -54,19 +54,38 @@
   outline-offset: 3px;
 }
 
-/* User initial */
+
+/* Shared navigation avatar: uploaded picture or initials. */
+
 .site-header .account-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+
   width: 38px;
   height: 38px;
+
+  overflow: hidden;
+
   border-radius: 50%;
   background: #dbeafe;
+
   color: #174a83;
   font-size: 0.95rem;
   font-weight: 800;
   line-height: 1;
+}
+
+/* Fit uploaded pictures inside the existing circular avatar. */
+
+.site-header .account-avatar img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
 }
 
 .site-header .account-chevron {
@@ -262,17 +281,18 @@
   }
 }
 
+
 /* ==========================================
-   ADMINISTRATOR ACCOUNT NAVIGATION
+   SHARED PERSONAL ACCOUNT NAVIGATION
    ========================================== */
 
 /*
- * Match the existing account dropdown actions
- * while preserving the semantics of a link.
+ * Provide consistent styling for account dropdown
+ * links while preserving their navigation semantics.
  */
 
-.site-header .account-menu-admin-link,
-.site-header .account-menu-admin-link:visited {
+.site-header .account-menu-link,
+.site-header .account-menu-link:visited {
     display: flex;
     align-items: center;
     gap: 0.65rem;
@@ -281,13 +301,27 @@
     text-decoration: none;
 }
 
-.site-header .account-menu-admin-link:hover {
+.site-header .account-menu-link:hover {
     background: rgba(59, 130, 246, 0.12);
     color: var(--text);
     text-decoration: none;
 }
 
-.site-header .account-menu-admin-link:focus-visible {
+.site-header .account-menu-link:focus-visible {
     outline: 2px solid var(--primary-light);
     outline-offset: 2px;
+}
+
+.site-header .account-menu-link[aria-current="page"] {
+    background: rgba(59, 130, 246, 0.12);
+    font-weight: 700;
+}
+/* Consistent monochrome personal account navigation icons. */
+
+.site-header .account-menu-link .tf-account-icon {
+    display: block;
+    flex-shrink: 0;
+
+    width: 17px;
+    height: 17px;
 }

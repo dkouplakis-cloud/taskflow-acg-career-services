@@ -1,0 +1,630 @@
+
+/* ==========================================================
+   TASKFLOW — PERSONALIZED CAREER DASHBOARD
+
+   Extends the shared personal account design system.
+   Dashboard-specific styles are isolated to this page.
+========================================================== */
+
+/* 1. Personalized welcome banner */
+
+.tf-dashboard-page .tf-dashboard-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+
+    margin-bottom: 36px;
+    padding: 38px 40px;
+
+    background:
+        radial-gradient(
+            circle at 95% 0,
+            transparent 0 100px,
+            rgba(255, 255, 255, 0.1) 101px 102px,
+            transparent 103px 145px,
+            rgba(255, 255, 255, 0.08) 146px 147px,
+            transparent 148px
+        ),
+        linear-gradient(
+            115deg,
+            #172e4d,
+            #365d88
+        );
+
+    border: 1px solid #42658c;
+    border-radius: 20px;
+    box-shadow: var(--pf-shadow);
+
+    color: #ffffff;
+}
+
+.tf-dashboard-page .tf-dashboard-hero__copy {
+    min-width: 0;
+}
+
+.tf-dashboard-page .tf-dashboard-hero h1 {
+    margin-bottom: 12px;
+    color: #ffffff;
+}
+
+.tf-dashboard-page .tf-dashboard-eyebrow {
+    margin: 0 0 12px;
+
+    color: #d3e2f5;
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.tf-dashboard-page .tf-dashboard-introduction {
+    max-width: 640px;
+    margin: 0 0 24px;
+
+    color: #e0eaf7;
+    font-size: 0.96rem;
+    line-height: 1.75;
+}
+
+.tf-dashboard-page .tf-dashboard-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tf-dashboard-page .tf-dashboard-explore {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #203d61;
+}
+
+.tf-dashboard-page .tf-dashboard-explore:hover {
+    background: #e3edf8;
+    border-color: #e3edf8;
+    color: #203d61;
+}
+
+.tf-dashboard-page .tf-dashboard-profile-link {
+    background: transparent;
+    border-color: #a9bed8;
+    color: #ffffff;
+}
+
+.tf-dashboard-page .tf-dashboard-profile-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.tf-dashboard-page .tf-dashboard-hero a:focus-visible {
+    outline-color: #ffffff;
+}
+
+
+/* 2. Section headings */
+
+.tf-dashboard-page .tf-dashboard-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-bottom: 20px;
+}
+
+.tf-dashboard-page .tf-dashboard-section-heading h2 {
+    margin-bottom: 0;
+}
+
+.tf-dashboard-page .tf-dashboard-overview-caption {
+    color: var(--pf-muted);
+    font-size: 0.83rem;
+}
+
+
+/* 3. Account activity metrics */
+
+.tf-dashboard-page .tf-dashboard-overview {
+    margin-bottom: 32px;
+}
+
+.tf-dashboard-page .tf-dashboard-metrics {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 18px;
+}
+
+.tf-dashboard-page .tf-dashboard-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    min-width: 0;
+    padding: 24px;
+
+    background: var(--pf-surface);
+    border: 1px solid var(--pf-border);
+    border-top: 3px solid var(--pf-accent);
+    border-radius: 14px;
+    box-shadow: var(--pf-shadow);
+
+    color: var(--pf-text);
+    text-decoration: none;
+
+    transition:
+        border-color 150ms ease,
+        background-color 150ms ease;
+}
+
+.tf-dashboard-page .tf-dashboard-metric:hover {
+    background: var(--pf-surface-soft);
+    border-color: var(--pf-accent);
+    color: var(--pf-text);
+}
+
+.tf-dashboard-page .tf-dashboard-metric__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    width: 100%;
+
+    color: var(--pf-muted);
+    font-size: 0.84rem;
+    font-weight: 650;
+}
+
+/* Consistent visual identifiers for activity metrics. */
+
+.tf-dashboard-page .tf-dashboard-metric__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+
+    background: var(--pf-avatar);
+    border-radius: 9px;
+
+    color: var(--pf-avatar-text);
+}
+
+.tf-dashboard-page .tf-dashboard-metric__icon svg {
+    display: block;
+
+    width: 19px;
+    height: 19px;
+}
+
+.tf-dashboard-page .tf-dashboard-metric__value {
+    margin: 12px 0 6px;
+
+    color: var(--pf-heading);
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.tf-dashboard-page .tf-dashboard-metric__description {
+    margin-bottom: 20px;
+
+    color: var(--pf-muted);
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+.tf-dashboard-page .tf-dashboard-metric__action {
+    margin-top: auto;
+
+    color: var(--pf-accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+
+/* 4. Recent activity lists */
+
+.tf-dashboard-page .tf-dashboard-section {
+    scroll-margin-top: 150px;
+}
+
+.tf-dashboard-page .tf-dashboard-list {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.tf-dashboard-page .tf-dashboard-list > li {
+    min-width: 0;
+    padding: 16px 0;
+
+    border-bottom: 1px solid var(--pf-border);
+}
+
+.tf-dashboard-page .tf-dashboard-list > li:last-child {
+    border-bottom: 0;
+}
+
+.tf-dashboard-page .tf-dashboard-text-link {
+    color: var(--pf-accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.tf-dashboard-page .tf-dashboard-text-link:hover {
+    text-decoration: underline;
+}
+
+
+/* 5. Recently viewed service rows */
+
+.tf-dashboard-page .tf-dashboard-service {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    min-width: 0;
+    padding: 10px;
+
+    border-radius: 10px;
+
+    color: var(--pf-text);
+    text-decoration: none;
+
+    transition: background-color 150ms ease;
+}
+
+.tf-dashboard-page .tf-dashboard-service:hover {
+    background: var(--pf-surface-soft);
+    color: var(--pf-text);
+}
+
+.tf-dashboard-page .tf-dashboard-service__image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 80px;
+    height: 80px;
+
+    overflow: hidden;
+
+    background: var(--pf-avatar);
+    border: 1px solid var(--pf-border);
+    border-radius: 10px;
+
+    color: var(--pf-avatar-text);
+    font-size: 1.5rem;
+    font-weight: 750;
+}
+
+.tf-dashboard-page .tf-dashboard-service__image img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.tf-dashboard-page .tf-dashboard-service__details {
+    flex: 1;
+    min-width: 0;
+}
+
+.tf-dashboard-page .tf-dashboard-service__category {
+    display: block;
+    margin-bottom: 5px;
+
+    color: var(--pf-accent);
+    font-size: 0.72rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.tf-dashboard-page .tf-dashboard-service h3 {
+    margin: 0 0 7px;
+
+    color: var(--pf-heading);
+    font-size: 1rem;
+    font-weight: 750;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.tf-dashboard-page .tf-dashboard-service__metadata {
+    margin: 0 0 5px;
+
+    color: var(--pf-text);
+    font-size: 0.82rem;
+}
+
+.tf-dashboard-page .tf-dashboard-service__time {
+    margin: 5px 0 0;
+
+    color: var(--pf-muted);
+    font-size: 0.76rem;
+    line-height: 1.6;
+}
+
+.tf-dashboard-page .tf-dashboard-arrow {
+    flex-shrink: 0;
+
+    color: var(--pf-accent);
+    font-size: 1.2rem;
+}
+
+
+/* 6. Order history and personal ratings */
+
+.tf-dashboard-page .tf-dashboard-order,
+.tf-dashboard-page .tf-dashboard-rating {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.tf-dashboard-page .tf-dashboard-order {
+    padding: 12px;
+
+    border-radius: 10px;
+
+    color: var(--pf-heading);
+    font-size: 0.88rem;
+    text-decoration: none;
+}
+
+.tf-dashboard-page .tf-dashboard-order:hover {
+    background: var(--pf-surface-soft);
+    color: var(--pf-heading);
+}
+
+.tf-dashboard-page .tf-dashboard-order__amount {
+    color: var(--pf-heading);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.tf-dashboard-page .tf-dashboard-order__status {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 4px 9px;
+
+    background: var(--pf-surface-soft);
+    border: 1px solid var(--pf-border);
+    border-radius: 6px;
+
+    color: var(--pf-text);
+    font-size: 0.72rem;
+    font-weight: 650;
+}
+
+.tf-dashboard-page .tf-dashboard-rating > div {
+    min-width: 0;
+}
+
+.tf-dashboard-page .tf-dashboard-rating__score {
+    flex-shrink: 0;
+    padding: 7px 11px;
+
+    background: var(--pf-surface-soft);
+    border: 1px solid var(--pf-border);
+    border-radius: 8px;
+
+    color: var(--pf-heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.tf-dashboard-page .tf-dashboard-list + .tf-profile-button {
+    margin-top: 16px;
+}
+
+
+/* 7. Meaningful empty activity states */
+
+.tf-dashboard-page .tf-dashboard-empty {
+    margin: 16px 0;
+    padding: 24px 20px;
+
+    background: var(--pf-surface-soft);
+    border: 1px dashed var(--pf-input-border);
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.tf-dashboard-page .tf-dashboard-empty__symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 16px;
+
+    background: var(--pf-avatar);
+    border-radius: 50%;
+
+    color: var(--pf-avatar-text);
+    font-size: 1.8rem;
+}
+
+.tf-dashboard-page .tf-dashboard-empty h3 {
+    margin: 0 0 10px;
+
+    color: var(--pf-heading);
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.tf-dashboard-page .tf-dashboard-empty p {
+    max-width: 440px;
+    margin: 0 auto;
+
+    color: var(--pf-muted);
+    font-size: 0.87rem;
+    line-height: 1.75;
+}
+
+.tf-dashboard-page .tf-dashboard-empty .tf-profile-button {
+    margin-top: 20px;
+}
+
+
+/* 8. Personal account shortcuts */
+
+.tf-dashboard-page .tf-dashboard-shortcuts {
+    display: grid;
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+.tf-dashboard-page .tf-dashboard-shortcuts a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    min-height: 48px;
+    padding: 13px 15px;
+
+    background: var(--pf-surface-soft);
+    border: 1px solid var(--pf-border);
+    border-radius: 9px;
+
+    color: var(--pf-heading);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: border-color 150ms ease;
+}
+
+.tf-dashboard-page .tf-dashboard-shortcuts a:hover {
+    border-color: var(--pf-accent);
+    color: var(--pf-accent);
+}
+
+
+/* 9. Tablet and mobile layouts */
+
+@media (max-width: 1199.98px) {
+
+    .tf-dashboard-page .tf-dashboard-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 767.98px) {
+
+    .tf-dashboard-page .tf-dashboard-hero {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+
+        gap: 20px;
+        padding: 26px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metrics {
+        gap: 12px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metric {
+        padding: 18px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metric__value {
+        font-size: 2rem;
+    }
+
+    .tf-dashboard-page .tf-dashboard-service {
+        gap: 12px;
+        padding: 6px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-service__image {
+        width: 64px;
+        height: 64px;
+    }
+
+}
+
+@media (max-width: 479.98px) {
+
+    .tf-dashboard-page .tf-dashboard-hero {
+        padding: 22px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-hero__actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metric {
+        padding: 15px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metric__label {
+        font-size: 0.79rem;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metric__description {
+        font-size: 0.73rem;
+    }
+
+    .tf-dashboard-page .tf-dashboard-service__image {
+        width: 54px;
+        height: 54px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-service h3 {
+        font-size: 0.88rem;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metric__icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .tf-dashboard-page .tf-dashboard-metric__icon svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+@media (max-width: 359.98px) {
+
+    .tf-dashboard-page .tf-dashboard-metrics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+
+/* 10. Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-dashboard-page .tf-dashboard-metric,
+    .tf-dashboard-page .tf-dashboard-service,
+    .tf-dashboard-page .tf-dashboard-shortcuts a {
+        transition: none;
+    }
+
+}

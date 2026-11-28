@@ -1,0 +1,20 @@
+
+{% comment %}
+  Shared avatar content for profile pages and navigation.
+  Display the uploaded picture or personal name initials.
+{% endcomment %}
+
+{% if profile.avatar %}
+
+  <img
+    src="{{ profile.avatar.url }}"
+    alt=""
+    width="96"
+    height="96"
+  >
+
+{% else %}
+
+  <span>{{ account.first_name|default:account.username|first|upper }}{{ account.last_name|first|upper }}</span>
+
+{% endif %}

@@ -1,0 +1,402 @@
+
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+  Edit Profile | TaskFlow
+{% endblock %}
+
+{% block page_class %}
+  personal-account-page
+{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link
+    rel="stylesheet"
+    href="{% static 'css/profile.css' %}"
+  >
+{% endblock %}
+
+{% block content %}
+
+<div class="container tf-profile-page">
+
+  <!-- Personal account navigation. -->
+  <nav aria-label="Breadcrumb" class="mb-4">
+
+    <ol class="breadcrumb">
+
+      <li class="breadcrumb-item">
+
+        <a href="{% url 'catalog:list' %}">
+          Career Services
+        </a>
+
+      </li>
+
+      <li class="breadcrumb-item">
+
+        <a href="{% url 'profile:detail' %}">
+          My Profile
+        </a>
+
+      </li>
+
+      <li
+        class="breadcrumb-item active"
+        aria-current="page"
+      >
+        Edit Profile
+      </li>
+
+    </ol>
+
+  </nav>
+
+  <!-- Profile editing introduction. -->
+  <section
+    class="tf-profile-heading"
+    aria-labelledby="edit-profile-title"
+  >
+
+    <div>
+
+      <p class="tf-profile-eyebrow">
+        Personal Account
+      </p>
+
+      <h1 id="edit-profile-title">
+        Edit Profile
+      </h1>
+
+      <p class="tf-profile-description">
+        Manage your personal information,
+        biography and profile picture.
+      </p>
+
+    </div>
+
+    <a
+      href="{% url 'profile:detail' %}"
+      class="tf-profile-button tf-profile-button--secondary"
+    >
+      Back to Profile
+    </a>
+
+  </section>
+
+  <div class="tf-profile-grid">
+
+    <div class="tf-profile-column">
+
+      <!-- Independent personal information form. -->
+      <section
+        class="tf-profile-card"
+        aria-labelledby="edit-details-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Personal identity
+        </p>
+
+        <h2 id="edit-details-title">
+          Personal Information
+        </h2>
+
+        <p class="tf-profile-description">
+          Keep your name and personal introduction
+          up to date.
+        </p>
+
+        <form
+          method="post"
+          action="{% url 'profile:edit' %}"
+          class="tf-profile-form"
+        >
+
+          {% csrf_token %}
+
+          <input
+            type="hidden"
+            name="action"
+            value="details"
+          >
+
+          {% if details_form.errors %}
+
+            <div class="tf-profile-alert" role="alert">
+
+              <strong>
+                Please review your personal information.
+              </strong>
+
+              {{ details_form.non_field_errors }}
+
+            </div>
+
+          {% endif %}
+
+          <div class="tf-profile-fields">
+
+            {% for field in details_form %}
+
+              <div
+                class="tf-profile-field{% if field.name == 'bio' %} tf-profile-field--full{% endif %}"
+              >
+
+                <label for="{{ field.id_for_label }}">
+
+                  {{ field.label }}
+
+                  {% if field.field.required %}
+                    <span aria-hidden="true">*</span>
+                  {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+
+                  <p
+                    class="tf-profile-help"
+                    id="{{ field.auto_id }}_helptext"
+                  >
+                    {{ field.help_text }}
+                  </p>
+
+                {% endif %}
+
+                {{ field.errors }}
+
+              </div>
+
+            {% endfor %}
+
+          </div>
+
+          <div class="tf-profile-form-actions">
+
+            <a
+              href="{% url 'profile:detail' %}"
+              class="tf-profile-button tf-profile-button--secondary"
+            >
+              Cancel
+            </a>
+
+            <button
+              type="submit"
+              class="tf-profile-button tf-profile-button--primary"
+            >
+              Save Changes
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+      <!-- Security-managed account identifiers. -->
+      <section
+        class="tf-profile-card"
+        aria-labelledby="registered-account-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Account settings
+        </p>
+
+        <h2 id="registered-account-title">
+          Registered Account
+        </h2>
+
+        <p class="tf-profile-description">
+          These identifiers are managed separately
+          to protect your account.
+        </p>
+
+        <dl class="tf-profile-details">
+
+          <div>
+            <dt>Username</dt>
+            <dd>{{ account.username }}</dd>
+          </div>
+
+          <div>
+            <dt>Email address</dt>
+            <dd>{{ account.email|default:"Not provided" }}</dd>
+          </div>
+
+        </dl>
+
+        <p class="tf-profile-help">
+          Contact the administration team if your
+          registered account information requires correction.
+        </p>
+
+        <a
+          href="{% url 'password_change' %}"
+          class="tf-profile-button tf-profile-button--secondary"
+        >
+          Change Password
+        </a>
+
+      </section>
+
+    </div>
+
+    <aside
+      class="tf-profile-column"
+      aria-label="Profile picture management"
+    >
+
+      <section
+        class="tf-profile-card"
+        aria-labelledby="avatar-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Personalize your account
+        </p>
+
+        <h2 id="avatar-title">
+          Profile Picture
+        </h2>
+
+        <div class="tf-profile-avatar-preview">
+
+          {% include "profiles/_avatar.html" %}
+
+          {% if profile.avatar %}
+
+            <p>Current profile picture</p>
+
+          {% else %}
+
+            <p>Default initials avatar</p>
+
+          {% endif %}
+
+        </div>
+
+        <!-- Avatar uploads use a separate multipart form. -->
+        <form
+          method="post"
+          enctype="multipart/form-data"
+          action="{% url 'profile:edit' %}"
+          class="tf-profile-form"
+        >
+
+          {% csrf_token %}
+
+          <input
+            type="hidden"
+            name="action"
+            value="upload_avatar"
+          >
+
+          {% if avatar_form.errors %}
+
+            <div class="tf-profile-alert" role="alert">
+
+              <strong>
+                Please review your profile picture.
+              </strong>
+
+              {{ avatar_form.non_field_errors }}
+
+            </div>
+
+          {% endif %}
+
+          <div class="tf-profile-field">
+
+            {{ avatar_form.avatar.label_tag }}
+
+            {{ avatar_form.avatar }}
+
+            <p
+              class="tf-profile-help"
+              id="{{ avatar_form.avatar.auto_id }}_helptext"
+            >
+              {{ avatar_form.avatar.help_text }}
+            </p>
+
+            {{ avatar_form.avatar.errors }}
+
+          </div>
+
+          <button
+            type="submit"
+            class="tf-profile-button tf-profile-button--primary tf-profile-button--full"
+          >
+            Upload Picture
+          </button>
+
+        </form>
+
+        {% if profile.avatar %}
+
+          <!-- Removing a picture requires a separate POST. -->
+          <form
+            method="post"
+            action="{% url 'profile:edit' %}"
+            class="tf-profile-remove-form"
+          >
+
+            {% csrf_token %}
+
+            <input
+              type="hidden"
+              name="action"
+              value="remove_avatar"
+            >
+
+            <button
+              type="submit"
+              class="tf-profile-button tf-profile-button--danger tf-profile-button--full"
+            >
+              Remove Picture
+            </button>
+
+          </form>
+
+        {% endif %}
+
+      </section>
+
+      <section
+        class="tf-profile-card"
+        aria-labelledby="privacy-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Account guidance
+        </p>
+
+        <h2 id="privacy-title">
+          Your Information
+        </h2>
+
+        <p class="tf-profile-description">
+          Choose a suitable profile picture and avoid
+          including sensitive personal information
+          in your biography.
+        </p>
+
+        <p class="tf-profile-description">
+          Editing your profile does not change your
+          account permissions or workspace access.
+        </p>
+
+      </section>
+
+    </aside>
+
+  </div>
+
+</div>
+
+{% endblock %}

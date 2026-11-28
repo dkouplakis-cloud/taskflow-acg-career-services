@@ -79,7 +79,7 @@ def is_account_database_contention(error):
 
 
 @contextmanager
-def account_identity_transaction():
+def account_identity_transaction(*, durable=False):
     """
     Serialize participating account identity operations.
 
@@ -92,7 +92,7 @@ def account_identity_transaction():
 
     try:
 
-        with transaction.atomic():
+        with transaction.atomic(durable=durable):
 
             # Acquire the shared database write lock.
             updated_rows = (

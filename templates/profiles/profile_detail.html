@@ -1,0 +1,281 @@
+
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+  My Profile | TaskFlow
+{% endblock %}
+
+{% block page_class %}
+  personal-account-page
+{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link
+    rel="stylesheet"
+    href="{% static 'css/profile.css' %}"
+  >
+{% endblock %}
+
+{% block content %}
+
+<div class="container tf-profile-page">
+
+  <!-- Personal account navigation. -->
+  <nav aria-label="Breadcrumb" class="mb-4">
+
+    <ol class="breadcrumb">
+
+      <li class="breadcrumb-item">
+
+        <a href="{% url 'catalog:list' %}">
+          Career Services
+        </a>
+
+      </li>
+
+      <li
+        class="breadcrumb-item active"
+        aria-current="page"
+      >
+        My Profile
+      </li>
+
+    </ol>
+
+  </nav>
+
+  <!-- Personalized account header. -->
+  <section
+    class="tf-profile-hero"
+    aria-labelledby="profile-title"
+  >
+
+    <div class="tf-profile-cover">
+
+      <p>ACG Career Services</p>
+
+      <span>Your personal account</span>
+
+    </div>
+
+    <div class="tf-profile-identity">
+
+      <div class="tf-profile-identity__person">
+
+        {% include "profiles/_avatar.html" %}
+
+        <div class="tf-profile-identity__copy">
+
+          <p class="tf-profile-eyebrow">
+            My Profile
+          </p>
+
+          <h1 id="profile-title">
+            {{ account.get_full_name|default:account.username }}
+          </h1>
+
+          <p class="tf-profile-username">
+            @{{ account.username }}
+          </p>
+
+          <span class="tf-profile-status">
+            Active account
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="tf-profile-actions">
+
+        <a
+          href="{% url 'password_change' %}"
+          class="tf-profile-button tf-profile-button--secondary"
+        >
+          Change Password
+        </a>
+
+        <a
+          href="{% url 'profile:edit' %}"
+          class="tf-profile-button tf-profile-button--primary"
+        >
+          Edit Profile
+        </a>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Personal information and account overview. -->
+  <div class="tf-profile-grid">
+
+    <div class="tf-profile-column">
+
+      <section
+        class="tf-profile-card"
+        aria-labelledby="personal-information-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Personal identity
+        </p>
+
+        <h2 id="personal-information-title">
+          Personal Information
+        </h2>
+
+        <p class="tf-profile-description">
+          Your registered details and personal introduction.
+        </p>
+
+        <dl class="tf-profile-details">
+
+          <div>
+            <dt>First name</dt>
+            <dd>{{ account.first_name|default:"Not provided" }}</dd>
+          </div>
+
+          <div>
+            <dt>Last name</dt>
+            <dd>{{ account.last_name|default:"Not provided" }}</dd>
+          </div>
+
+          <div>
+            <dt>Username</dt>
+            <dd>{{ account.username }}</dd>
+          </div>
+
+          <div>
+            <dt>Email address</dt>
+            <dd>{{ account.email|default:"Not provided" }}</dd>
+          </div>
+
+        </dl>
+
+      </section>
+
+      <section
+        class="tf-profile-card"
+        aria-labelledby="biography-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Your introduction
+        </p>
+
+        <h2 id="biography-title">
+          About Me
+        </h2>
+
+        {% if profile.bio %}
+
+            <p class="tf-profile-biography">{{ profile.bio }}</p>
+
+        {% else %}
+
+          <div class="tf-profile-empty">
+
+            <p>
+              Tell us about your interests,
+              skills and career aspirations.
+            </p>
+
+            <a href="{% url 'profile:edit' %}">
+              Add a biography
+            </a>
+
+          </div>
+
+        {% endif %}
+
+      </section>
+
+    </div>
+
+    <aside
+      class="tf-profile-column"
+      aria-label="Account overview"
+    >
+
+      <section
+        class="tf-profile-card"
+        aria-labelledby="account-overview-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Membership
+        </p>
+
+        <h2 id="account-overview-title">
+          Account Overview
+        </h2>
+
+        <dl class="tf-profile-summary">
+
+          <div>
+            <dt>Account role</dt>
+            <dd>{{ profile.get_role_display }}</dd>
+          </div>
+
+          <div>
+            <dt>Account status</dt>
+            <dd>
+              <span class="tf-profile-status">
+                Active
+              </span>
+            </dd>
+          </div>
+
+          <div>
+            <dt>Member since</dt>
+            <dd>{{ account.date_joined|date:"j F Y" }}</dd>
+          </div>
+
+          <div>
+            <dt>Profile last updated</dt>
+            <dd>{{ profile.updated_at|date:"j F Y" }}</dd>
+          </div>
+
+        </dl>
+
+      </section>
+
+      <section
+        class="tf-profile-card"
+        aria-labelledby="career-services-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Discover opportunities
+        </p>
+
+        <h2 id="career-services-title">
+          Build Your Career
+        </h2>
+
+        <p class="tf-profile-description">
+          Explore workshops, career resources and
+          professional development services designed
+          for the ACG community.
+        </p>
+
+        <a
+          href="{% url 'catalog:list' %}"
+          class="tf-profile-button tf-profile-button--secondary"
+        >
+          Explore Career Services
+        </a>
+
+      </section>
+
+    </aside>
+
+  </div>
+
+</div>
+
+{% endblock %}

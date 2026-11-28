@@ -1,0 +1,761 @@
+
+/* ==========================================================
+   TASKFLOW — PERSONAL ACCOUNT DESIGN SYSTEM
+
+   Shared visual foundations for personal profile pages
+   and future student dashboard functionality.
+   All selectors are scoped to the personal account area.
+========================================================== */
+
+/* 1. Theme variables and page foundations */
+
+.tf-profile-page {
+    --pf-surface: #ffffff;
+    --pf-surface-soft: #f3f6fa;
+    --pf-heading: #17283e;
+    --pf-text: #34445a;
+    --pf-muted: #52647a;
+    --pf-border: #d3dce7;
+    --pf-input-border: #94a3b8;
+    --pf-accent: #315b91;
+    --pf-primary: #294f80;
+    --pf-primary-hover: #1c3b64;
+    --pf-primary-text: #ffffff;
+    --pf-avatar: #e2ebf7;
+    --pf-avatar-text: #294f80;
+    --pf-success-bg: #e5f4eb;
+    --pf-success-text: #17613c;
+    --pf-danger: #a42626;
+    --pf-danger-bg: #fff1f2;
+    --pf-danger-border: #e5a3a3;
+    --pf-shadow: 0 5px 22px rgba(30, 48, 75, 0.06);
+
+    padding-top: 40px;
+    padding-bottom: 56px;
+
+    color: var(--pf-text);
+}
+
+/* Dark theme overrides reuse the same component rules. */
+
+[data-theme="dark"] .tf-profile-page {
+    --pf-surface: #1b293c;
+    --pf-surface-soft: #142033;
+    --pf-heading: #f1f5fb;
+    --pf-text: #dce5f1;
+    --pf-muted: #aabbd0;
+    --pf-border: #394b63;
+    --pf-input-border: #768ba7;
+    --pf-accent: #a0bce5;
+    --pf-primary: #365f99;
+    --pf-primary-hover: #416ca9;
+    --pf-primary-text: #ffffff;
+    --pf-avatar: #344d70;
+    --pf-avatar-text: #e6effc;
+    --pf-success-bg: #203d34;
+    --pf-success-text: #a5e4bd;
+    --pf-danger: #fda4af;
+    --pf-danger-bg: #40272f;
+    --pf-danger-border: #a55c6c;
+    --pf-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+}
+
+.tf-profile-page,
+.tf-profile-page * {
+    box-sizing: border-box;
+}
+
+.tf-profile-page h1,
+.tf-profile-page h2 {
+    color: var(--pf-heading);
+    overflow-wrap: anywhere;
+}
+
+/* 2. Breadcrumb navigation */
+
+.tf-profile-page .breadcrumb {
+    margin-bottom: 0;
+    font-size: 0.86rem;
+}
+
+.tf-profile-page .breadcrumb a {
+    color: var(--pf-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tf-profile-page .breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.tf-profile-page .breadcrumb-item.active,
+.tf-profile-page .breadcrumb-item + .breadcrumb-item::before {
+    color: var(--pf-muted);
+}
+
+/* 3. Shared typography */
+
+.tf-profile-eyebrow {
+    margin: 0 0 9px;
+
+    color: var(--pf-accent);
+    font-size: 0.73rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.tf-profile-page h1 {
+    margin: 0 0 10px;
+
+    font-size: clamp(1.75rem, 3vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+}
+
+.tf-profile-page h2 {
+    margin: 0 0 12px;
+
+    font-size: 1.23rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+}
+
+.tf-profile-description {
+    margin: 0 0 22px;
+
+    color: var(--pf-muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* 4. Personalized profile header */
+
+.tf-profile-hero {
+    margin-bottom: 28px;
+
+    overflow: hidden;
+
+    background: var(--pf-surface);
+    border: 1px solid var(--pf-border);
+    border-radius: 20px;
+    box-shadow: var(--pf-shadow);
+}
+
+.tf-profile-cover {
+    position: relative;
+
+    min-height: 108px;
+    padding: 28px 36px;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            transparent 0 65px,
+            rgba(255, 255, 255, 0.12) 66px 67px,
+            transparent 68px 98px,
+            rgba(255, 255, 255, 0.1) 99px 100px,
+            transparent 101px
+        ),
+        linear-gradient(
+            115deg,
+            #172e4d,
+            #42658c
+        );
+
+    color: #ffffff;
+}
+
+.tf-profile-cover p {
+    margin: 0 0 7px;
+
+    font-size: 0.83rem;
+    font-weight: 750;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+}
+
+.tf-profile-cover span {
+    color: #e0e9f5;
+    font-size: 0.88rem;
+}
+
+.tf-profile-identity {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+
+    padding: 32px 36px;
+}
+
+.tf-profile-identity__person {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+
+    min-width: 0;
+}
+
+.tf-profile-identity__copy {
+    min-width: 0;
+}
+
+.tf-profile-username {
+    margin: 0 0 12px;
+
+    color: var(--pf-muted);
+    font-size: 0.91rem;
+    overflow-wrap: anywhere;
+}
+
+/* 5. Shared profile avatar */
+
+.tf-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 96px;
+    height: 96px;
+
+    overflow: hidden;
+
+    background: var(--pf-avatar);
+    border: 3px solid var(--pf-surface);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--pf-border);
+
+    color: var(--pf-avatar-text);
+    font-size: 1.9rem;
+    font-weight: 750;
+}
+
+.tf-profile-avatar img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.tf-profile-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 11px;
+
+    background: var(--pf-success-bg);
+    border-radius: 20px;
+
+    color: var(--pf-success-text);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.tf-profile-status::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    background: currentColor;
+    border-radius: 50%;
+}
+
+/* 6. Profile editing header */
+
+.tf-profile-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    margin-bottom: 28px;
+    padding: 32px 36px;
+
+    background: var(--pf-surface);
+    border: 1px solid var(--pf-border);
+    border-inline-start: 5px solid var(--pf-accent);
+    border-radius: 18px;
+    box-shadow: var(--pf-shadow);
+}
+
+.tf-profile-heading > div {
+    min-width: 0;
+}
+
+.tf-profile-heading .tf-profile-description {
+    margin-bottom: 0;
+}
+
+/* 7. Responsive content columns */
+
+.tf-profile-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.85fr)
+        minmax(280px, 1fr);
+
+    align-items: start;
+    gap: 24px;
+}
+
+.tf-profile-column {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    align-content: start;
+    gap: 24px;
+
+    min-width: 0;
+}
+
+/* 8. Reusable personal account cards */
+
+.tf-profile-card {
+    min-width: 0;
+    padding: 28px;
+
+    background: var(--pf-surface);
+    border: 1px solid var(--pf-border);
+    border-radius: 16px;
+    box-shadow: var(--pf-shadow);
+}
+
+.tf-profile-details {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px 24px;
+    margin: 0 0 18px;
+}
+
+.tf-profile-details > div {
+    min-width: 0;
+    padding: 16px;
+
+    background: var(--pf-surface-soft);
+    border: 1px solid var(--pf-border);
+    border-radius: 10px;
+}
+
+.tf-profile-page dt {
+    margin-bottom: 8px;
+
+    color: var(--pf-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.tf-profile-page dd {
+    margin: 0;
+
+    color: var(--pf-heading);
+    font-size: 0.93rem;
+    font-weight: 650;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.tf-profile-summary {
+    margin: 0;
+}
+
+.tf-profile-summary > div {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--pf-border);
+}
+
+.tf-profile-summary > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.tf-profile-biography {
+    margin: 18px 0 0;
+
+    color: var(--pf-text);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tf-profile-empty {
+    padding: 22px;
+
+    background: var(--pf-surface-soft);
+    border: 1px dashed var(--pf-input-border);
+    border-radius: 12px;
+
+    color: var(--pf-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.tf-profile-empty p {
+    margin: 0 0 10px;
+}
+
+.tf-profile-empty a {
+    color: var(--pf-accent);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* 9. Shared action buttons */
+
+.tf-profile-actions,
+.tf-profile-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tf-profile-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    max-width: 100%;
+    padding: 11px 20px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.tf-profile-button--primary {
+    background: var(--pf-primary);
+    border-color: var(--pf-primary);
+    color: var(--pf-primary-text);
+}
+
+.tf-profile-button--primary:hover {
+    background: var(--pf-primary-hover);
+    border-color: var(--pf-primary-hover);
+    color: var(--pf-primary-text);
+}
+
+.tf-profile-button--secondary {
+    background: var(--pf-surface);
+    border-color: var(--pf-input-border);
+    color: var(--pf-heading);
+}
+
+.tf-profile-button--secondary:hover {
+    background: var(--pf-surface-soft);
+    color: var(--pf-heading);
+}
+
+.tf-profile-button--danger {
+    background: var(--pf-danger-bg);
+    border-color: var(--pf-danger-border);
+    color: var(--pf-danger);
+}
+
+.tf-profile-button--danger:hover {
+    border-color: var(--pf-danger);
+    color: var(--pf-danger);
+}
+
+.tf-profile-button--full {
+    width: 100%;
+}
+
+/* 10. Form layout and controls */
+
+.tf-profile-fields {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 24px 20px;
+}
+
+.tf-profile-field {
+    min-width: 0;
+}
+
+.tf-profile-field--full {
+    grid-column: 1 / -1;
+}
+
+.tf-profile-field label {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--pf-heading);
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+.tf-profile-field label span {
+    color: var(--pf-danger);
+}
+
+.tf-profile-field .form-control {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+
+    background: var(--pf-surface);
+    border: 1px solid var(--pf-input-border);
+    border-radius: 9px;
+
+    color: var(--pf-heading);
+    font-size: 0.91rem;
+}
+
+.tf-profile-field textarea.form-control {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.tf-profile-field .form-control::placeholder {
+    color: var(--pf-muted);
+    opacity: 1;
+}
+
+.tf-profile-field input[type="file"] {
+    padding: 0;
+    font-size: 0.83rem;
+}
+
+.tf-profile-field input[type="file"]::file-selector-button {
+    min-height: 46px;
+    margin-inline-end: 10px;
+    padding: 10px 12px;
+
+    background: var(--pf-surface-soft);
+    border: 0;
+    border-inline-end: 1px solid var(--pf-border);
+
+    color: var(--pf-heading);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tf-profile-field .form-control:focus {
+    background: var(--pf-surface);
+    border-color: var(--pf-accent);
+    color: var(--pf-heading);
+    box-shadow: none;
+}
+
+.tf-profile-form-actions {
+    margin-top: 28px;
+    padding-top: 22px;
+
+    border-top: 1px solid var(--pf-border);
+}
+
+.tf-profile-help {
+    margin: 9px 0 16px;
+
+    color: var(--pf-muted);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* 11. Accessible form validation */
+
+.tf-profile-alert {
+    margin: 0 0 22px;
+    padding: 16px;
+
+    background: var(--pf-danger-bg);
+    border: 1px solid var(--pf-danger-border);
+    border-radius: 10px;
+
+    color: var(--pf-danger);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.tf-profile-page .errorlist {
+    margin: 8px 0 0;
+    padding-left: 20px;
+
+    color: var(--pf-danger);
+    font-size: 0.81rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.tf-profile-field [aria-invalid="true"] {
+    border-color: var(--pf-danger);
+}
+
+/* 12. Profile picture management */
+
+.tf-profile-avatar-preview {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 14px;
+
+    margin: 20px 0 24px;
+    padding: 24px 16px;
+
+    background: var(--pf-surface-soft);
+    border: 1px solid var(--pf-border);
+    border-radius: 12px;
+}
+
+.tf-profile-avatar-preview .tf-profile-avatar {
+    width: 112px;
+    height: 112px;
+}
+
+.tf-profile-avatar-preview p {
+    margin: 0;
+
+    color: var(--pf-muted);
+    font-size: 0.8rem;
+}
+
+.tf-profile-remove-form {
+    margin-top: 12px;
+}
+
+/* 13. Keyboard accessibility */
+
+.tf-profile-page a:focus-visible,
+.tf-profile-page button:focus-visible,
+.tf-profile-page input:focus-visible,
+.tf-profile-page textarea:focus-visible {
+    outline: 2px solid var(--pf-accent);
+    outline-offset: 3px;
+}
+
+/* 14. Tablet and mobile layouts */
+
+@media (max-width: 991.98px) {
+
+    .tf-profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-profile-identity {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tf-profile-actions {
+        justify-content: flex-start;
+    }
+
+}
+
+@media (max-width: 767.98px) {
+
+    .tf-profile-page {
+        padding-top: 24px;
+        padding-bottom: 36px;
+    }
+
+    .tf-profile-grid,
+    .tf-profile-column {
+        gap: 18px;
+    }
+
+    .tf-profile-cover,
+    .tf-profile-identity,
+    .tf-profile-heading,
+    .tf-profile-card {
+        padding: 22px;
+    }
+
+    .tf-profile-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tf-profile-fields,
+    .tf-profile-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-profile-identity__person {
+        gap: 16px;
+    }
+
+    .tf-profile-avatar {
+        width: 76px;
+        height: 76px;
+        font-size: 1.5rem;
+    }
+
+}
+
+@media (max-width: 479.98px) {
+
+    .tf-profile-cover,
+    .tf-profile-identity,
+    .tf-profile-heading,
+    .tf-profile-card {
+        padding: 18px;
+    }
+
+    .tf-profile-identity__person {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tf-profile-actions,
+    .tf-profile-form-actions {
+        width: 100%;
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .tf-profile-actions .tf-profile-button,
+    .tf-profile-form-actions .tf-profile-button,
+    .tf-profile-heading > .tf-profile-button {
+        width: 100%;
+    }
+
+}
+
+/* 15. Reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-profile-button {
+        transition: none;
+    }
+
+}

@@ -1,0 +1,10 @@
+{% comment %}
+  Profile avatar presentation wrapper.
+  Reuse the shared avatar content across account interfaces.
+{% endcomment %}
+
+<div class="tf-profile-avatar" aria-hidden="true">
+
+  {% include "profiles/_avatar_content.html" with account=account profile=profile only %}
+
+</div>

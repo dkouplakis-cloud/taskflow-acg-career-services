@@ -1,0 +1,612 @@
+
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+  My Dashboard | TaskFlow
+{% endblock %}
+
+{% block page_class %}
+  personal-account-page personal-dashboard-page
+{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+
+  <link
+    rel="stylesheet"
+    href="{% static 'css/profile.css' %}"
+  >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'css/personal-dashboard.css' %}"
+  >
+{% endblock %}
+
+{% block content %}
+
+<div class="container tf-profile-page tf-dashboard-page">
+
+  <!-- Personal dashboard breadcrumb navigation. -->
+  <nav aria-label="Breadcrumb" class="mb-4">
+
+    <ol class="breadcrumb">
+
+      <li class="breadcrumb-item">
+
+        <a href="{% url 'catalog:list' %}">
+          Career Services
+        </a>
+
+      </li>
+
+      <li
+        class="breadcrumb-item active"
+        aria-current="page"
+      >
+        My Dashboard
+      </li>
+
+    </ol>
+
+  </nav>
+
+  <!-- Personalized welcome and primary actions. -->
+  <section
+    class="tf-dashboard-hero"
+    aria-labelledby="dashboard-title"
+  >
+
+    <div class="tf-dashboard-hero__copy">
+
+      <p class="tf-dashboard-eyebrow">
+        Your Career Journey
+      </p>
+
+      <h1 id="dashboard-title">
+        Welcome, {{ account.first_name|default:account.username }}.
+      </h1>
+
+      <p class="tf-dashboard-introduction">
+        Your opportunities, activity and career
+        development in one place.
+      </p>
+
+      <div class="tf-dashboard-hero__actions">
+
+        <a
+          href="{% url 'catalog:list' %}"
+          class="tf-profile-button tf-dashboard-explore"
+        >
+          Explore Career Services
+        </a>
+
+        <a
+          href="{% url 'profile:detail' %}"
+          class="tf-profile-button tf-dashboard-profile-link"
+        >
+          My Profile
+        </a>
+
+      </div>
+
+    </div>
+
+    {% include "profiles/_avatar.html" %}
+
+  </section>
+
+  <!-- Statistics derived from authenticated account data. -->
+  <section
+    class="tf-dashboard-overview"
+    aria-labelledby="dashboard-overview-title"
+  >
+
+    <div class="tf-dashboard-section-heading">
+
+      <div>
+
+        <p class="tf-profile-eyebrow">
+          Personal activity
+        </p>
+
+        <h2 id="dashboard-overview-title">
+          Your Activity at a Glance
+        </h2>
+
+      </div>
+
+      <span class="tf-dashboard-overview-caption">
+        Your account summary
+      </span>
+
+    </div>
+
+    <div class="tf-dashboard-metrics">
+
+      <a
+        href="#recently-viewed"
+        class="tf-dashboard-metric"
+      >
+
+        <span class="tf-dashboard-metric__label">
+          Services Viewed
+
+          <span class="tf-dashboard-metric__icon">
+            {% include "profiles/_icon.html" with name="history" only %}
+          </span>
+        </span>
+
+        <strong class="tf-dashboard-metric__value">
+          {{ total_viewed_services }}
+        </strong>
+
+        <span class="tf-dashboard-metric__description">
+          Distinct available services
+        </span>
+
+        <span class="tf-dashboard-metric__action">
+          Recent activity &rarr;
+        </span>
+
+      </a>
+
+      <a
+        href="{% url 'catalog:order_history' %}"
+        class="tf-dashboard-metric"
+      >
+
+        <span class="tf-dashboard-metric__label">
+          My Orders
+
+          <span class="tf-dashboard-metric__icon">
+            {% include "profiles/_icon.html" with name="package" only %}
+          </span>
+        </span>
+
+        <strong class="tf-dashboard-metric__value">
+          {{ total_orders }}
+        </strong>
+
+        <span class="tf-dashboard-metric__description">
+          Total recorded orders
+        </span>
+
+        <span class="tf-dashboard-metric__action">
+          View order history &rarr;
+        </span>
+
+      </a>
+
+      <a
+        href="#recent-ratings"
+        class="tf-dashboard-metric"
+      >
+
+        <span class="tf-dashboard-metric__label">
+          My Ratings
+
+          <span class="tf-dashboard-metric__icon">
+            {% include "profiles/_icon.html" with name="star" only %}
+          </span>
+        </span>
+
+        <strong class="tf-dashboard-metric__value">
+          {{ total_ratings }}
+        </strong>
+
+        <span class="tf-dashboard-metric__description">
+          Ratings of available services
+        </span>
+
+        <span class="tf-dashboard-metric__action">
+          View recent ratings &rarr;
+        </span>
+
+      </a>
+
+      <a
+        href="{% url 'catalog:cart' %}"
+        class="tf-dashboard-metric"
+      >
+
+        <span class="tf-dashboard-metric__label">
+          Cart Items
+
+          <span class="tf-dashboard-metric__icon">
+            {% include "profiles/_icon.html" with name="cart" only %}
+          </span>
+        </span>
+
+        <strong class="tf-dashboard-metric__value">
+          {{ cart_quantity }}
+        </strong>
+
+        <span class="tf-dashboard-metric__description">
+          Selected quantities
+        </span>
+
+        <span class="tf-dashboard-metric__action">
+          Open shopping cart &rarr;
+        </span>
+
+      </a>
+
+    </div>
+
+  </section>
+
+  <div class="tf-profile-grid tf-dashboard-grid">
+
+    <div class="tf-profile-column">
+
+      <!-- Recently viewed distinct catalogue services. -->
+      <section
+        id="recently-viewed"
+        class="tf-profile-card tf-dashboard-section"
+        aria-labelledby="recently-viewed-title"
+      >
+
+        <div class="tf-dashboard-section-heading">
+
+          <div>
+
+            <p class="tf-profile-eyebrow">
+              Continue exploring
+            </p>
+
+            <h2 id="recently-viewed-title">
+              Recently Viewed Services
+            </h2>
+
+          </div>
+
+          <a
+            href="{% url 'catalog:list' %}"
+            class="tf-dashboard-text-link"
+          >
+            Explore all
+          </a>
+
+        </div>
+
+        <p class="tf-profile-description">
+          Return to career services you have
+          recently explored.
+        </p>
+
+        {% if recently_viewed %}
+
+          <ul class="tf-dashboard-list">
+
+            {% for item in recently_viewed %}
+
+              <li>
+
+                <a
+                  href="{% url 'catalog:detail' item.slug %}"
+                  class="tf-dashboard-service"
+                >
+
+                  <div
+                    class="tf-dashboard-service__image"
+                    aria-hidden="true"
+                  >
+
+                    {% if item.image %}
+
+                      <img
+                        src="{{ item.image.url }}"
+                        alt=""
+                        width="80"
+                        height="80"
+                        loading="lazy"
+                      >
+
+                    {% else %}
+
+                      <span>
+                        {{ item.name|first|upper }}
+                      </span>
+
+                    {% endif %}
+
+                  </div>
+
+                  <div class="tf-dashboard-service__details">
+
+                    <span class="tf-dashboard-service__category">
+                      {{ item.category.name }}
+                    </span>
+
+                    <h3>{{ item.name }}</h3>
+
+                    <p class="tf-dashboard-service__metadata">
+
+                      {% if item.price == 0 %}
+                        Free
+                      {% else %}
+                        €{{ item.price|floatformat:2 }}
+                      {% endif %}
+
+                      <span aria-hidden="true">&middot;</span>
+
+                      {{ item.get_delivery_format_display }}
+
+                    </p>
+
+                    <p class="tf-dashboard-service__time">
+                      Viewed {{ item.last_viewed_at|date:"j M Y, H:i" }}
+                    </p>
+
+                  </div>
+
+                  <span
+                    class="tf-dashboard-arrow"
+                    aria-hidden="true"
+                  >
+                    &rarr;
+                  </span>
+
+                </a>
+
+              </li>
+
+            {% endfor %}
+
+          </ul>
+
+        {% else %}
+
+          <div class="tf-dashboard-empty">
+
+            <span
+              class="tf-dashboard-empty__symbol"
+              aria-hidden="true"
+            >
+              {% include "profiles/_icon.html" with name="history" only %}
+            </span>
+
+            <h3>No recently viewed services</h3>
+
+            <p>
+              Discover workshops, events and career
+              resources to start building your
+              personalized activity history.
+            </p>
+
+            <a
+              href="{% url 'catalog:list' %}"
+              class="tf-profile-button tf-profile-button--primary"
+            >
+              Browse Career Services
+            </a>
+
+          </div>
+
+        {% endif %}
+
+      </section>
+
+      <!-- Account-specific ratings. -->
+      <section
+        id="recent-ratings"
+        class="tf-profile-card tf-dashboard-section"
+        aria-labelledby="recent-ratings-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Your feedback
+        </p>
+
+        <h2 id="recent-ratings-title">
+          My Recent Ratings
+        </h2>
+
+        {% if recent_ratings %}
+
+          <ul class="tf-dashboard-list">
+
+            {% for rating in recent_ratings %}
+
+              <li class="tf-dashboard-rating">
+
+                <div>
+
+                  <a
+                    href="{% url 'catalog:detail' rating.item.slug %}"
+                    class="tf-dashboard-text-link"
+                  >
+                    {{ rating.item.name }}
+                  </a>
+
+                  <p class="tf-dashboard-service__time">
+                    Updated {{ rating.updated_at|date:"j M Y" }}
+                  </p>
+
+                </div>
+
+                <span class="tf-dashboard-rating__score">
+
+                  <span aria-hidden="true">&#9733;</span>
+
+                  {{ rating.score }}/5
+
+                </span>
+
+              </li>
+
+            {% endfor %}
+
+          </ul>
+
+        {% else %}
+
+          <div class="tf-dashboard-empty">
+
+            <span
+              class="tf-dashboard-empty__symbol"
+              aria-hidden="true"
+            >
+              {% include "profiles/_icon.html" with name="star" only %}
+            </span>
+
+            <h3>No ratings yet</h3>
+
+            <p>
+              Your career service ratings
+              will appear here.
+            </p>
+
+          </div>
+
+        {% endif %}
+
+      </section>
+
+    </div>
+
+    <aside
+      class="tf-profile-column"
+      aria-label="Orders and account actions"
+    >
+
+      <!-- Historical orders remain independent of visibility. -->
+      <section
+        class="tf-profile-card"
+        aria-labelledby="recent-orders-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Your transactions
+        </p>
+
+        <h2 id="recent-orders-title">
+          Recent Orders
+        </h2>
+
+        {% if recent_orders %}
+
+          <ul class="tf-dashboard-list">
+
+            {% for order in recent_orders %}
+
+              <li>
+
+                <a
+                  href="{% url 'catalog:order_confirmation' order.pk %}"
+                  class="tf-dashboard-order"
+                >
+
+                  <div>
+
+                    <strong>
+                      Order #{{ order.pk }}
+                    </strong>
+
+                    <p class="tf-dashboard-service__time">
+                      {{ order.created_at|date:"j M Y" }}
+                    </p>
+
+                    <span class="tf-dashboard-order__status">
+                      {{ order.get_status_display }}
+                    </span>
+
+                  </div>
+
+                  <strong class="tf-dashboard-order__amount">
+                    €{{ order.total_amount|floatformat:2 }}
+                  </strong>
+
+                </a>
+
+              </li>
+
+            {% endfor %}
+
+          </ul>
+
+        {% else %}
+
+          <div class="tf-dashboard-empty">
+
+            <span
+              class="tf-dashboard-empty__symbol"
+              aria-hidden="true"
+            >
+              {% include "profiles/_icon.html" with name="package" only %}
+            </span>
+
+            <h3>No orders yet</h3>
+
+            <p>
+              Your career service orders
+              will appear here.
+            </p>
+
+          </div>
+
+        {% endif %}
+
+        <a
+          href="{% url 'catalog:order_history' %}"
+          class="tf-profile-button tf-profile-button--secondary tf-profile-button--full"
+        >
+          View Order History
+        </a>
+
+      </section>
+
+      <!-- Direct links to existing personal account features. -->
+      <section
+        class="tf-profile-card"
+        aria-labelledby="quick-actions-title"
+      >
+
+        <p class="tf-profile-eyebrow">
+          Account shortcuts
+        </p>
+
+        <h2 id="quick-actions-title">
+          Quick Actions
+        </h2>
+
+        <div class="tf-dashboard-shortcuts">
+
+          <a href="{% url 'profile:edit' %}">
+            Edit Personal Profile
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="{% url 'catalog:list' %}">
+            Explore Career Services
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="{% url 'catalog:cart' %}">
+            View Shopping Cart
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="{% url 'password_change' %}">
+            Change Password
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+          <a href="{% url 'core:contact' %}">
+            Contact Career Services
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+
+        </div>
+
+      </section>
+
+    </aside>
+
+  </div>
+
+</div>
+
+{% endblock %}

@@ -298,7 +298,7 @@
                         class="account-avatar"
                         aria-hidden="true"
                     >
-                        {{ user.get_username|slice:":1"|upper }}
+                        {% include "profiles/_avatar_content.html" with account=user profile=user.profile only %}
                     </span>
 
                     <span
@@ -311,24 +311,65 @@
 
                 <div class="account-menu-dropdown">
 
+                    <!-- Display the user's personal account identity. -->
                     <div class="account-menu-identity">
+
                         <span class="account-menu-caption">
                             Signed in as
                         </span>
 
                         <strong class="account-menu-username">
-                            {{ user.get_username }}
+                            {{ user.get_full_name|default:user.username }}
                         </strong>
+
+                        {% if user.get_full_name %}
+
+                            <span class="account-menu-caption">
+                                @{{ user.username }}
+                            </span>
+
+                        {% endif %}
+
                     </div>
 
                     <div class="account-menu-divider"></div>
+
+                    <!-- Personalized dashboard for authenticated users. -->
+                    <a
+                        href="{% url 'profile:dashboard' %}"
+                        class="navigation-logout-button account-menu-link"
+                        {% if request.resolver_match.view_name == 'profile:dashboard' %}
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        <span aria-hidden="true">
+                            {% include "profiles/_icon.html" with name="dashboard" only %}
+                        </span>
+
+                        My Dashboard
+                    </a>
+
+                    <!-- Personal profile access for authenticated users. -->
+                    <a
+                        href="{% url 'profile:detail' %}"
+                        class="navigation-logout-button account-menu-link"
+                        {% if request.resolver_match.view_name == 'profile:detail' %}
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        <span aria-hidden="true">
+                            {% include "profiles/_icon.html" with name="profile" only %}
+                        </span>
+
+                        My Profile
+                    </a>
 
                     <!-- Administrator-only management navigation -->
                     {% if user.profile.role == "admin" %}
 
                         <a
                             href="{% url 'catalog_management:dashboard' %}"
-                            class="navigation-logout-button account-menu-admin-link"
+                            class="navigation-logout-button account-menu-admin-link account-menu-link"
                         >
                             <span aria-hidden="true">
                                 &#9881;

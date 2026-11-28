@@ -200,7 +200,7 @@ class RoleAwareLoginTests(TestCase):
             fetch_redirect_response=False
         )
 
-    def test_regular_user_redirects_to_catalog(self):
+    def test_regular_user_redirects_to_personal_dashboard(self):
         """
         A regular user without explicit Career Services
         workspace authorization must enter the public
@@ -214,7 +214,7 @@ class RoleAwareLoginTests(TestCase):
         # Regular users enter the public student portal.
         self.assertRedirects(
             response,
-            reverse("catalog:list"),
+            reverse("profile:dashboard"),
             fetch_redirect_response=False,
         )
 
@@ -249,10 +249,10 @@ class RoleAwareLoginTests(TestCase):
         response = self.login()
 
         # Users without workspace authorization
-        # must enter the public catalogue.
+        # must enter their personalized dashboard.
         self.assertRedirects(
             response,
-            reverse("catalog:list"),
+            reverse("profile:dashboard"),
             fetch_redirect_response=False,
         )
 
@@ -2288,7 +2288,7 @@ class StudentRegistrationTests(TestCase):
             email="portal.redirect@example.com",
         )
 
-        # A normal login must redirect to the public portal.
+        # A normal student login must open the personal dashboard.
         response = self.client.post(
             reverse("login"),
             {
@@ -2299,7 +2299,7 @@ class StudentRegistrationTests(TestCase):
 
         self.assertRedirects(
             response,
-            reverse("catalog:list"),
+            reverse("profile:dashboard"),
             fetch_redirect_response=False,
         )
 
