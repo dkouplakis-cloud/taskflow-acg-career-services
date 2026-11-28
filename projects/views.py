@@ -23,7 +23,10 @@ from core.permissions import (
     workspace_required,
 )
 from datetime import date
-from .permissions import visible_projects_for_user
+from .permissions import (
+    can_modify_project_tasks,
+    visible_projects_for_user,
+)
 
 
 @workspace_required
@@ -39,9 +42,17 @@ def project_list(request):
     # Apply centralized project-level visibility rules.
     projects = visible_projects_for_user(request.user)
 
-    # Pass the authorized project queryset to the template.
+    # Determine whether the authenticated workspace member
+    # has authority to create and manage projects.
+    can_manage_projects = is_career_services_staff(
+        request.user
+    )
+
+    # Pass authorized projects and management permissions
+    # to the template for permission-aware rendering.
     context = {
         "projects": projects,
+        "can_manage_projects": can_manage_projects,
     }
 
     return render(
@@ -236,6 +247,19 @@ def project_detail(request, project_id):
         "visible_tasks": visible_tasks,
         "visible_task_count": visible_task_count,
         "task_filters": task_filters,
+
+        # Project management remains restricted to
+        # authorized Career Services staff.
+        "can_manage_project": is_career_services_staff(
+            request.user
+        ),
+
+        # Task management is available to staff and
+        # explicitly authorized project contributors.
+        "can_modify_tasks": can_modify_project_tasks(
+            request.user,
+            project
+        ),
     }
 
     return render(
@@ -502,12 +526,33 @@ def analytics_dashboard(request):
     assigned_task_map = defaultdict(list)
     overseen_task_map = defaultdict(list)
 
+    # Cache modification permissions per project to avoid
+    # repeating authorization queries for every task.
+    project_task_permissions = {}
+
     visible_tasks = tasks.select_related(
         "project",
         "assignee"
     ).order_by("due_date", "pk")
 
     for task in visible_tasks:
+
+        # A scoped workspace member may have different
+        # access levels across different projects.
+        if task.project_id not in project_task_permissions:
+
+            project_task_permissions[task.project_id] = (
+                can_modify_project_tasks(
+                    request.user,
+                    task.project
+                )
+            )
+
+        # Presentation-only permission flag.
+        # Actual task endpoints independently enforce access.
+        task.can_modify = project_task_permissions[
+            task.project_id
+        ]
 
         # Tasks assigned directly to a team member.
         if task.assignee_id:

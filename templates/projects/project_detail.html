@@ -98,12 +98,16 @@
 
             </div>
 
-            <a
-                href="{% url 'projects:project_update' project.id %}"
-                class="btn btn-primary tf-pw-edit-project"
-            >
-                Edit Project
-            </a>
+            {% if can_manage_project %}
+
+                <a
+                    href="{% url 'projects:project_update' project.id %}"
+                    class="btn btn-primary tf-pw-edit-project"
+                >
+                    Edit Project
+                </a>
+
+            {% endif %}
 
         </div>
 
@@ -137,12 +141,16 @@
 
             </div>
 
-            <a
-                href="{% url 'projects:project_update' project.id %}"
-                class="tf-pw-manage-team"
-            >
-                Manage Team
-            </a>
+            {% if can_manage_project %}
+
+                <a
+                    href="{% url 'projects:project_update' project.id %}"
+                    class="tf-pw-manage-team"
+                >
+                    Manage Team
+                </a>
+
+            {% endif %}
 
         </div>
 
@@ -274,19 +282,35 @@
                 </div>
 
                 <p class="tf-tasklist-subtitle">
-                    Manage responsibilities, priorities
-                    and progress across your project.
+
+                    {% if can_modify_tasks %}
+
+                        Manage responsibilities, priorities
+                        and progress across your project.
+
+                    {% else %}
+
+                        View responsibilities, priorities
+                        and project progress. Your access
+                        to this project's tasks is read-only.
+
+                    {% endif %}
+
                 </p>
 
             </div>
 
-            <a
-                href="{% url 'projects:task_create' project.id %}"
-                class="tf-tasklist-create"
-            >
-                <span aria-hidden="true">+</span>
-                New Task
-            </a>
+            {% if can_modify_tasks %}
+
+                <a
+                    href="{% url 'projects:task_create' project.id %}"
+                    class="tf-tasklist-create"
+                >
+                    <span aria-hidden="true">+</span>
+                    New Task
+                </a>
+
+            {% endif %}
 
         </div>
 
@@ -544,7 +568,11 @@
                                     <th scope="col">Priority</th>
                                     <th scope="col">Status</th>
                                     <th scope="col">Due Date</th>
-                                    <th scope="col">Actions</th>
+                                    {% if can_modify_tasks %}
+
+                                        <th scope="col">Actions</th>
+
+                                    {% endif %}
                                 </tr>
 
                             </thead>
@@ -667,6 +695,8 @@
                                              TASK ACTIONS
                                              ================================== -->
 
+                                    {% if can_modify_tasks %}
+
                                         <td data-label="Actions">
 
                                             <div class="tf-tasklist-actions">
@@ -725,6 +755,8 @@
                                             </div>
 
                                         </td>
+
+                                    {% endif %}
 
                                     </tr>
 
@@ -787,19 +819,31 @@
 
                 <h3>No tasks yet</h3>
 
-                <p>
-                    This project is ready for its first task.
-                    Create one and assign it to a member
-                    of your project team.
-                </p>
+                {% if can_modify_tasks %}
 
-                <a
-                    href="{% url 'projects:task_create' project.id %}"
-                    class="tf-tasklist-create"
-                >
-                    Create First Task
-                    <span aria-hidden="true">→</span>
-                </a>
+                    <p>
+                        This project is ready for its first task.
+                        Create one and assign it to a member
+                        of your project team.
+                    </p>
+
+                    <a
+                        href="{% url 'projects:task_create' project.id %}"
+                        class="tf-tasklist-create"
+                    >
+                        Create First Task
+                        <span aria-hidden="true">→</span>
+                    </a>
+
+                {% else %}
+
+                    <p>
+                        No tasks have been added to this project yet.
+                        Tasks will appear here when an authorized
+                        project member creates them.
+                    </p>
+
+                {% endif %}
 
             </div>
 
@@ -814,6 +858,8 @@
          Outside the live results container
          so filtering cannot remove it.
          ====================================== -->
+
+    {% if can_modify_tasks %}
 
     <dialog
         id="tf-task-delete-dialog"
@@ -880,6 +926,8 @@
 
     </dialog>
 
+    {% endif %}
+
 </div>
 
 {% endblock %}
@@ -896,9 +944,13 @@
     defer
 ></script>
 
-<script
-    src="{% static 'js/task-delete.js' %}"
-    defer
-></script>
+{% if can_modify_tasks %}
+
+    <script
+        src="{% static 'js/task-delete.js' %}"
+        defer
+    ></script>
+
+{% endif %}
 
 {% endblock %}

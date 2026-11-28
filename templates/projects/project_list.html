@@ -5,12 +5,13 @@
 
 {% block content %}
 
-<main class="tf-pl-page">
+<div class="tf-pl-page">
 
-    <!-- Workspace heading -->
+    <!-- Permission-aware workspace heading. -->
     <header class="tf-pl-header">
 
         <div class="tf-pl-heading">
+
             <p class="tf-pl-eyebrow">
                 ACG CAREER SERVICES / WORKSPACE
             </p>
@@ -18,18 +19,30 @@
             <h1>My Projects</h1>
 
             <p>
-                Plan, collaborate and keep every project
-                moving forward in one organized workspace.
+                {% if can_manage_projects %}
+                    Plan, collaborate and keep every project
+                    moving forward in one organized workspace.
+                {% else %}
+                    View your assigned Career Services projects,
+                    review deadlines and collaborate according
+                    to your assigned permissions.
+                {% endif %}
             </p>
+
         </div>
 
-        <a
-            href="{% url 'projects:project_create' %}"
-            class="tf-pl-create"
-        >
-            <span aria-hidden="true">+</span>
-            New Project
-        </a>
+        <!-- Project creation is restricted to authorized staff. -->
+        {% if can_manage_projects %}
+
+            <a
+                href="{% url 'projects:project_create' %}"
+                class="tf-pl-create"
+            >
+                <span aria-hidden="true">+</span>
+                New Project
+            </a>
+
+        {% endif %}
 
     </header>
 
@@ -49,9 +62,15 @@
                 </strong>
             </div>
 
+            <!-- Describe the portfolio according to user permissions. -->
             <p>
-                Select a project to manage its team,
-                review deadlines and organize tasks.
+                {% if can_manage_projects %}
+                    Select a project to manage its team,
+                    review deadlines and organize tasks.
+                {% else %}
+                    Select an assigned project to review
+                    its team, deadlines and tasks.
+                {% endif %}
             </p>
 
         </div>
@@ -203,35 +222,68 @@
 
     {% else %}
 
-        <!-- Empty portfolio -->
+        <!-- Permission-aware empty project portfolio. -->
         <div class="tf-pl-empty">
 
-            <div class="tf-pl-empty-symbol" aria-hidden="true">
-                +
-            </div>
+            {% if can_manage_projects %}
 
-            <p class="tf-pl-eyebrow">YOUR WORKSPACE IS READY</p>
+                <!-- Authorized staff may create new projects. -->
+                <div class="tf-pl-empty-symbol"
+                     aria-hidden="true">
+                    +
+                </div>
 
-            <h2>Start with your first project</h2>
+                <p class="tf-pl-eyebrow">
+                    YOUR WORKSPACE IS READY
+                </p>
 
-            <p>
-                Create a project, choose a manager,
-                bring together your team and organize
-                everything that needs to get done.
-            </p>
+                <h2>Start with your first project</h2>
 
-            <a
-                href="{% url 'projects:project_create' %}"
-                class="tf-pl-create"
-            >
-                Create Project
-                <span aria-hidden="true">→</span>
-            </a>
+                <p>
+                    Create a project, choose a manager,
+                    bring together your team and organize
+                    everything that needs to get done.
+                </p>
+
+                <a
+                    href="{% url 'projects:project_create' %}"
+                    class="tf-pl-create"
+                >
+                    Create Project
+                    <span aria-hidden="true">&#8594;</span>
+                </a>
+
+            {% else %}
+
+                <!-- Scoped members require explicit project access. -->
+                <div class="tf-pl-empty-symbol"
+                     aria-hidden="true">
+                    &#128193;
+                </div>
+
+                <p class="tf-pl-eyebrow">
+                    YOUR ASSIGNED PROJECTS
+                </p>
+
+                <h2>No projects assigned yet</h2>
+
+                <p>
+                    Your Career Services projects will appear
+                    here once you are granted access by
+                    authorized staff.
+                </p>
+
+                <p>
+                    You can only access projects for which
+                    you have explicit authorization.
+                </p>
+
+            {% endif %}
 
         </div>
 
     {% endif %}
 
-</main>
+    </div>
 
 {% endblock %}

@@ -43,7 +43,7 @@
                     name="project"
                 >
                     <option value="">
-                        All Projects
+                        All Accessible Projects
                     </option>
 
                     {% for project in projects %}
@@ -90,7 +90,7 @@
                 {% if selected_project %}
                     {{ selected_project.name }}
                 {% else %}
-                    All Projects
+                    All Accessible Projects
                 {% endif %}
             </span>
         </div>
@@ -432,12 +432,28 @@
 
                                         <div class="tf-analytics-member-task-info">
 
-                                            <a
-                                                href="{% url 'projects:task_update' task.project_id task.id %}"
-                                                class="tf-analytics-member-task-link"
-                                            >
-                                                {{ task.name }}
-                                            </a>
+                                            {% if task.can_modify %}
+
+                                                <a
+                                                    href="{% url 'projects:task_update' task.project_id task.id %}"
+                                                    class="tf-analytics-member-task-link"
+                                                    aria-label="Edit task: {{ task.name }}"
+                                                >
+                                                    {{ task.name }}
+                                                </a>
+
+                                            {% else %}
+
+                                                <a
+                                                    href="{% url 'projects:project_detail' task.project_id %}"
+                                                    class="tf-analytics-member-task-link"
+                                                    aria-label="View project for task: {{ task.name }}"
+                                                >
+                                                    {{ task.name }}
+                                                </a>
+
+                                            {% endif %}
+
 
                                             <p>{{ task.project.name }}</p>
 
@@ -492,12 +508,27 @@
 
                                         <div class="tf-analytics-member-task-info">
 
-                                            <a
-                                                href="{% url 'projects:task_update' task.project_id task.id %}"
-                                                class="tf-analytics-member-task-link"
-                                            >
-                                                {{ task.name }}
-                                            </a>
+                                            {% if task.can_modify %}
+
+                                                <a
+                                                    href="{% url 'projects:task_update' task.project_id task.id %}"
+                                                    class="tf-analytics-member-task-link"
+                                                    aria-label="Edit task: {{ task.name }}"
+                                                >
+                                                    {{ task.name }}
+                                                </a>
+
+                                            {% else %}
+
+                                                <a
+                                                    href="{% url 'projects:project_detail' task.project_id %}"
+                                                    class="tf-analytics-member-task-link"
+                                                    aria-label="View project for task: {{ task.name }}"
+                                                >
+                                                    {{ task.name }}
+                                                </a>
+
+                                            {% endif %}
 
                                             <p>{{ task.project.name }}</p>
 
@@ -534,7 +565,7 @@
             {% empty %}
 
                 <p class="tf-analytics-empty">
-                    No active team members are available.
+                    No team members are available within your current project scope.
                 </p>
 
             {% endfor %}
