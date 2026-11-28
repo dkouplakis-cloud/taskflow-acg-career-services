@@ -11,11 +11,14 @@ class Project(models.Model):
         COMPLETED = 'completed', 'Completed'
 
     
-    # Django account that owns the project.
+    # Protect organizational projects and their associated
+    # tasks from accidental deletion when an owner is removed.
+    # Project ownership must be resolved before deleting
+    # an account that owns existing projects.
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name='projects'
+        on_delete=models.PROTECT,
+        related_name="projects"
     )
 
     # Staff member responsible for managing the project.

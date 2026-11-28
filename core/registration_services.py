@@ -26,12 +26,14 @@ def approve_student_registration(*, application_id, reviewer):
     registration decision succeed or fail together.
     """
 
-    # Enforce authorization at the service layer too.
+    # Verify current administrator authorization after
+    # acquiring the shared account identity lock.
+    # Do not rely on potentially stale account attributes.
     if (
         not reviewer.is_authenticated
-        or not reviewer.is_active
         or not UserProfile.objects.filter(
-            user=reviewer,
+            user_id=reviewer.pk,
+            user__is_active=True,
             role=UserProfile.Role.ADMIN
         ).exists()
     ):
@@ -125,13 +127,14 @@ def reject_student_registration(*, application_id, reviewer):
     creating a Django user account.
     """
 
-    # Enforce administrator authorization at
-    # the business-logic layer.
+    # Revalidate current administrator authorization
+    # inside the protected account identity transaction.
+    # Reject stale, inactive or unauthorized reviewers.
     if (
         not reviewer.is_authenticated
-        or not reviewer.is_active
         or not UserProfile.objects.filter(
-            user=reviewer,
+            user_id=reviewer.pk,
+            user__is_active=True,
             role=UserProfile.Role.ADMIN
         ).exists()
     ):

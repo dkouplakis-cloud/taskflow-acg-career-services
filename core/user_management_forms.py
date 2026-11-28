@@ -20,6 +20,11 @@ from .user_workspace_services import (
     can_manage_workspace_membership,
     get_workspace_memberships,
 )
+from .user_lifecycle_services import (
+    DEACTIVATE_ACCOUNT,
+    REACTIVATE_ACCOUNT,
+    DELETE_ACCOUNT,
+)
 
 class UserDirectoryFilterForm(forms.Form):
     """
@@ -671,3 +676,129 @@ class AdminUserWorkspaceForm(forms.Form):
             )
 
         return cleaned_data
+
+class AdminUserLifecycleForm(forms.Form):
+    """
+    Validate administrative account lifecycle confirmations.
+
+    Permanent deletion additionally requires the exact
+    username of the account being permanently removed.
+    """
+
+    # Preserve the signed account state originally
+    # reviewed by the administrator.
+    state_token = forms.CharField(
+        required=True,
+        max_length=1024,
+        widget=forms.HiddenInput(),
+        error_messages={
+            "required": (
+                "The account confirmation is missing. "
+                "Reload this page before continuing."
+            ),
+            "max_length": (
+                "The account confirmation is invalid. "
+                "Reload this page before continuing."
+            ),
+        }
+    )
+
+    # Require explicit acknowledgement of the
+    # consequences of the selected operation.
+    confirm_change = forms.BooleanField(
+        required=True,
+        label=(
+            "I understand the consequences "
+            "of this account operation."
+        ),
+        widget=forms.CheckboxInput(
+            attrs={
+                "class": "form-check-input",
+            }
+        ),
+        error_messages={
+            "required": (
+                "Confirm that you understand the "
+                "consequences before continuing."
+            ),
+        }
+    )
+
+    # Require additional confirmation for irreversible
+    # permanent deletion operations.
+    confirmation_username = forms.CharField(
+        required=True,
+        max_length=150,
+        strip=False,
+        label="Confirm account username",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "off",
+                "spellcheck": "false",
+            }
+        ),
+        help_text=(
+            "Enter the account's exact username "
+            "to confirm permanent deletion."
+        ),
+        error_messages={
+            "required": (
+                "Enter the account username "
+                "to confirm permanent deletion."
+            ),
+        }
+    )
+
+    def __init__(
+        self,
+        *args,
+        account,
+        action,
+        **kwargs
+    ):
+        """
+        Configure the form for the requested
+        account lifecycle operation.
+        """
+
+        super().__init__(*args, **kwargs)
+
+        if action not in (
+            DEACTIVATE_ACCOUNT,
+            REACTIVATE_ACCOUNT,
+            DELETE_ACCOUNT,
+        ):
+
+            raise ValueError(
+                "Unsupported account lifecycle operation."
+            )
+
+        self.account = account
+        self.action = action
+
+        # Username confirmation is required only
+        # for permanent account deletion.
+        if action != DELETE_ACCOUNT:
+
+            self.fields.pop(
+                "confirmation_username"
+            )
+
+    def clean_confirmation_username(self):
+        """
+        Require an exact, case-sensitive username match.
+        """
+
+        submitted_username = self.cleaned_data[
+            "confirmation_username"
+        ]
+
+        if submitted_username != self.account.username:
+
+            raise forms.ValidationError(
+                "The username does not match "
+                "the account being deleted."
+            )
+
+        return submitted_username

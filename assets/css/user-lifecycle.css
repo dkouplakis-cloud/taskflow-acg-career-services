@@ -1,0 +1,846 @@
+
+/* ==========================================================
+   TASKFLOW — ADMINISTRATIVE ACCOUNT LIFECYCLE
+   Shared deactivation, reactivation and deletion interface.
+   ========================================================== */
+
+
+/* 1. Page-scoped light theme design tokens. */
+
+.tf-lifecycle-page {
+    --lc-surface: #ffffff;
+    --lc-subtle: #f1f5f9;
+    --lc-text: #172033;
+    --lc-muted: #526176;
+    --lc-border: #cbd5e1;
+    --lc-control-border: #64748b;
+    --lc-accent: #1d4ed8;
+    --lc-focus: #2563eb;
+
+    --lc-warning-bg: #fff7e6;
+    --lc-warning-text: #854d0e;
+    --lc-warning-border: #b45309;
+
+    --lc-danger-bg: #fef2f2;
+    --lc-danger-text: #991b1b;
+    --lc-danger-border: #b91c1c;
+
+    --lc-success-bg: #dcfce7;
+    --lc-success-text: #166534;
+    --lc-success-border: #15803d;
+
+    --lc-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    --lc-control-scheme: light;
+
+    padding-top: 2rem;
+    padding-bottom: 3.5rem;
+    color: var(--lc-text);
+    overflow-wrap: anywhere;
+}
+
+
+/* 2. Dark theme tokens.
+   Support the application's existing theme selectors. */
+
+:is(
+    .dark-mode,
+    .dark-theme,
+    .theme-dark,
+    .dark,
+    [data-theme="dark"],
+    [data-bs-theme="dark"]
+) .tf-lifecycle-page {
+    --lc-surface: #172336;
+    --lc-subtle: #101b2c;
+    --lc-text: #f1f5f9;
+    --lc-muted: #b6c4d6;
+    --lc-border: #3c5069;
+    --lc-control-border: #8296b0;
+    --lc-accent: #93c5fd;
+    --lc-focus: #93c5fd;
+
+    --lc-warning-bg: #30271c;
+    --lc-warning-text: #fde68a;
+    --lc-warning-border: #b99553;
+
+    --lc-danger-bg: #39212a;
+    --lc-danger-text: #fecaca;
+    --lc-danger-border: #d97777;
+
+    --lc-success-bg: #17352b;
+    --lc-success-text: #bbf7d0;
+    --lc-success-border: #4ade80;
+
+    --lc-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --lc-control-scheme: dark;
+}
+
+
+/* 3. Operation-specific accent colours. */
+
+.tf-lifecycle-page.lc-deactivate {
+    --lc-operation-bg: var(--lc-warning-bg);
+    --lc-operation-text: var(--lc-warning-text);
+    --lc-operation-border: var(--lc-warning-border);
+    --lc-operation-button: #92400e;
+    --lc-operation-hover: #78350f;
+}
+
+.tf-lifecycle-page.lc-reactivate {
+    --lc-operation-bg: var(--lc-success-bg);
+    --lc-operation-text: var(--lc-success-text);
+    --lc-operation-border: var(--lc-success-border);
+    --lc-operation-button: #166534;
+    --lc-operation-hover: #14532d;
+}
+
+.tf-lifecycle-page.lc-delete {
+    --lc-operation-bg: var(--lc-danger-bg);
+    --lc-operation-text: var(--lc-danger-text);
+    --lc-operation-border: var(--lc-danger-border);
+    --lc-operation-button: #b91c1c;
+    --lc-operation-hover: #991b1b;
+}
+
+
+/* 4. Typography and breadcrumb navigation. */
+
+.tf-lifecycle-page :is(h1, h2, h3, legend) {
+    color: var(--lc-text);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tf-lifecycle-page .lc-muted {
+    color: var(--lc-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .lc-eyebrow {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: var(--lc-accent);
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.tf-lifecycle-page .lc-breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.65rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.83rem;
+    color: var(--lc-muted);
+}
+
+.tf-lifecycle-page .lc-breadcrumb li + li::before {
+    margin-right: 0.65rem;
+    content: "/";
+    color: var(--lc-muted);
+}
+
+.tf-lifecycle-page .lc-breadcrumb a {
+    color: var(--lc-accent);
+    text-decoration: none;
+}
+
+.tf-lifecycle-page .lc-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.tf-lifecycle-page .lc-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.tf-lifecycle-page .lc-header h1 {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    letter-spacing: -0.035em;
+}
+
+.tf-lifecycle-page .lc-header p {
+    max-width: 700px;
+    margin: 0;
+}
+
+
+/* 5. Account identity summary. */
+
+.tf-lifecycle-page .lc-account-summary {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--lc-border);
+    border-radius: 16px;
+    background: var(--lc-surface);
+    box-shadow: var(--lc-shadow);
+}
+
+.tf-lifecycle-page .lc-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: var(--lc-subtle);
+    border: 1px solid var(--lc-border);
+    color: var(--lc-accent);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.tf-lifecycle-page .lc-account-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.tf-lifecycle-page .lc-account-identity h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.3rem;
+}
+
+.tf-lifecycle-page .lc-account-identity p {
+    margin: 0;
+}
+
+.tf-lifecycle-page .lc-account-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.tf-lifecycle-page .lc-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 700;
+}
+
+.tf-lifecycle-page .lc-badge-active {
+    background: var(--lc-success-bg);
+    color: var(--lc-success-text);
+    border-color: var(--lc-success-border);
+}
+
+.tf-lifecycle-page .lc-badge-inactive {
+    background: var(--lc-warning-bg);
+    color: var(--lc-warning-text);
+    border-color: var(--lc-warning-border);
+}
+
+.tf-lifecycle-page .lc-badge-neutral {
+    background: var(--lc-subtle);
+    color: var(--lc-text);
+    border-color: var(--lc-border);
+}
+
+
+/* 6. Main review layout and content panels. */
+
+.tf-lifecycle-page .lc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.tf-lifecycle-page .lc-panel {
+    min-width: 0;
+    border: 1px solid var(--lc-border);
+    border-radius: 16px;
+    background: var(--lc-surface);
+    box-shadow: var(--lc-shadow);
+}
+
+.tf-lifecycle-page .lc-panel-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.35rem 1.5rem;
+    border-bottom: 1px solid var(--lc-border);
+}
+
+.tf-lifecycle-page .lc-section-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--lc-subtle);
+    color: var(--lc-accent);
+    font-size: 0.83rem;
+    font-weight: 700;
+}
+
+.tf-lifecycle-page .lc-panel-header h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.12rem;
+}
+
+.tf-lifecycle-page .lc-panel-header p {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.tf-lifecycle-page .lc-panel-body {
+    padding: 1.5rem;
+}
+
+.tf-lifecycle-page .lc-sidebar {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+}
+
+
+/* 7. Operation-specific warnings and consequences. */
+
+.tf-lifecycle-page .lc-operation-notice {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--lc-operation-border);
+    border-left-width: 4px;
+    border-radius: 10px;
+    background: var(--lc-operation-bg);
+    color: var(--lc-operation-text);
+}
+
+.tf-lifecycle-page .lc-notice-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.tf-lifecycle-page .lc-operation-notice h3 {
+    margin: 0 0 0.5rem;
+    color: var(--lc-operation-text);
+    font-size: 1.15rem;
+}
+
+.tf-lifecycle-page .lc-operation-notice p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .lc-subheading {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+}
+
+.tf-lifecycle-page .lc-consequence-list {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.tf-lifecycle-page .lc-consequence-list li {
+    position: relative;
+    padding: 0.85rem 1rem 0.85rem 2rem;
+    border: 1px solid var(--lc-border);
+    border-radius: 9px;
+    background: var(--lc-subtle);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .lc-consequence-list li::before {
+    position: absolute;
+    top: 1.35rem;
+    left: 0.85rem;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--lc-operation-text);
+    content: "";
+}
+
+
+/* 8. Administrative confirmation controls. */
+
+.tf-lifecycle-page .lc-confirmation {
+    min-width: 0;
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--lc-border);
+    border-radius: 12px;
+}
+
+.tf-lifecycle-page .lc-confirmation legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0 0.5rem;
+    font-size: 1rem;
+}
+
+.tf-lifecycle-page .lc-username-reference {
+    display: grid;
+    gap: 0.35rem;
+    margin: 1rem 0 1.25rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--lc-border);
+    border-radius: 9px;
+    background: var(--lc-subtle);
+}
+
+.tf-lifecycle-page .lc-username-reference code {
+    color: var(--lc-text);
+    font-size: 0.93rem;
+    font-weight: 600;
+    user-select: all;
+    overflow-wrap: anywhere;
+}
+
+.tf-lifecycle-page .lc-field {
+    margin-bottom: 1.25rem;
+}
+
+.tf-lifecycle-page .lc-field > label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.tf-lifecycle-page .lc-field .form-control {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--lc-control-border);
+    border-radius: 8px;
+    background: var(--lc-surface);
+    color: var(--lc-text);
+    color-scheme: var(--lc-control-scheme);
+}
+
+.tf-lifecycle-page .lc-help-text {
+    margin: 0.5rem 0 0;
+    color: var(--lc-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .lc-checkbox-container {
+    padding: 1rem;
+    border: 1px solid var(--lc-border);
+    border-radius: 9px;
+    background: var(--lc-subtle);
+}
+
+.tf-lifecycle-page .lc-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.tf-lifecycle-page .lc-checkbox-row .form-check-input {
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+    margin: 0.15rem 0 0;
+    float: none;
+    border: 1px solid var(--lc-control-border);
+    background-color: var(--lc-surface);
+    cursor: pointer;
+}
+
+.tf-lifecycle-page .lc-checkbox-row .form-check-input:checked {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+.tf-lifecycle-page .lc-checkbox-row label {
+    flex: 1;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+
+/* 9. Action buttons and keyboard accessibility. */
+
+.tf-lifecycle-page .lc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--lc-border);
+}
+
+.tf-lifecycle-page .lc-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.tf-lifecycle-page .lc-button-secondary {
+    background: var(--lc-surface);
+    border-color: var(--lc-control-border);
+    color: var(--lc-text);
+}
+
+.tf-lifecycle-page .lc-button-secondary:hover {
+    background: var(--lc-subtle);
+    color: var(--lc-text);
+}
+
+.tf-lifecycle-page .lc-button-operation {
+    background: var(--lc-operation-button);
+    border-color: var(--lc-operation-button);
+    color: #ffffff;
+}
+
+.tf-lifecycle-page .lc-button-operation:hover {
+    background: var(--lc-operation-hover);
+    border-color: var(--lc-operation-hover);
+    color: #ffffff;
+}
+
+.tf-lifecycle-page .lc-button-warning {
+    background: #92400e;
+    border-color: #92400e;
+    color: #ffffff;
+}
+
+.tf-lifecycle-page .lc-button-warning:hover {
+    background: #78350f;
+    color: #ffffff;
+}
+
+.tf-lifecycle-page :is(
+    a,
+    button,
+    input
+):focus-visible {
+    outline: 3px solid var(--lc-focus);
+    outline-offset: 3px;
+}
+
+
+/* 10. Authorization information and metrics. */
+
+.tf-lifecycle-page .lc-information-list {
+    display: grid;
+    margin: 0;
+}
+
+.tf-lifecycle-page .lc-information-list > div {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--lc-border);
+}
+
+.tf-lifecycle-page .lc-information-list > div:first-child {
+    padding-top: 0;
+}
+
+.tf-lifecycle-page .lc-information-list > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.tf-lifecycle-page .lc-information-list dt {
+    margin-bottom: 0.4rem;
+    color: var(--lc-muted);
+    font-size: 0.79rem;
+    font-weight: 500;
+}
+
+.tf-lifecycle-page .lc-information-list dd {
+    margin: 0;
+    color: var(--lc-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.tf-lifecycle-page .lc-information-list dd.lc-metric {
+    color: var(--lc-accent);
+    font-size: 1.55rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-lifecycle-page .lc-membership {
+    display: block;
+    margin-top: 0.4rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--lc-border);
+    border-radius: 7px;
+    background: var(--lc-subtle);
+    color: var(--lc-text);
+    font-size: 0.8rem;
+}
+
+
+/* 11. Security guidance, blockers and validation feedback. */
+
+.tf-lifecycle-page .lc-security-panel {
+    padding: 1.25rem;
+    border: 1px solid var(--lc-border);
+    border-radius: 12px;
+    background: var(--lc-subtle);
+}
+
+.tf-lifecycle-page .lc-security-panel h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1rem;
+}
+
+.tf-lifecycle-page .lc-security-panel ul {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--lc-muted);
+    font-size: 0.84rem;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .lc-blocker-panel,
+.tf-lifecycle-page .lc-error-summary {
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--lc-danger-border);
+    border-left-width: 4px;
+    border-radius: 10px;
+    background: var(--lc-danger-bg);
+    color: var(--lc-danger-text);
+}
+
+.tf-lifecycle-page .lc-blocker-panel h3,
+.tf-lifecycle-page .lc-error-summary h2 {
+    margin: 0 0 0.65rem;
+    color: var(--lc-danger-text);
+    font-size: 1.05rem;
+}
+
+.tf-lifecycle-page .lc-blocker-panel p,
+.tf-lifecycle-page .lc-error-summary p {
+    margin: 0 0 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .lc-blocker-panel ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .errorlist {
+    margin: 0.6rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--lc-danger-text);
+    font-size: 0.83rem;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.tf-lifecycle-page .form-control[aria-invalid="true"],
+.tf-lifecycle-page .form-check-input[aria-invalid="true"] {
+    border-color: var(--lc-danger-border);
+    border-width: 2px;
+}
+
+
+/* 12. Responsive layouts. */
+
+@media (max-width: 991.98px) {
+
+    .tf-lifecycle-page .lc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-lifecycle-page .lc-sidebar {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .tf-lifecycle-page .lc-security-panel {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 767.98px) {
+
+    .tf-lifecycle-page {
+        padding-top: 1.25rem;
+        padding-bottom: 2rem;
+    }
+
+    .tf-lifecycle-page .lc-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .tf-lifecycle-page .lc-account-summary {
+        flex-wrap: wrap;
+        padding: 1.1rem;
+        gap: 1rem;
+    }
+
+    .tf-lifecycle-page .lc-account-badges {
+        flex-basis: 100%;
+        justify-content: flex-start;
+    }
+
+    .tf-lifecycle-page .lc-sidebar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-lifecycle-page .lc-panel-header,
+    .tf-lifecycle-page .lc-panel-body {
+        padding: 1.1rem;
+    }
+}
+
+@media (max-width: 479.98px) {
+
+    .tf-lifecycle-page .lc-actions {
+        flex-direction: column;
+    }
+
+    .tf-lifecycle-page .lc-actions .lc-button,
+    .tf-lifecycle-page .lc-header .lc-button {
+        width: 100%;
+    }
+
+    .tf-lifecycle-page .lc-confirmation {
+        padding: 0.9rem;
+    }
+
+    .tf-lifecycle-page .lc-avatar {
+        flex-basis: 48px;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        font-size: 1.35rem;
+    }
+
+    .tf-lifecycle-page .lc-account-identity h2 {
+        font-size: 1.1rem;
+    }
+}
+
+
+/* 13. Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-lifecycle-page .lc-button {
+        transition: none;
+    }
+}
+
+/* 14. Refined account identity and operation consequences. */
+
+.tf-lifecycle-page .lc-avatar {
+    background: #e8f0fc;
+    border-color: #b9cce9;
+    color: #1d4ed8;
+}
+
+.tf-lifecycle-page .lc-account-badges .lc-badge-active {
+    background: var(--lc-success-bg);
+    color: var(--lc-success-text);
+    border-color: var(--lc-success-border);
+}
+
+.tf-lifecycle-page .lc-account-badges .lc-badge-inactive {
+    background: var(--lc-warning-bg);
+    color: var(--lc-warning-text);
+    border-color: var(--lc-warning-border);
+}
+
+.tf-lifecycle-page .lc-consequence-list li {
+    background: var(--lc-surface);
+    border-color: var(--lc-border);
+    color: var(--lc-text);
+    padding-left: 2.75rem;
+}
+
+.tf-lifecycle-page .lc-consequence-list li::before {
+    top: 0.9rem;
+    left: 0.85rem;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--lc-operation-bg);
+    color: var(--lc-operation-text);
+    content: "\2713";
+    display: grid;
+    place-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Preserve the established dark-mode appearance. */
+
+:is(
+    .dark-mode,
+    .dark-theme,
+    .theme-dark,
+    .dark,
+    [data-theme="dark"],
+    [data-bs-theme="dark"]
+) .tf-lifecycle-page .lc-avatar {
+    background: #233d58;
+    border-color: #739bc3;
+    color: #bfdbfe;
+}
+
+:is(
+    .dark-mode,
+    .dark-theme,
+    .theme-dark,
+    .dark,
+    [data-theme="dark"],
+    [data-bs-theme="dark"]
+) .tf-lifecycle-page .lc-consequence-list li {
+    background: var(--lc-subtle);
+}

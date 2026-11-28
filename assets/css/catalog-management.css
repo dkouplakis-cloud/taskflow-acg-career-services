@@ -2125,3 +2125,359 @@ section[aria-labelledby="category-directory-title"] > .card {
     }
 
 }
+
+/* ==========================================================
+   USER DETAILS — ACCOUNT LIFECYCLE MANAGEMENT
+   Permission-aware administrative account operations.
+   ========================================================== */
+
+
+/* Light theme tokens for sensitive account operations. */
+
+.tf-user-detail-page .tf-account-lifecycle-panel {
+    --tf-lc-surface: #ffffff;
+    --tf-lc-subtle: #f8fafc;
+    --tf-lc-text: #172033;
+    --tf-lc-muted: #526176;
+    --tf-lc-border: #cbd5e1;
+    --tf-lc-accent: #1d4ed8;
+    --tf-lc-focus: #2563eb;
+
+    --tf-lc-warning-bg: #fff7e6;
+    --tf-lc-warning-text: #854d0e;
+    --tf-lc-warning-border: #b45309;
+
+    --tf-lc-success-bg: #f0fdf4;
+    --tf-lc-success-text: #166534;
+    --tf-lc-success-border: #15803d;
+
+    --tf-lc-danger-bg: #fef2f2;
+    --tf-lc-danger-text: #991b1b;
+    --tf-lc-danger-border: #b91c1c;
+}
+
+
+/* Dark theme tokens preserve contrast and visual consistency. */
+
+:is(
+    .dark-mode,
+    .dark-theme,
+    .theme-dark,
+    .dark,
+    [data-theme="dark"],
+    [data-bs-theme="dark"]
+) .tf-user-detail-page .tf-account-lifecycle-panel {
+    --tf-lc-surface: #172336;
+    --tf-lc-subtle: #101b2c;
+    --tf-lc-text: #f1f5f9;
+    --tf-lc-muted: #b6c4d6;
+    --tf-lc-border: #3c5069;
+    --tf-lc-accent: #93c5fd;
+    --tf-lc-focus: #93c5fd;
+
+    --tf-lc-warning-bg: #30271c;
+    --tf-lc-warning-text: #fde68a;
+    --tf-lc-warning-border: #b99553;
+
+    --tf-lc-success-bg: #17352b;
+    --tf-lc-success-text: #bbf7d0;
+    --tf-lc-success-border: #4ade80;
+
+    --tf-lc-danger-bg: #39212a;
+    --tf-lc-danger-text: #fecaca;
+    --tf-lc-danger-border: #d97777;
+}
+
+
+/* Administrative lifecycle panel heading. */
+
+.tf-user-detail-page .tf-account-lifecycle-panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tf-user-detail-page
+.tf-account-lifecycle-panel
+.tf-lifecycle-eyebrow {
+    margin-bottom: 0.5rem;
+    color: var(--tf-lc-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+}
+
+
+/* Structured lifecycle action rows. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-management {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-action-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--tf-lc-surface);
+    border: 1px solid var(--tf-lc-border);
+    border-radius: 12px;
+}
+
+
+/* Operation-specific visual identifiers. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-action-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid;
+    border-radius: 11px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-icon-warning {
+    background: var(--tf-lc-warning-bg);
+    color: var(--tf-lc-warning-text);
+    border-color: var(--tf-lc-warning-border);
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-icon-success {
+    background: var(--tf-lc-success-bg);
+    color: var(--tf-lc-success-text);
+    border-color: var(--tf-lc-success-border);
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-icon-danger {
+    background: var(--tf-lc-danger-bg);
+    color: var(--tf-lc-danger-text);
+    border-color: var(--tf-lc-danger-border);
+}
+
+
+/* Action descriptions and consequence labels. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-action-copy {
+    min-width: 0;
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-action-copy h3 {
+    margin: 0 0 0.45rem;
+    color: var(--tf-lc-text);
+    font-size: 1.03rem;
+    font-weight: 700;
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-action-copy p {
+    max-width: 680px;
+    margin: 0 0 0.65rem;
+    color: var(--tf-lc-muted);
+    font-size: 0.88rem;
+    line-height: 1.65;
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-operation-label {
+    display: inline-block;
+    color: var(--tf-lc-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-irreversible {
+    color: var(--tf-lc-danger-text);
+}
+
+
+/* Permission-aware operation buttons. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-action-control {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.tf-account-lifecycle-panel .tf-lifecycle-detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.7rem 1rem;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+
+/* Deactivation button. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-detail-warning {
+    background: var(--tf-lc-warning-bg);
+    color: var(--tf-lc-warning-text);
+    border-color: var(--tf-lc-warning-border);
+}
+
+.tf-account-lifecycle-panel
+.tf-lifecycle-detail-warning:hover {
+    background: #92400e;
+    border-color: #92400e;
+    color: #ffffff;
+}
+
+
+/* Reactivation button. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-detail-success {
+    background: var(--tf-lc-success-bg);
+    color: var(--tf-lc-success-text);
+    border-color: var(--tf-lc-success-border);
+}
+
+.tf-account-lifecycle-panel
+.tf-lifecycle-detail-success:hover {
+    background: #166534;
+    border-color: #166534;
+    color: #ffffff;
+}
+
+
+/* Permanent deletion review button. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-detail-danger {
+    background: var(--tf-lc-danger-bg);
+    color: var(--tf-lc-danger-text);
+    border-color: var(--tf-lc-danger-border);
+}
+
+.tf-account-lifecycle-panel
+.tf-lifecycle-detail-danger:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+
+/* Visible keyboard focus for administrative controls. */
+
+.tf-account-lifecycle-panel
+.tf-lifecycle-detail-button:focus-visible {
+    outline: 3px solid var(--tf-lc-focus);
+    outline-offset: 3px;
+}
+
+
+/* Non-interactive indication of unavailable operations. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-unavailable {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--tf-lc-border);
+    border-radius: 8px;
+    background: var(--tf-lc-subtle);
+    color: var(--tf-lc-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+
+/* Contextual administrative security guidance. */
+
+.tf-account-lifecycle-panel .tf-lifecycle-management-note {
+    margin: 0 1.5rem 1.5rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--tf-lc-border);
+    border-radius: 9px;
+    background: var(--tf-lc-subtle);
+    color: var(--tf-lc-muted);
+    font-size: 0.83rem;
+    line-height: 1.65;
+}
+
+.tf-account-lifecycle-panel
+.tf-lifecycle-management-note strong {
+    color: var(--tf-lc-text);
+}
+
+
+/* Tablet and mobile layouts. */
+
+@media (max-width: 767.98px) {
+
+    .tf-account-lifecycle-panel .tf-lifecycle-management {
+        padding: 1rem;
+    }
+
+    .tf-account-lifecycle-panel .tf-lifecycle-action-row {
+        grid-template-columns: 40px minmax(0, 1fr);
+        align-items: start;
+        padding: 1rem;
+    }
+
+    .tf-account-lifecycle-panel .tf-lifecycle-action-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .tf-account-lifecycle-panel
+    .tf-lifecycle-action-control {
+        grid-column: 2;
+        justify-content: flex-start;
+    }
+
+    .tf-account-lifecycle-panel
+    .tf-lifecycle-management-note {
+        margin: 0 1rem 1rem;
+    }
+}
+
+@media (max-width: 479.98px) {
+
+    .tf-account-lifecycle-panel
+    .tf-lifecycle-action-control {
+        grid-column: 1 / -1;
+    }
+
+    .tf-account-lifecycle-panel
+    .tf-lifecycle-detail-button,
+    .tf-account-lifecycle-panel
+    .tf-lifecycle-unavailable {
+        width: 100%;
+    }
+}
+
+
+/* Respect reduced-motion accessibility preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-account-lifecycle-panel
+    .tf-lifecycle-detail-button {
+        transition: none;
+    }
+}
+/* ==========================================
+   CATEGORY MANAGEMENT EMPTY STATE
+   ========================================== */
+
+/* Preserve the readable width of empty-state content
+   without relying on inline CSS declarations. */
+.tf-category-list-page .tf-category-empty-content {
+    max-width: 440px;
+}

@@ -1,0 +1,586 @@
+
+{% extends "layout.html" %}
+{% load static %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet"
+          href="{% static 'css/user-lifecycle.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container tf-lifecycle-page
+             {% if is_deletion %}lc-delete
+             {% elif is_deactivation %}lc-deactivate
+             {% else %}lc-reactivate{% endif %}">
+
+    <!-- Administrative breadcrumb navigation. -->
+    <nav class="lc-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+            <li>
+                <a href="{% url 'catalog_management:dashboard' %}">
+                    Administration
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'user_management:user_list' %}">
+                    Manage Users
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'user_management:user_detail' account.pk %}">
+                    User Details
+                </a>
+            </li>
+            <li aria-current="page">
+                {{ page_title }}
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Operation-specific page heading. -->
+    <header class="lc-header">
+
+        <div>
+            <span class="lc-eyebrow">
+                User Administration / Account Lifecycle
+            </span>
+
+            <h1>{{ page_title }}</h1>
+
+            <p class="lc-muted">
+                {% if is_deactivation %}
+                    Suspend authentication and revoke internal
+                    workspace access while preserving account data.
+                {% elif is_reactivation %}
+                    Restore authentication eligibility without
+                    reinstating previous workspace permissions.
+                {% else %}
+                    Review account dependencies and confirm
+                    permanent removal of an eligible account.
+                {% endif %}
+            </p>
+        </div>
+
+        <a class="lc-button lc-button-secondary"
+           href="{% url 'user_management:user_detail' account.pk %}">
+            Back to User Details
+        </a>
+
+    </header>
+
+    <!-- Identity summary prevents target-account confusion. -->
+    <section class="lc-account-summary"
+             aria-labelledby="lc-account-heading">
+
+        <div class="lc-avatar" aria-hidden="true">
+            {{ account.first_name|default:account.username|first|upper }}
+        </div>
+
+        <div class="lc-account-identity">
+
+            <span class="lc-eyebrow">
+                Selected account
+            </span>
+
+            <h2 id="lc-account-heading">
+                {{ account.get_full_name|default:account.username }}
+            </h2>
+
+            <p class="lc-muted">
+                @{{ account.username }} · Account #{{ account.pk }}
+            </p>
+
+            <p class="lc-muted">
+                {{ account.email|default:"No email address" }}
+            </p>
+
+        </div>
+
+        <div class="lc-account-badges">
+
+            {% if account.is_active %}
+                <span class="lc-badge lc-badge-active">
+                    Active
+                </span>
+            {% else %}
+                <span class="lc-badge lc-badge-inactive">
+                    Inactive
+                </span>
+            {% endif %}
+
+            <span class="lc-badge lc-badge-neutral">
+                {{ account.profile.get_role_display|default:"No application role" }}
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- Preserve validation feedback after unsuccessful submissions. -->
+    {% if form.errors %}
+        <section class="lc-error-summary"
+                 role="alert"
+                 aria-labelledby="lc-error-heading">
+
+            <h2 id="lc-error-heading">
+                Review your confirmation
+            </h2>
+
+            <p>
+                The operation could not be completed.
+                Correct the errors below before continuing.
+            </p>
+
+            {{ form.non_field_errors }}
+            {{ form.state_token.errors }}
+
+        </section>
+    {% endif %}
+
+    <div class="lc-grid">
+
+        <!-- Primary operation review and confirmation panel. -->
+        <section class="lc-panel"
+                 aria-labelledby="lc-review-heading">
+
+            <header class="lc-panel-header">
+
+                <span class="lc-section-number"
+                      aria-hidden="true">
+                    01
+                </span>
+
+                <div>
+                    <h2 id="lc-review-heading">
+                        Review account operation
+                    </h2>
+                    <p class="lc-muted">
+                        Understand the consequences before
+                        submitting your confirmation.
+                    </p>
+                </div>
+
+            </header>
+
+            <div class="lc-panel-body">
+
+                <!-- Explain the selected operation. -->
+                <div class="lc-operation-notice">
+
+                    <span class="lc-notice-label">
+
+                        {% if is_deletion %}
+                            Irreversible operation
+                        {% elif is_deactivation %}
+                            Authentication suspension
+                        {% else %}
+                            Authentication restoration
+                        {% endif %}
+
+                    </span>
+
+                    <h3>{{ page_title }}</h3>
+
+                    <p>
+                        {% if is_deletion %}
+                            Permanent deletion cannot be undone
+                            through the application.
+                        {% elif is_deactivation %}
+                            This account will no longer be able
+                            to authenticate while inactive.
+                        {% else %}
+                            This account will be eligible to
+                            authenticate again.
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                <h3 class="lc-subheading">
+                    What will happen
+                </h3>
+
+                <ul class="lc-consequence-list">
+
+                    {% if is_deactivation %}
+
+                        <li>
+                            Account authentication will be disabled.
+                        </li>
+
+                        <li>
+                            Existing stored authentication sessions
+                            will be revoked.
+                        </li>
+
+                        <li>
+                            Workspace memberships and explicit
+                            project access grants will be removed.
+                        </li>
+
+                        <li>
+                            Account information, projects, tasks,
+                            orders and catalogue history will be
+                            preserved.
+                        </li>
+
+                    {% elif is_reactivation %}
+
+                        <li>
+                            The account will become active again.
+                        </li>
+
+                        <li>
+                            The user must authenticate again.
+                        </li>
+
+                        <li>
+                            Obsolete workspace memberships and
+                            project grants will be removed.
+                        </li>
+
+                        <li>
+                            The existing application role,
+                            credentials and account records
+                            will remain unchanged.
+                        </li>
+
+                    {% else %}
+
+                        <li>
+                            The user account and associated profile
+                            record will be permanently removed.
+                        </li>
+
+                        <li>
+                            Remaining groups and project access
+                            grants will be removed.
+                        </li>
+
+                        <li>
+                            Associated catalogue ratings and
+                            personal activity records will be
+                            deleted.
+                        </li>
+
+                        <li>
+                            Accounts with protected business
+                            or administrative records cannot
+                            be permanently deleted.
+                        </li>
+
+                    {% endif %}
+
+                </ul>
+
+                <!-- Block unavailable operations before confirmation. -->
+                {% if operation_blockers %}
+
+                    <section class="lc-blocker-panel"
+                             aria-labelledby="lc-blocker-heading">
+
+                        <h3 id="lc-blocker-heading">
+                            Operation unavailable
+                        </h3>
+
+                        <p>
+                            The following conditions prevent
+                            this operation from proceeding.
+                        </p>
+
+                        <ul>
+                            {% for blocker in operation_blockers %}
+                                <li>{{ blocker }}</li>
+                            {% endfor %}
+                        </ul>
+
+                    </section>
+
+                    <div class="lc-actions">
+
+                        <a class="lc-button lc-button-secondary"
+                           href="{% url 'user_management:user_detail' account.pk %}">
+                            Return to User Details
+                        </a>
+
+                        {% if is_deletion and account.is_active %}
+                            <a class="lc-button lc-button-warning"
+                               href="{% url 'user_management:user_lifecycle' account.pk 'deactivate' %}">
+                                Review Deactivation
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                {% elif can_perform_operation %}
+
+                    <!-- All account mutations require POST and CSRF. -->
+                    <form method="post"
+                          action="{% url 'user_management:user_lifecycle' account.pk action %}">
+
+                        {% csrf_token %}
+                        {{ form.state_token }}
+
+                        <fieldset class="lc-confirmation">
+
+                            <legend>
+                                Administrative confirmation
+                            </legend>
+
+                            {% if is_deletion %}
+
+                                <p class="lc-muted">
+                                    To prevent accidental deletion,
+                                    enter the exact username shown
+                                    below.
+                                </p>
+
+                                <div class="lc-username-reference">
+
+                                    <span class="lc-muted">
+                                        Required username
+                                    </span>
+
+                                    <code>{{ account.username }}</code>
+
+                                </div>
+
+                                <div class="lc-field">
+
+                                    <label for="{{ form.confirmation_username.id_for_label }}">
+                                        {{ form.confirmation_username.label }}
+                                        <span aria-hidden="true">*</span>
+                                    </label>
+
+                                    {{ form.confirmation_username }}
+
+                                    <p class="lc-help-text"
+                                       id="{{ form.confirmation_username.auto_id }}_helptext">
+                                        {{ form.confirmation_username.help_text }}
+                                    </p>
+
+                                    {{ form.confirmation_username.errors }}
+
+                                </div>
+
+                            {% endif %}
+
+                            <div class="lc-checkbox-container">
+
+                                <div class="lc-checkbox-row">
+
+                                    {{ form.confirm_change }}
+
+                                    <label for="{{ form.confirm_change.id_for_label }}">
+                                        {{ form.confirm_change.label }}
+                                    </label>
+
+                                </div>
+
+                                {{ form.confirm_change.errors }}
+
+                            </div>
+
+                        </fieldset>
+
+                        <div class="lc-actions">
+
+                            <a class="lc-button lc-button-secondary"
+                               href="{% url 'user_management:user_detail' account.pk %}">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="lc-button lc-button-operation">
+
+                                {{ page_title }}
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- Contextual authorization and record information. -->
+        <aside class="lc-sidebar"
+               aria-label="Account operation information">
+
+            <section class="lc-panel"
+                     aria-labelledby="lc-access-heading">
+
+                <header class="lc-panel-header">
+
+                    <span class="lc-section-number"
+                          aria-hidden="true">
+                        02
+                    </span>
+
+                    <div>
+                        <h2 id="lc-access-heading">
+                            Current authorization
+                        </h2>
+                        <p class="lc-muted">
+                            Permissions before this operation.
+                        </p>
+                    </div>
+
+                </header>
+
+                <div class="lc-panel-body">
+
+                    <dl class="lc-information-list">
+
+                        <div>
+                            <dt>Application role</dt>
+                            <dd>
+                                {{ account.profile.get_role_display|default:"Not assigned" }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Workspace memberships</dt>
+                            <dd>
+                                {% for membership in current_memberships %}
+                                    <span class="lc-membership">
+                                        {{ membership }}
+                                    </span>
+                                {% empty %}
+                                    No workspace access
+                                {% endfor %}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Explicit project grants</dt>
+                            <dd class="lc-metric">
+                                {{ project_grant_count }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>Django staff privileges</dt>
+                            <dd>{{ account.is_staff|yesno:"Yes,No" }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Django superuser privileges</dt>
+                            <dd>{{ account.is_superuser|yesno:"Yes,No" }}</dd>
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </section>
+
+            {% if is_deletion %}
+
+                <section class="lc-panel"
+                         aria-labelledby="lc-data-heading">
+
+                    <header class="lc-panel-header">
+
+                        <span class="lc-section-number"
+                              aria-hidden="true">
+                            03
+                        </span>
+
+                        <div>
+                            <h2 id="lc-data-heading">
+                                Personal records
+                            </h2>
+                            <p class="lc-muted">
+                                Records affected by deletion.
+                            </p>
+                        </div>
+
+                    </header>
+
+                    <div class="lc-panel-body">
+
+                        <dl class="lc-information-list">
+
+                            <div>
+                                <dt>Catalogue ratings</dt>
+                                <dd class="lc-metric">
+                                    {{ lifecycle_state.deletion.ratings }}
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Catalogue activity records</dt>
+                                <dd class="lc-metric">
+                                    {{ lifecycle_state.deletion.activities }}
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Assigned groups</dt>
+                                <dd class="lc-metric">
+                                    {{ lifecycle_state.deletion.groups|length }}
+                                </dd>
+                            </div>
+
+                        </dl>
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+            <!-- Explain independent authorization safeguards. -->
+            <section class="lc-security-panel"
+                     aria-labelledby="lc-security-heading">
+
+                <h2 id="lc-security-heading">
+                    Security safeguards
+                </h2>
+
+                <ul>
+
+                    <li>
+                        Administrator authorization is
+                        independently verified.
+                    </li>
+
+                    <li>
+                        Confirmation is bound to this account
+                        and operation.
+                    </li>
+
+                    <li>
+                        Confirmation expires after 30 minutes.
+                    </li>
+
+                    {% if is_deletion %}
+                        <li>
+                            Protected dependencies are rechecked
+                            before deletion.
+                        </li>
+                    {% else %}
+                        <li>
+                            Reactivation does not automatically
+                            restore workspace access.
+                        </li>
+                    {% endif %}
+
+                </ul>
+
+            </section>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -2866,16 +2866,68 @@ class UserManagementAccessTests(TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_missing_profile_denies_administrative_access(self):
-        # Missing profiles must never grant administrative access.
+        """
+        Missing profiles must invalidate authenticated
+        sessions and prevent administrative access.
+        """
+
         self.client.force_login(self.admin)
 
+        url = reverse("user_management:user_list")
+
+        # Confirm that the administrator initially has
+        # a valid session and administrative access.
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+
+        # Simulate the removal of the required profile
+        # after an authenticated session already exists.
         self.admin.profile.delete()
 
-        response = self.client.get(
-            reverse("user_management:user_list")
+        # The session middleware must reject the session
+        # before the protected administrative view runs.
+        response = self.client.get(url)
+
+        self.assertRedirects(
+            response,
+            f"{resolve_url(settings.LOGIN_URL)}?next={url}",
+            fetch_redirect_response=False,
         )
 
-        self.assertEqual(response.status_code, 403)
+        # Verify that authentication has been removed.
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
+
+        self.assertNotIn(
+            "_auth_user_backend",
+            self.client.session,
+        )
+
+        self.assertNotIn(
+            "_auth_user_hash",
+            self.client.session,
+        )
+
+        self.assertNotIn(
+            "_taskflow_session_generation",
+            self.client.session,
+        )
+
+        self.assertFalse(
+            response.wsgi_request.user.is_authenticated
+        )
+
+        # Subsequent requests must remain unauthorized.
+        response = self.client.get(url)
+
+        self.assertRedirects(
+            response,
+            f"{resolve_url(settings.LOGIN_URL)}?next={url}",
+            fetch_redirect_response=False,
+        )
 
     def test_deactivated_administrator_loses_access(self):
         # Deactivation must invalidate access through an

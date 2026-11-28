@@ -366,7 +366,7 @@
 
   <!-- Account history and authentication activity. -->
   <section
-    class="tf-user-detail-panel"
+    class="tf-user-detail-panel mb-4"
     aria-labelledby="account-history-title"
   >
 
@@ -435,6 +435,192 @@
     </div>
 
   </section>
+
+  <!-- Sensitive account lifecycle management operations. -->
+  {% if can_manage_account_status or can_delete_account %}
+
+    <section
+      class="tf-user-detail-panel tf-account-lifecycle-panel"
+      aria-labelledby="account-lifecycle-title"
+    >
+
+      <header class="tf-user-detail-panel__header">
+
+        <p class="tf-lifecycle-eyebrow">
+          Administrative Controls
+        </p>
+
+        <h2 id="account-lifecycle-title">
+          Account Lifecycle
+        </h2>
+
+        <p>
+          Manage authentication eligibility and permanent
+          account removal through controlled administrative
+          operations.
+        </p>
+
+      </header>
+
+      <div class="tf-lifecycle-management">
+
+        <!-- Display only the appropriate account status action. -->
+        {% if can_manage_account_status %}
+
+          {% if account.is_active %}
+
+            <div class="tf-lifecycle-action-row">
+
+              <div class="tf-lifecycle-action-icon
+                          tf-lifecycle-icon-warning"
+                   aria-hidden="true">
+                &#8722;
+              </div>
+
+              <div class="tf-lifecycle-action-copy">
+
+                <h3>Deactivate account</h3>
+
+                <p>
+                  Disable authentication, revoke existing
+                  sessions and remove workspace permissions
+                  while preserving account and business records.
+                </p>
+
+                <span class="tf-lifecycle-operation-label">
+                  Reversible operation
+                </span>
+
+              </div>
+
+              <div class="tf-lifecycle-action-control">
+
+                <a
+                  href="{% url 'user_management:user_lifecycle' account.pk 'deactivate' %}"
+                  class="btn tf-lifecycle-detail-button
+                         tf-lifecycle-detail-warning"
+                >
+                  Deactivate Account
+                </a>
+
+              </div>
+
+            </div>
+
+          {% else %}
+
+            <div class="tf-lifecycle-action-row">
+
+              <div class="tf-lifecycle-action-icon
+                          tf-lifecycle-icon-success"
+                   aria-hidden="true">
+                &#10003;
+              </div>
+
+              <div class="tf-lifecycle-action-copy">
+
+                <h3>Reactivate account</h3>
+
+                <p>
+                  Restore authentication eligibility without
+                  automatically reinstating previous workspace
+                  memberships or project access grants.
+                </p>
+
+                <span class="tf-lifecycle-operation-label">
+                  Authentication restoration
+                </span>
+
+              </div>
+
+              <div class="tf-lifecycle-action-control">
+
+                <a
+                  href="{% url 'user_management:user_lifecycle' account.pk 'reactivate' %}"
+                  class="btn tf-lifecycle-detail-button
+                         tf-lifecycle-detail-success"
+                >
+                  Reactivate Account
+                </a>
+
+              </div>
+
+            </div>
+
+          {% endif %}
+
+        {% endif %}
+
+        <!-- Permanent deletion requires additional authority. -->
+        {% if can_delete_account %}
+
+          <div class="tf-lifecycle-action-row">
+
+            <div class="tf-lifecycle-action-icon
+                        tf-lifecycle-icon-danger"
+                 aria-hidden="true">
+              &#215;
+            </div>
+
+            <div class="tf-lifecycle-action-copy">
+
+              <h3>Permanent deletion</h3>
+
+              <p>
+                Permanently remove an eligible inactive
+                account and its associated personal records.
+                Protected organizational and historical
+                records prevent deletion.
+              </p>
+
+              <span class="tf-lifecycle-operation-label
+                           tf-lifecycle-irreversible">
+                Irreversible operation
+              </span>
+
+            </div>
+
+            <div class="tf-lifecycle-action-control">
+
+              {% if account.is_active %}
+
+                <span class="tf-lifecycle-unavailable">
+                  Deactivation required
+                </span>
+
+              {% else %}
+
+                <a
+                  href="{% url 'user_management:user_lifecycle' account.pk 'delete' %}"
+                  class="btn tf-lifecycle-detail-button
+                         tf-lifecycle-detail-danger"
+                >
+                  Review Permanent Deletion
+                </a>
+
+              {% endif %}
+
+            </div>
+
+          </div>
+
+        {% endif %}
+
+      </div>
+
+      <!-- Explain the separate confirmation requirement. -->
+      <div class="tf-lifecycle-management-note">
+
+        <strong>Protected administrative operations.</strong>
+
+        Every account lifecycle action requires a separate
+        confirmation and server-side authorization review.
+
+      </div>
+
+    </section>
+
+  {% endif %}
 
 </div>
 

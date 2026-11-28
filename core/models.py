@@ -136,6 +136,15 @@ class UserProfile(models.Model):
         blank=True
     )
 
+    # Track the current authentication session generation.
+    # Account lifecycle operations increment this value
+    # to invalidate sessions issued before the transition.
+    # This security field is not editable through forms.
+    session_generation = models.PositiveBigIntegerField(
+        default=1,
+        editable=False
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )
@@ -143,6 +152,75 @@ class UserProfile(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True
     )
+
+    def save(
+        self,
+        *,
+        force_insert=False,
+        force_update=False,
+        using=None,
+        update_fields=None
+    ):
+        """
+        Protect the authentication session generation
+        from ordinary profile updates.
+
+        Existing profile instances may contain an outdated
+        generation after an account lifecycle transition.
+        Only the dedicated lifecycle service should advance
+        the stored generation through an atomic query.
+        """
+
+        # Prevent explicit generation changes through
+        # ordinary model instance saves.
+        if update_fields is not None:
+
+            update_fields = set(update_fields)
+
+            if "session_generation" in update_fields:
+
+                raise ValueError(
+                    "Session generation must be managed "
+                    "through the account lifecycle service."
+                )
+
+        # Newly created profiles receive their initial
+        # generation through the model field default.
+        # Require insertion rather than overwriting an
+        # existing profile with an explicitly assigned ID.
+        if (
+            self._state.adding
+            and not force_update
+            and update_fields is None
+        ):
+
+            force_insert = True
+
+        elif update_fields is None:
+
+            # Preserve Django's deferred-field behaviour
+            # while excluding the security-managed field.
+            deferred_fields = self.get_deferred_fields()
+
+            update_fields = {
+                field.attname
+                for field in self._meta.concrete_fields
+                if (
+                    not field.primary_key
+                    and not field.generated
+                    and field.name != "session_generation"
+                    and field.attname not in deferred_fields
+                )
+            }
+
+        # Delegate persistence and normal field processing
+        # to Django's existing model implementation.
+        return super().save(
+            force_insert=force_insert,
+            force_update=force_update,
+            using=using,
+            update_fields=update_fields,
+        )
 
     class Meta:
         ordering = ["user__username"]

@@ -15,6 +15,7 @@ from .user_management_views import (
     user_edit,
     user_role_edit,
     user_workspace_edit,
+    user_lifecycle,
 )
 
 
@@ -63,5 +64,12 @@ urlpatterns = [
         "<int:pk>/workspace/",
         user_workspace_edit,
         name="user_workspace_edit"
+    ),
+
+    # Administrative account lifecycle operations.
+    path(
+        "<int:pk>/lifecycle/<str:action>/",
+        user_lifecycle,
+        name="user_lifecycle"
     ),
 ]

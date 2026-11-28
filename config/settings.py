@@ -82,14 +82,19 @@ INSTALLED_APPS = [
 # Process security, sessions, authentication, CSRF
 # protection, messages, and clickjacking protection.
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.auth.middleware.LoginRequiredMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+
+    # Reject outdated authentication sessions before
+    # enforcing login and application access requirements.
+    "core.session_security.SessionGenerationMiddleware",
+
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 
@@ -197,6 +202,12 @@ AUTH_PASSWORD_VALIDATORS = [
             'NumericPasswordValidator'
         ),
     },
+]
+
+# Extend Django's native authentication with account
+# lifecycle session generation protection.
+AUTHENTICATION_BACKENDS = [
+        "core.auth_backends.TaskFlowModelBackend",
 ]
 
 

@@ -30,6 +30,7 @@ from .user_management_forms import (
     AdminUserEditForm,
     AdminUserRoleForm,
     AdminUserWorkspaceForm,
+    AdminUserLifecycleForm,
     UserDirectoryFilterForm,
 )
 from .account_identity import (
@@ -47,6 +48,19 @@ from .user_workspace_services import (
     change_workspace_membership,
     create_workspace_state_token,
     get_workspace_authorization_state,
+)
+
+from .user_lifecycle_services import (
+    DEACTIVATE_ACCOUNT,
+    REACTIVATE_ACCOUNT,
+    DELETE_ACCOUNT,
+    AccountLifecycleStateChangedError,
+    can_manage_account_status,
+    can_delete_account,
+    change_account_status,
+    delete_account,
+    create_account_lifecycle_token,
+    get_account_lifecycle_state,
 )
 
 
@@ -225,6 +239,22 @@ def user_detail(request, pk):
         "is_current_account": (
             account.pk == request.user.pk
         ),
+
+        # Expose lifecycle actions only when the
+        # current administrator has sufficient authority.
+        "can_manage_account_status": (
+            can_manage_account_status(
+                administrator,
+                account
+            )
+        ),
+
+        "can_delete_account": (
+            can_delete_account(
+                administrator,
+                account
+            )
+        ),
     }
 
     return render(
@@ -260,6 +290,12 @@ def user_create(request):
             # Serialize account identity validation and creation
             # with all participating registration operations.
             with account_identity_transaction():
+
+                # Revalidate administrator authorization after
+                # acquiring the shared account identity lock.
+                # Prevent stale permissions from authorizing
+                # sensitive account creation operations.
+                _get_active_administrator(request)
 
                 if form.is_valid():
 
@@ -888,5 +924,285 @@ def user_workspace_edit(request, pk):
     return render(
         request,
         "user_management/user_workspace_edit.html",
+        context
+    )
+
+@role_required(UserProfile.Role.ADMIN)
+@require_http_methods(["GET", "HEAD", "POST"])
+def user_lifecycle(request, pk, action):
+    """
+    Manage administrative account deactivation,
+    reactivation and protected permanent deletion.
+
+    All database modifications are delegated to
+    independently authorized transactional services.
+    """
+
+    # Define supported operations and their
+    # corresponding interface labels.
+    operation_titles = {
+        DEACTIVATE_ACCOUNT: "Deactivate Account",
+        REACTIVATE_ACCOUNT: "Reactivate Account",
+        DELETE_ACCOUNT: "Permanently Delete Account",
+    }
+
+    # Reject unsupported lifecycle operations.
+    if action not in operation_titles:
+
+        raise Http404(
+            "The requested account operation does not exist."
+        )
+
+    # Retrieve current administrator authorization.
+    administrator = _get_active_administrator(request)
+
+    User = get_user_model()
+
+    account = get_object_or_404(
+        User.objects
+        .select_related("profile")
+        .prefetch_related("groups"),
+        pk=pk
+    )
+
+    is_deletion = action == DELETE_ACCOUNT
+
+    # Permanent deletion requires stricter
+    # administrative authority.
+    if is_deletion:
+
+        authorized = can_delete_account(
+            administrator,
+            account
+        )
+
+    else:
+
+        authorized = can_manage_account_status(
+            administrator,
+            account
+        )
+
+    if not authorized:
+
+        raise PermissionDenied(
+            "You are not authorized to perform "
+            "this account operation."
+        )
+
+    # Capture the account state presented for review.
+    lifecycle_state = get_account_lifecycle_state(
+        account,
+        action
+    )
+
+    # Determine conditions preventing the requested
+    # operation from being available in the interface.
+    operation_blockers = []
+
+    if is_deletion:
+
+        operation_blockers.extend(
+            lifecycle_state["deletion"]["blockers"]
+        )
+
+    elif (
+        action == DEACTIVATE_ACCOUNT
+        and not account.is_active
+    ):
+
+        operation_blockers.append(
+            "This account is already inactive."
+        )
+
+    elif (
+        action == REACTIVATE_ACCOUNT
+        and account.is_active
+    ):
+
+        operation_blockers.append(
+            "This account is already active."
+        )
+
+    if request.method == "POST":
+
+        # Preserve submitted confirmation data.
+        # Never silently replace an outdated token.
+        form = AdminUserLifecycleForm(
+            request.POST,
+            account=account,
+            action=action
+        )
+
+        if form.is_valid():
+
+            try:
+
+                # Delegate permanent deletion exclusively
+                # to the protected transactional service.
+                if is_deletion:
+
+                    deleted_username = delete_account(
+                        administrator=administrator,
+                        account_id=account.pk,
+                        expected_state_token=(
+                            form.cleaned_data["state_token"]
+                        )
+                    )
+
+                else:
+
+                    # Derive the new activation status
+                    # from the validated URL operation.
+                    updated_account = change_account_status(
+                        administrator=administrator,
+                        account_id=account.pk,
+                        is_active=(
+                            action == REACTIVATE_ACCOUNT
+                        ),
+                        expected_state_token=(
+                            form.cleaned_data["state_token"]
+                        )
+                    )
+
+            except AccountIdentityBusyError:
+
+                # Handle temporary database contention
+                # without exposing internal details.
+                messages.error(
+                    request,
+                    "Account management is temporarily "
+                    "unavailable. Please try again."
+                )
+
+                return redirect(
+                    "user_management:user_lifecycle",
+                    pk=pk,
+                    action=action
+                )
+
+            except User.DoesNotExist as exc:
+
+                raise Http404(
+                    "The requested account no longer exists."
+                ) from exc
+
+            except AccountLifecycleStateChangedError as exc:
+
+                # Discard outdated confirmations and
+                # require a fresh administrative review.
+                messages.warning(
+                    request,
+                    exc.messages[0]
+                )
+
+                return redirect(
+                    "user_management:user_lifecycle",
+                    pk=pk,
+                    action=action
+                )
+
+            except ValidationError as exc:
+
+                # Preserve validation feedback without
+                # performing an unauthorized operation.
+                form.add_error(None, exc)
+
+            except IntegrityError:
+
+                # Transactional services roll back failed
+                # lifecycle modifications.
+                messages.error(
+                    request,
+                    "The account operation could not "
+                    "be completed because of a "
+                    "database conflict."
+                )
+
+                return redirect(
+                    "user_management:user_lifecycle",
+                    pk=pk,
+                    action=action
+                )
+
+            else:
+
+                # Report success only after successful
+                # completion of the transactional service.
+                if is_deletion:
+
+                    messages.success(
+                        request,
+                        f"Account '{deleted_username}' "
+                        "has been permanently deleted."
+                    )
+
+                    return redirect(
+                        "user_management:user_list"
+                    )
+
+                if action == REACTIVATE_ACCOUNT:
+
+                    messages.success(
+                        request,
+                        f"Account '{updated_account.username}' "
+                        "has been reactivated."
+                    )
+
+                else:
+
+                    messages.success(
+                        request,
+                        f"Account '{updated_account.username}' "
+                        "has been deactivated. "
+                        "Workspace access has been revoked."
+                    )
+
+                return redirect(
+                    "user_management:user_detail",
+                    pk=updated_account.pk
+                )
+
+    else:
+
+        # Generate the signed confirmation only for
+        # a newly requested GET or HEAD review.
+        state_token = create_account_lifecycle_token(
+            administrator=administrator,
+            account=account,
+            action=action,
+            state=lifecycle_state
+        )
+
+        form = AdminUserLifecycleForm(
+            account=account,
+            action=action,
+            initial={
+                "state_token": state_token
+            }
+        )
+
+    context = {
+        "page_title": operation_titles[action],
+        "account": account,
+        "action": action,
+        "form": form,
+        "operation_blockers": operation_blockers,
+        "can_perform_operation": not operation_blockers,
+        "is_deactivation": action == DEACTIVATE_ACCOUNT,
+        "is_reactivation": action == REACTIVATE_ACCOUNT,
+        "is_deletion": is_deletion,
+        "current_memberships": (
+            lifecycle_state["workspace"]["memberships"]
+        ),
+        "project_grant_count": len(
+            lifecycle_state["workspace"]["project_grants"]
+        ),
+        "lifecycle_state": lifecycle_state,
+    }
+
+    return render(
+        request,
+        "user_management/user_lifecycle.html",
         context
     )
