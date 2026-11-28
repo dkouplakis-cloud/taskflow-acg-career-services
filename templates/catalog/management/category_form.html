@@ -15,7 +15,7 @@
 {% endblock %}
 
 {% block content %}
-<main class="container py-4 py-lg-5">
+<div class="container py-4 py-lg-5 tf-category-list-page">
 
   <!-- Breadcrumb navigation -->
   <nav aria-label="Breadcrumb" class="mb-4">
@@ -36,27 +36,54 @@
     </ol>
   </nav>
 
-  <!-- Page heading -->
-  <header class="mb-4">
-    <p class="text-uppercase small fw-semibold mb-2">
-      Catalogue Administration
-    </p>
+  <!-- Shared administration header for category creation
+       and editing. -->
+  <section
+    class="tf-category-page-header mb-4"
+    aria-labelledby="category-form-title"
+  >
 
-    <h1 class="fw-bold mb-2">
-      {{ page_title }}
-    </h1>
+    <div class="tf-category-page-header__copy">
 
-    <p class="text-secondary mb-0">
-      {% if is_edit %}
-        Update this category's details, parent,
-        and active status in TaskFlow's career
-        services catalogue.
-      {% else %}
-        Add a category or subcategory to organize
-        TaskFlow's career services catalogue.
-      {% endif %}
-    </p>
-  </header>
+      <p class="tf-category-page-header__eyebrow">
+        Catalogue Administration
+      </p>
+
+      <h1 id="category-form-title">
+        {{ page_title }}
+      </h1>
+
+      <p class="tf-category-page-header__description">
+
+        {% if is_edit %}
+
+          Update this category's details, parent,
+          and active status in TaskFlow's career
+          services catalogue.
+
+        {% else %}
+
+          Add a category or subcategory to organize
+          TaskFlow's career services catalogue.
+
+        {% endif %}
+
+      </p>
+
+    </div>
+
+    <div class="tf-category-page-header__actions">
+
+      <a
+        href="{% url 'catalog_management:category_list' %}"
+        class="btn btn-outline-secondary fw-semibold"
+      >
+        Back to Categories
+      </a>
+
+    </div>
+
+  </section>
 
   <div class="row g-4">
 
@@ -246,5 +273,5 @@
 
   </div>
 
-</main>
+</div>
 {% endblock %}
