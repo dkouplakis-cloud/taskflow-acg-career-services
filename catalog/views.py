@@ -13,14 +13,19 @@ from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_not_required
 from .activity import record_item_view
 from .forms import CatalogFilterForm
-from .models import CatalogItem, Category
+from .models import CatalogItem, CatalogRating, Category
+from .rating_services import get_rating_summary
+from .recommendation_services import get_recommendations
 from .visibility import (
     get_visible_category_ids,
     get_visible_subtree_ids,
 )
+from django.views.decorators.cache import never_cache
+from .rating_forms import RATING_CHOICES
 
-# Allow anonymous visitors to browse and search public career services.
+# Allow anonymous browsing while protecting personalized responses.
 @login_not_required
+@never_cache
 def catalog_list(request):
     """
     Display active, available catalogue items
@@ -143,6 +148,24 @@ def catalog_list(request):
         request.GET.get("page")
     )
 
+    # Recommendations are supplementary to ordinary catalogue
+    # browsing and must not interfere with search results.
+    recommendations = []
+
+    # Personalize only the initial, unfiltered catalogue page
+    # for authenticated and active accounts.
+    if (
+        request.method == "GET"
+        and request.user.is_authenticated
+        and request.user.is_active
+        and filter_form.is_valid()
+        and not pagination_query
+        and not request.GET.get("page")
+    ):
+        recommendations = get_recommendations(
+            user=request.user
+        )
+
     context = {
         "page_title": "Explore Career Services",
         "page_obj": page_obj,
@@ -153,6 +176,7 @@ def catalog_list(request):
         "selected_category": selected_category,
         "pagination_query": pagination_query,
         "filter_form": filter_form,
+        "recommendations": recommendations,
     }
 
     return render(
@@ -161,14 +185,19 @@ def catalog_list(request):
         context
     )
 
+
 # Allow anonymous visitors to view available career service details.
 @login_not_required
+@never_cache
 def catalog_detail(request, slug):
     """
     Display the complete details of a career service.
 
     Only active and available services belonging to
     completely active category hierarchies may be accessed.
+
+    Include public rating statistics and the authenticated
+    user's own rating without exposing other users' data.
     """
 
     # Prevent direct URL access to services belonging
@@ -181,9 +210,37 @@ def catalog_detail(request, slug):
         category_id__in=get_visible_category_ids()
     )
 
+    # Retrieve public aggregate rating statistics.
+    rating_summary = get_rating_summary(
+        item_id=item.pk
+    )
+
+    # Anonymous visitors have no personal rating.
+    user_rating_score = None
+
+    # Retrieve only the current authenticated user's score.
+    # Never obtain account identifiers from request parameters.
+    if (
+        request.user.is_authenticated
+        and request.user.is_active
+    ):
+
+        user_rating_score = (
+            CatalogRating.objects
+            .filter(
+                user_id=request.user.pk,
+                item_id=item.pk,
+            )
+            .values_list("score", flat=True)
+            .first()
+        )
+
     context = {
         "page_title": item.name,
         "item": item,
+        "rating_summary": rating_summary,
+        "user_rating_score": user_rating_score,
+        "rating_choices": RATING_CHOICES,
     }
 
     response = render(

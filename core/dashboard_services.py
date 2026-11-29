@@ -19,6 +19,7 @@ from catalog.models import (
     CatalogRating,
     Order,
 )
+from catalog.recommendation_services import get_recommendations
 from catalog.visibility import get_visible_category_ids
 
 
@@ -124,5 +125,11 @@ def get_dashboard_data(request):
 
         "recent_ratings": list(
             ratings[:RECENT_RATING_LIMIT]
+        ),
+
+        # Discover relevant career opportunities using
+        # the authenticated account's recommendation profile.
+        "recommendations": get_recommendations(
+            user=account
         ),
     }

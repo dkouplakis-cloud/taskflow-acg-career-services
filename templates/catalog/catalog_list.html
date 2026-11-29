@@ -12,9 +12,16 @@ tf-public-catalog
 
 {% block extra_css %}
   {{ block.super }}
+
   <link
     rel="stylesheet"
     href="{% static 'css/catalog-public.css' %}"
+  >
+
+  <!-- Shared personalized recommendation component. -->
+  <link
+    rel="stylesheet"
+    href="{% static 'css/catalog-recommendations.css' %}"
   >
 {% endblock %}
 
@@ -497,6 +504,14 @@ tf-public-catalog
     {% endif %}
 
   </section>
+
+  <!-- Display personalized recommendations without
+       interfering with ordinary catalogue results. -->
+  {% if user.is_authenticated and recommendations %}
+
+    {% include "catalog/_recommendations.html" with recommendations=recommendations only %}
+
+  {% endif %}
 
 </div>
 

@@ -8,6 +8,7 @@
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'css/catalog-public.css' %}">
     <link rel="stylesheet" href="{% static 'css/catalog-detail.css' %}">
+    <link rel="stylesheet" href="{% static 'css/catalog-rating.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -133,7 +134,10 @@
 
                     </section>
 
-                {% endif %}
+                    {% endif %}
+
+                <!-- Community feedback and personal ratings -->
+                {% include "catalog/_rating_panel.html" %}
 
             </article>
 
@@ -276,4 +280,14 @@
 
 </section>
 
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+
+    <!-- Asynchronous community rating functionality. -->
+    <script
+        type="module"
+        src="{% static 'js/catalog-rating.js' %}"
+    ></script>
 {% endblock %}

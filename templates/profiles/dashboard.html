@@ -22,6 +22,11 @@
     rel="stylesheet"
     href="{% static 'css/personal-dashboard.css' %}"
   >
+
+  <link
+    rel="stylesheet"
+    href="{% static 'css/catalog-recommendations.css' %}"
+  >
 {% endblock %}
 
 {% block content %}
@@ -236,6 +241,9 @@
     </div>
 
   </section>
+
+  <!-- Personalized career service recommendations. -->
+  {% include "catalog/_recommendations.html" with recommendations=recommendations only %}
 
   <div class="tf-profile-grid tf-dashboard-grid">
 

@@ -1,0 +1,583 @@
+
+/* =========================================================
+   TASKFLOW | ACG CAREER SERVICES
+   Catalogue community ratings
+
+   Accessible, responsive rating controls with dedicated
+   light and dark theme support.
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. Rating theme variables
+   --------------------------------------------------------- */
+
+.tf-rating {
+    --rating-surface: #f5f8fc;
+    --rating-border: #dce4ef;
+    --rating-text: #20354e;
+    --rating-muted: #52647a;
+
+    --rating-accent: #315b91;
+    --rating-accent-surface: #e6edf7;
+
+    --rating-star: #926000;
+    --rating-star-fill: #edb744;
+    --rating-star-surface: #fff6df;
+    --rating-star-empty: #718198;
+
+    --rating-focus: #2563eb;
+
+    --rating-success: #166534;
+    --rating-success-surface: #f0fdf4;
+
+    --rating-error: #991b1b;
+    --rating-error-surface: #fef2f2;
+
+    min-width: 0;
+}
+
+
+/* Dark theme follows the existing application theme. */
+
+[data-theme="dark"] .tf-rating {
+    --rating-surface: #101c2c;
+    --rating-border: #35465c;
+    --rating-text: #e8eef8;
+    --rating-muted: #a7b6c9;
+
+    --rating-accent: #aac8ef;
+    --rating-accent-surface: #263c57;
+
+    --rating-star: #f5c45c;
+    --rating-star-fill: #edb744;
+    --rating-star-surface: #493b23;
+    --rating-star-empty: #8190a3;
+
+    --rating-focus: #93c5fd;
+
+    --rating-success: #86efac;
+    --rating-success-surface: #153528;
+
+    --rating-error: #fca5a5;
+    --rating-error-surface: #3d2029;
+}
+
+
+/* ---------------------------------------------------------
+   2. Community rating summary
+   --------------------------------------------------------- */
+
+.tf-rating .tf-rating__summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    padding: 20px;
+    margin-top: 20px;
+
+    background: var(--rating-surface);
+    border: 1px solid var(--rating-border);
+    border-radius: 14px;
+}
+
+.tf-rating .tf-rating__average-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.tf-rating .tf-rating__summary-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 46px;
+    height: 46px;
+
+    background: var(--rating-star-surface);
+    border-radius: 12px;
+    color: var(--rating-star);
+}
+
+.tf-rating .tf-rating__summary-icon svg {
+    display: block;
+
+    width: 26px;
+    height: 26px;
+
+    fill: var(--rating-star-fill);
+}
+
+.tf-rating .tf-rating__average {
+    color: var(--rating-text);
+
+    font-size: 2rem;
+    font-weight: 750;
+    line-height: 1;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-rating .tf-rating__scale {
+    color: var(--rating-muted);
+
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.tf-rating .tf-rating__summary-details {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+.tf-rating .tf-rating__summary-details strong {
+    display: block;
+
+    color: var(--rating-text);
+
+    font-size: 0.93rem;
+    font-weight: 650;
+}
+
+.tf-rating .tf-rating__summary-details p {
+    margin: 4px 0 0;
+
+    color: var(--rating-muted);
+
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+
+/* ---------------------------------------------------------
+   3. Personal rating section
+   --------------------------------------------------------- */
+
+.tf-rating .tf-rating__personal {
+    margin-top: 24px;
+    padding-top: 24px;
+
+    border-top: 1px solid var(--rating-border);
+}
+
+.tf-rating .tf-rating__personal h3,
+.tf-rating .tf-rating__guest h3 {
+    margin: 0 0 8px;
+
+    color: var(--rating-text);
+
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.tf-rating .tf-rating__description {
+    margin: 0 0 22px;
+
+    color: var(--rating-muted);
+
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.tf-rating .tf-rating__form {
+    min-width: 0;
+}
+
+.tf-rating .tf-rating__fieldset {
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+}
+
+
+/* ---------------------------------------------------------
+   4. Accessible star rating controls
+   --------------------------------------------------------- */
+
+.tf-rating .tf-rating__options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tf-rating .tf-rating__option {
+    position: relative;
+
+    flex-shrink: 0;
+}
+
+
+/*
+   Keep native radio buttons available to assistive
+   technologies and keyboard navigation.
+
+   Do not use display: none or visibility: hidden.
+*/
+
+.tf-rating .tf-rating__input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+}
+
+.tf-rating .tf-rating__star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 56px;
+    height: 56px;
+
+    margin: 0;
+
+    color: var(--rating-star-empty);
+    background: transparent;
+
+    border: 1px solid var(--rating-border);
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+}
+
+.tf-rating .tf-rating__star svg {
+    display: block;
+
+    width: 30px;
+    height: 30px;
+
+    fill: none;
+
+    transition: fill 160ms ease;
+}
+
+
+/* Highlight the selected rating. */
+
+.tf-rating .tf-rating__input:checked
+    + .tf-rating__star {
+    color: var(--rating-star);
+    background: var(--rating-star-surface);
+    border-color: var(--rating-star);
+}
+
+.tf-rating .tf-rating__input:checked
+    + .tf-rating__star svg {
+    fill: var(--rating-star-fill);
+}
+
+
+/*
+   Highlight preceding stars using the native checked
+   state. No JavaScript is required for this visual effect.
+*/
+
+.tf-rating .tf-rating__option:has(
+    ~ .tf-rating__option .tf-rating__input:checked
+) .tf-rating__star {
+    color: var(--rating-star);
+    background: var(--rating-star-surface);
+    border-color: var(--rating-star);
+}
+
+.tf-rating .tf-rating__option:has(
+    ~ .tf-rating__option .tf-rating__input:checked
+) .tf-rating__star svg {
+    fill: var(--rating-star-fill);
+}
+
+
+/* Pointer interaction must remain visually distinguishable. */
+
+@media (hover: hover) {
+    .tf-rating .tf-rating__star:hover {
+        color: var(--rating-star);
+        border-color: var(--rating-star);
+    }
+}
+
+
+/* Provide visible keyboard focus for native radio inputs. */
+
+.tf-rating .tf-rating__input:focus-visible
+    + .tf-rating__star {
+    outline: 3px solid var(--rating-focus);
+    outline-offset: 3px;
+}
+
+
+/* Prevent interaction during asynchronous persistence. */
+
+.tf-rating .tf-rating__input:disabled
+    + .tf-rating__star {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+
+/* ---------------------------------------------------------
+   5. Selection, saved rating and submit action
+   --------------------------------------------------------- */
+
+.tf-rating .tf-rating__selection {
+    margin: 16px 0 6px;
+
+    color: var(--rating-text);
+
+    font-size: 0.95rem;
+    font-weight: 650;
+    text-align: center;
+}
+
+.tf-rating .tf-rating__saved {
+    margin: 0 0 20px;
+
+    color: var(--rating-muted);
+
+    font-size: 0.84rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.tf-rating .tf-rating__actions {
+    display: flex;
+    justify-content: center;
+}
+
+.tf-rating .tf-rating__submit {
+    width: 100%;
+    max-width: 320px;
+    min-height: 46px;
+
+    padding: 11px 20px;
+
+    border-radius: 10px;
+
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.tf-rating .tf-rating__submit:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.tf-rating .tf-rating__submit:focus-visible,
+.tf-rating .tf-rating__login:focus-visible {
+    outline: 3px solid var(--rating-focus);
+    outline-offset: 3px;
+}
+
+
+/* ---------------------------------------------------------
+   6. Asynchronous request feedback
+   --------------------------------------------------------- */
+
+.tf-rating .tf-rating__feedback {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+
+    color: var(--rating-text);
+    background: var(--rating-surface);
+
+    border: 1px solid var(--rating-border);
+    border-radius: 10px;
+
+    font-size: 0.87rem;
+    line-height: 1.6;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* Preserve the live region while avoiding empty spacing. */
+
+.tf-rating .tf-rating__feedback:empty {
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+}
+
+.tf-rating .tf-rating__feedback[data-state="success"] {
+    color: var(--rating-success);
+    background: var(--rating-success-surface);
+    border-color: currentColor;
+}
+
+.tf-rating .tf-rating__feedback[data-state="error"] {
+    color: var(--rating-error);
+    background: var(--rating-error-surface);
+    border-color: currentColor;
+}
+
+
+/* ---------------------------------------------------------
+   7. Anonymous visitor authentication prompt
+   --------------------------------------------------------- */
+
+.tf-rating .tf-rating__guest {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-top: 20px;
+    padding: 18px;
+
+    background: var(--rating-surface);
+    border: 1px solid var(--rating-border);
+    border-radius: 12px;
+}
+
+.tf-rating .tf-rating__guest-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    color: var(--rating-accent);
+    background: var(--rating-accent-surface);
+    border-radius: 10px;
+}
+
+.tf-rating .tf-rating__guest-icon svg {
+    display: block;
+
+    width: 23px;
+    height: 23px;
+}
+
+.tf-rating .tf-rating__guest-content {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.tf-rating .tf-rating__guest-content h3 {
+    font-size: 1rem;
+}
+
+.tf-rating .tf-rating__guest-content p {
+    margin: 0;
+
+    color: var(--rating-muted);
+
+    font-size: 0.86rem;
+    line-height: 1.6;
+}
+
+.tf-rating .tf-rating__login {
+    min-height: 44px;
+
+    padding: 10px 16px;
+
+    border-radius: 9px;
+
+    font-size: 0.86rem;
+    font-weight: 650;
+}
+
+
+/* ---------------------------------------------------------
+   8. Responsive adjustments
+   --------------------------------------------------------- */
+
+@media (max-width: 767.98px) {
+
+    .tf-rating .tf-rating__summary {
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .tf-rating .tf-rating__personal {
+        margin-top: 20px;
+        padding-top: 20px;
+    }
+
+    .tf-rating .tf-rating__star {
+        width: 50px;
+        height: 50px;
+    }
+
+    .tf-rating .tf-rating__star svg {
+        width: 27px;
+        height: 27px;
+    }
+
+    .tf-rating .tf-rating__submit {
+        max-width: none;
+    }
+}
+
+@media (max-width: 479.98px) {
+
+    .tf-rating .tf-rating__options {
+        gap: 6px;
+    }
+
+    .tf-rating .tf-rating__star {
+        width: 44px;
+        height: 44px;
+
+        border-radius: 9px;
+    }
+
+    .tf-rating .tf-rating__star svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .tf-rating .tf-rating__average {
+        font-size: 1.75rem;
+    }
+
+    .tf-rating .tf-rating__guest {
+        padding: 14px;
+    }
+
+    .tf-rating .tf-rating__login {
+        width: 100%;
+    }
+}
+
+
+/* ---------------------------------------------------------
+   9. Accessibility preferences
+   --------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-rating .tf-rating__star,
+    .tf-rating .tf-rating__star svg {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+
+    .tf-rating .tf-rating__input:checked
+        + .tf-rating__star {
+        outline: 2px solid Highlight;
+        color: Highlight;
+    }
+}

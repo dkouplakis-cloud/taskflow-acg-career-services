@@ -567,9 +567,87 @@ class PersonalAccountViewTests(TestCase):
             2,
         )
 
-        self.assertContains(response, self.item.name)
+        # Personal browsing history must contain only
+        # services viewed by the authenticated account.
+        self.assertEqual(
+            [
+                item.pk
+                for item in response.context["recently_viewed"]
+            ],
+            [self.item.pk],
+        )
 
-        self.assertNotContains(
+        # Personal ratings must belong exclusively
+        # to the authenticated account.
+        self.assertEqual(
+            [
+                (rating.user_id, rating.item_id, rating.score)
+                for rating in response.context["recent_ratings"]
+            ],
+            [(self.user.pk, self.item.pk, 4)],
+        )
+
+        # Historical orders must remain account-specific.
+        self.assertEqual(
+            [
+                order.pk
+                for order in response.context["recent_orders"]
+            ],
+            [own_order.pk],
+        )
+
+        # Verify that rendered personal activity sections
+        # do not expose another account's activity.
+        html = response.content.decode(response.charset)
+
+        recently_viewed_section = (
+            html.split('id="recently-viewed"', 1)[1]
+            .split("</section>", 1)[0]
+        )
+
+        recent_ratings_section = (
+            html.split('id="recent-ratings"', 1)[1]
+            .split("</section>", 1)[0]
+        )
+
+        self.assertIn(
+            self.item.name,
+            recently_viewed_section,
+        )
+
+        self.assertIn(
+            self.item.name,
+            recent_ratings_section,
+        )
+
+        self.assertNotIn(
+            self.other_item.name,
+            recently_viewed_section,
+        )
+
+        self.assertNotIn(
+            self.other_item.name,
+            recent_ratings_section,
+        )
+
+        # Publicly available services may appear as
+        # recommendations regardless of who viewed them.
+        recommendations = response.context["recommendations"]
+
+        self.assertIn(
+            self.other_item.pk,
+            [
+                recommendation["item"].pk
+                for recommendation in recommendations
+            ],
+        )
+
+        self.assertContains(
+            response,
+            "Recommended for You",
+        )
+
+        self.assertContains(
             response,
             self.other_item.name,
         )

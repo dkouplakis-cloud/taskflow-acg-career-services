@@ -1,0 +1,193 @@
+
+{% comment %}
+    Reusable personalized career service recommendations.
+
+    Shared between the personal dashboard and public
+    catalogue to maintain consistent presentation.
+
+    Recommendation ranking and explanations are generated
+    by the server, not by client-side JavaScript.
+{% endcomment %}
+
+<section
+    class="tf-recommendations"
+    aria-labelledby="recommendations-title"
+>
+
+    <!-- Recommendation section introduction. -->
+    <header class="tf-recommendations__header">
+
+        <div>
+
+            <p class="tf-recommendations__eyebrow">
+                Discover your next opportunity
+            </p>
+
+            <h2 id="recommendations-title">
+                Recommended for You
+            </h2>
+
+            <p class="tf-recommendations__description">
+                Explore career opportunities based on
+                your interests and community feedback.
+            </p>
+
+        </div>
+
+        <a
+            href="{% url 'catalog:list' %}"
+            class="tf-recommendations__browse"
+        >
+            Explore all services
+            <span aria-hidden="true">&rarr;</span>
+        </a>
+
+    </header>
+
+    {% if recommendations %}
+
+        <!-- Ranked recommendations supplied by Django. -->
+        <ul class="tf-recommendations__grid">
+
+            {% for recommendation in recommendations %}
+
+                {% with item=recommendation.item %}
+
+                    <li class="tf-recommendations__card">
+
+                        <div class="tf-recommendations__media">
+
+                            {% if item.image %}
+
+                                <img
+                                    src="{{ item.image.url }}"
+                                    alt=""
+                                    loading="lazy"
+                                    class="tf-recommendations__image"
+                                >
+
+                            {% else %}
+
+                                <div
+                                    class="tf-recommendations__placeholder"
+                                    aria-hidden="true"
+                                >
+                                    Career Development
+                                </div>
+
+                            {% endif %}
+
+                            <span class="tf-recommendations__category">
+                                {{ item.category.name }}
+                            </span>
+
+                        </div>
+
+                        <div class="tf-recommendations__body">
+
+                            <p class="tf-recommendations__metadata">
+
+                                {{ item.get_delivery_format_display }}
+
+                                {% if item.duration_minutes %}
+
+                                    <span aria-hidden="true">&middot;</span>
+
+                                    {{ item.duration_minutes }} min
+
+                                {% endif %}
+
+                            </p>
+
+                            <h3 class="tf-recommendations__title">
+                                {{ item.name }}
+                            </h3>
+
+                            <p class="tf-recommendations__summary">
+                                {{ item.description|truncatewords:22 }}
+                            </p>
+
+                            <div class="tf-recommendations__price">
+
+                                {% if item.price == 0 %}
+                                    Free
+                                {% else %}
+                                    &euro;{{ item.price|floatformat:2 }}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <!-- Explain why this service was recommended. -->
+                        <div class="tf-recommendations__footer">
+
+                            <div class="tf-recommendations__reason">
+
+                                {% if recommendation.is_personalized %}
+
+                                    {% include "profiles/_icon.html" with name="history" only %}
+
+                                {% else %}
+
+                                    {% include "profiles/_icon.html" with name="star" only %}
+
+                                {% endif %}
+
+                                <span>
+                                    {{ recommendation.reason }}
+                                </span>
+
+                            </div>
+
+                            <a
+                                href="{% url 'catalog:detail' item.slug %}"
+                                class="tf-recommendations__action"
+                                aria-label="Explore {{ item.name }}"
+                            >
+                                Explore service
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+
+                        </div>
+
+                    </li>
+
+                {% endwith %}
+
+            {% endfor %}
+
+        </ul>
+
+    {% else %}
+
+        <!-- Handle small or fully explored catalogues. -->
+        <div class="tf-recommendations__empty">
+
+            <span
+                class="tf-recommendations__empty-icon"
+                aria-hidden="true"
+            >
+                {% include "profiles/_icon.html" with name="star" only %}
+            </span>
+
+            <h3>More opportunities are on the way</h3>
+
+            <p>
+                New recommendations will appear when
+                more relevant career services become available.
+            </p>
+
+            <a
+                href="{% url 'catalog:list' %}"
+                class="tf-recommendations__action"
+            >
+                Browse Career Services
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>

@@ -1,0 +1,420 @@
+
+/* =========================================================
+   TASKFLOW | ACG CAREER SERVICES
+   Personalized career service recommendations
+
+   Shared presentation for the dashboard and catalogue.
+   ========================================================= */
+
+
+/* 1. Component theme variables */
+
+.tf-recommendations {
+    --rec-surface: #ffffff;
+    --rec-subtle: #f5f8fc;
+    --rec-border: #dce4ef;
+    --rec-text: #20354e;
+    --rec-muted: #52647a;
+    --rec-accent: #315b91;
+    --rec-accent-surface: #e6edf7;
+    --rec-focus: #2563eb;
+
+    min-width: 0;
+
+    margin: 24px 0;
+    padding: 26px;
+
+    color: var(--rec-text);
+    background: var(--rec-surface);
+    border: 1px solid var(--rec-border);
+    border-radius: 18px;
+}
+
+[data-theme="dark"] .tf-recommendations {
+    --rec-surface: #19273a;
+    --rec-subtle: #111d2c;
+    --rec-border: #35465c;
+    --rec-text: #e8eef8;
+    --rec-muted: #a7b6c9;
+    --rec-accent: #aac8ef;
+    --rec-accent-surface: #263c57;
+    --rec-focus: #93c5fd;
+}
+
+
+/* 2. Section heading */
+
+.tf-recommendations .tf-recommendations__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    margin-bottom: 24px;
+}
+
+.tf-recommendations .tf-recommendations__eyebrow {
+    margin: 0 0 8px;
+
+    color: var(--rec-accent);
+
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.tf-recommendations .tf-recommendations__header h2 {
+    margin: 0 0 8px;
+
+    color: var(--rec-text);
+
+    font-size: 1.5rem;
+    font-weight: 750;
+    line-height: 1.35;
+}
+
+.tf-recommendations .tf-recommendations__description {
+    margin: 0;
+
+    color: var(--rec-muted);
+
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.tf-recommendations .tf-recommendations__browse {
+    color: var(--rec-accent);
+
+    font-size: 0.85rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.tf-recommendations .tf-recommendations__browse:hover {
+    text-decoration: underline;
+}
+
+
+/* 3. Responsive recommendation grid */
+
+.tf-recommendations .tf-recommendations__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.tf-recommendations .tf-recommendations__card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    background: var(--rec-surface);
+    border: 1px solid var(--rec-border);
+    border-radius: 13px;
+
+    overflow: hidden;
+
+    transition:
+        transform 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+
+    .tf-recommendations .tf-recommendations__card:hover {
+        transform: translateY(-3px);
+
+        border-color: var(--rec-accent);
+
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+}
+
+
+/* 4. Career service imagery */
+
+.tf-recommendations .tf-recommendations__media {
+    position: relative;
+
+    aspect-ratio: 16 / 9;
+
+    background: var(--rec-accent-surface);
+
+    overflow: hidden;
+}
+
+.tf-recommendations .tf-recommendations__image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.tf-recommendations .tf-recommendations__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 16px;
+
+    color: var(--rec-accent);
+
+    font-size: 0.9rem;
+    font-weight: 650;
+    text-align: center;
+}
+
+.tf-recommendations .tf-recommendations__category {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+
+    max-width: calc(100% - 24px);
+
+    padding: 6px 10px;
+
+    color: var(--rec-accent);
+    background: var(--rec-surface);
+    border: 1px solid var(--rec-border);
+    border-radius: 7px;
+
+    font-size: 0.71rem;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* 5. Service content */
+
+.tf-recommendations .tf-recommendations__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 18px;
+
+    overflow-wrap: anywhere;
+}
+
+.tf-recommendations .tf-recommendations__metadata {
+    margin: 0;
+
+    color: var(--rec-muted);
+
+    font-size: 0.77rem;
+    font-weight: 550;
+}
+
+.tf-recommendations .tf-recommendations__title {
+    margin: 0;
+
+    color: var(--rec-text);
+
+    font-size: 1.06rem;
+    font-weight: 750;
+    line-height: 1.45;
+}
+
+.tf-recommendations .tf-recommendations__summary {
+    margin: 0;
+
+    color: var(--rec-muted);
+
+    font-size: 0.85rem;
+    line-height: 1.65;
+}
+
+.tf-recommendations .tf-recommendations__price {
+    margin-top: auto;
+    padding-top: 6px;
+
+    color: var(--rec-text);
+
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+
+/* 6. Recommendation explanations and actions */
+
+.tf-recommendations .tf-recommendations__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 14px 18px;
+
+    background: var(--rec-subtle);
+    border-top: 1px solid var(--rec-border);
+}
+
+.tf-recommendations .tf-recommendations__reason {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    min-height: 38px;
+
+    color: var(--rec-accent);
+
+    font-size: 0.76rem;
+    font-weight: 550;
+    line-height: 1.5;
+}
+
+.tf-recommendations .tf-recommendations__reason svg {
+    display: block;
+    flex-shrink: 0;
+
+    width: 17px;
+    height: 17px;
+}
+
+.tf-recommendations .tf-recommendations__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 44px;
+
+    padding: 10px 16px;
+
+    color: var(--rec-accent);
+    background: var(--rec-surface);
+    border: 1px solid var(--rec-border);
+    border-radius: 9px;
+
+    font-size: 0.84rem;
+    font-weight: 650;
+    text-decoration: none;
+    text-align: center;
+
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease;
+}
+
+.tf-recommendations .tf-recommendations__action:hover {
+    color: var(--rec-accent);
+    background: var(--rec-accent-surface);
+    border-color: var(--rec-accent);
+}
+
+
+/* 7. Empty recommendation state */
+
+.tf-recommendations .tf-recommendations__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    padding: 24px 18px;
+
+    background: var(--rec-subtle);
+    border: 1px dashed var(--rec-border);
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.tf-recommendations .tf-recommendations__empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    color: var(--rec-accent);
+    background: var(--rec-accent-surface);
+    border-radius: 12px;
+}
+
+.tf-recommendations .tf-recommendations__empty h3 {
+    margin: 0;
+
+    color: var(--rec-text);
+
+    font-size: 1.02rem;
+    font-weight: 700;
+}
+
+.tf-recommendations .tf-recommendations__empty p {
+    max-width: 460px;
+
+    margin: 0;
+
+    color: var(--rec-muted);
+
+    font-size: 0.87rem;
+    line-height: 1.65;
+}
+
+
+/* 8. Accessibility and responsive layout */
+
+.tf-recommendations a:focus-visible {
+    outline: 3px solid var(--rec-focus);
+    outline-offset: 3px;
+}
+
+@media (max-width: 991.98px) {
+
+    .tf-recommendations .tf-recommendations__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    .tf-recommendations {
+        padding: 18px;
+    }
+
+    .tf-recommendations .tf-recommendations__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .tf-recommendations .tf-recommendations__header h2 {
+        font-size: 1.3rem;
+    }
+
+    .tf-recommendations .tf-recommendations__body {
+        padding: 15px;
+    }
+
+    .tf-recommendations .tf-recommendations__footer {
+        padding: 14px 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-recommendations .tf-recommendations__card,
+    .tf-recommendations .tf-recommendations__action {
+        transition: none;
+    }
+
+    .tf-recommendations .tf-recommendations__card:hover {
+        transform: none;
+    }
+}

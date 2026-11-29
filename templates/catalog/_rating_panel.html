@@ -1,0 +1,223 @@
+
+{% comment %}
+    Reusable catalogue rating component.
+
+    Display public community statistics and allow
+    authenticated users to submit their own ratings.
+
+    Native radio controls provide keyboard accessibility.
+    Rating persistence is handled by the secured endpoint.
+{% endcomment %}
+
+<section
+    class="tf-detail__section tf-rating"
+    aria-labelledby="community-ratings-heading"
+>
+
+    <!-- Section heading -->
+    <div class="tf-detail__section-heading">
+
+        <span
+            class="tf-detail__section-number"
+            aria-hidden="true"
+        >
+            {% if item.target_audience %}03{% else %}02{% endif %}
+        </span>
+
+        <h2 id="community-ratings-heading">
+            Community Ratings
+        </h2>
+
+    </div>
+
+    <!-- Public aggregate rating statistics -->
+    <div class="tf-rating__summary">
+
+        <div class="tf-rating__average-group">
+
+            <span class="tf-rating__summary-icon">
+                {% include "profiles/_icon.html" with name="star" only %}
+            </span>
+
+            <strong
+                class="tf-rating__average"
+                data-rating-average
+            >
+                {% if rating_summary.count %}
+                    {{ rating_summary.average|floatformat:1 }}
+                {% else %}
+                    &mdash;
+                {% endif %}
+            </strong>
+
+            <span class="tf-rating__scale">/ 5</span>
+
+        </div>
+
+        <div class="tf-rating__summary-details">
+
+            <strong>Community feedback</strong>
+
+            <p data-rating-count>
+                {% if rating_summary.count %}
+                    Based on {{ rating_summary.count }}
+                    community rating{{ rating_summary.count|pluralize }}
+                {% else %}
+                    No community ratings yet
+                {% endif %}
+            </p>
+
+        </div>
+
+    </div>
+
+    {% if user.is_authenticated %}
+
+        <!-- Personal rating controls -->
+        <div class="tf-rating__personal">
+
+            <h3>Rate this career service</h3>
+
+            <p class="tf-rating__description">
+                Share your experience and help other students
+                discover valuable career opportunities.
+            </p>
+
+            <form
+                id="catalog-rating-form"
+                class="tf-rating__form"
+                method="post"
+                action="{% url 'catalog:submit_rating' slug=item.slug %}"
+                data-rating-form
+            >
+
+                {% csrf_token %}
+
+                <fieldset class="tf-rating__fieldset">
+
+                    <legend class="visually-hidden">
+                        Select your rating from one to five stars
+                    </legend>
+
+                    <div class="tf-rating__options">
+
+                        {% for value, label in rating_choices %}
+
+                            <div class="tf-rating__option">
+
+                                <input
+                                    type="radio"
+                                    id="catalog-rating-{{ value }}"
+                                    name="score"
+                                    value="{{ value }}"{% if user_rating_score == value %} checked{% endif %}
+                                    class="tf-rating__input"
+                                    data-rating-label="{{ label }}"
+                                    required
+                                >
+
+                                <label
+                                    for="catalog-rating-{{ value }}"
+                                    class="tf-rating__star"
+                                >
+                                    {% include "profiles/_icon.html" with name="star" only %}
+
+                                    <span class="visually-hidden">
+                                        {{ value }} star{{ value|pluralize }}
+                                        — {{ label }}
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </fieldset>
+
+                <!-- Current rating selection -->
+                <p
+                    class="tf-rating__selection"
+                    data-rating-selection
+                >
+                    {% if user_rating_score %}
+                        Selected rating: {{ user_rating_score }}/5
+                    {% else %}
+                        Select your rating
+                    {% endif %}
+                </p>
+
+                <!-- Previously persisted personal rating -->
+                <p
+                    class="tf-rating__saved"
+                    data-rating-saved
+                >
+                    {% if user_rating_score %}
+                        Your saved rating: {{ user_rating_score }}/5
+                    {% else %}
+                        You have not rated this service yet.
+                    {% endif %}
+                </p>
+
+                <div class="tf-rating__actions">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary tf-rating__submit"
+                        data-rating-submit
+                    >
+                        {% if user_rating_score %}
+                            Update my rating
+                        {% else %}
+                            Submit my rating
+                        {% endif %}
+                    </button>
+
+                </div>
+
+                <!-- Accessible asynchronous request feedback -->
+                <p
+                    class="tf-rating__feedback"
+                    data-rating-feedback
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                ></p>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <!-- Authentication prompt for public visitors -->
+        <div class="tf-rating__guest">
+
+            <div class="tf-rating__guest-icon">
+                {% include "profiles/_icon.html" with name="profile" only %}
+            </div>
+
+            <div class="tf-rating__guest-content">
+
+                <h3>Join the conversation</h3>
+
+                <p>
+                    Sign in to your TaskFlow account to rate
+                    this career service and share your experience.
+                </p>
+
+            </div>
+
+            <a
+                href="{% url 'login' %}?next={{ request.path|urlencode }}"
+                class="btn btn-outline-primary tf-rating__login"
+            >
+                Sign in to rate
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>

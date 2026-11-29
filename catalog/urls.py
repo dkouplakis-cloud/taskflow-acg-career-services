@@ -22,7 +22,7 @@ from .checkout_views import (
     order_history,
     place_order,
 )
-
+from .rating_views import submit_rating
 from .views import catalog_detail, catalog_list
 
 
@@ -90,6 +90,13 @@ urlpatterns = [
         "<slug:slug>/remove-from-cart/",
         remove_from_cart,
         name="remove_from_cart"
+    ),
+
+    # Create or update the authenticated user's rating.
+    path(
+        "<slug:slug>/rating/",
+        submit_rating,
+        name="submit_rating"
     ),
 
     # View an individual career service.
