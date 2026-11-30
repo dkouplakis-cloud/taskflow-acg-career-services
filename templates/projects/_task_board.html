@@ -1,0 +1,197 @@
+
+<!-- Database-driven project task board. -->
+
+<div class="tf-taskboard">
+
+    {% for column in board_columns %}
+
+        <section
+            class="tf-taskboard-column tf-taskboard-column--{{ column.status }}"
+            aria-labelledby="board-heading-{{ column.status }}"
+            data-status="{{ column.status }}"
+        >
+
+            <header class="tf-taskboard-column-header">
+
+                <h3 id="board-heading-{{ column.status }}">
+                    {{ column.label }}
+                </h3>
+
+                <span class="tf-taskboard-count">
+                    {{ column.tasks|length }}
+                </span>
+
+            </header>
+
+            <div class="tf-taskboard-cards">
+
+                {% for task in column.tasks %}
+
+                    <article
+                        class="tf-taskboard-card"
+                        data-task-id="{{ task.pk }}"
+                    >
+
+                        <div class="tf-taskboard-card-heading">
+
+                            {% if can_modify_tasks %}
+
+                                <span
+                                    class="tf-taskboard-drag-handle"
+                                    draggable="true"
+                                    aria-hidden="true"
+                                >
+                                    <span aria-hidden="true">
+                                        &#10247;
+                                    </span>
+                                    Drag task
+                                </span>
+
+                            {% endif %}
+
+                            <span
+                                class="tf-taskboard-priority tf-taskboard-priority--{{ task.priority }}"
+                            >
+                                {{ task.get_priority_display }} priority
+                            </span>
+
+                            <h4>{{ task.name }}</h4>
+
+                        </div>
+
+                        {% if task.description %}
+
+                            <p class="tf-taskboard-description">
+                                {{ task.description|truncatechars:160 }}
+                            </p>
+
+                        {% endif %}
+
+                        <dl class="tf-taskboard-metadata">
+
+                            <div>
+                                <dt>Assignee</dt>
+
+                                <dd>
+                                    {% if task.assignee %}
+                                        {{ task.assignee.full_name }}
+                                    {% else %}
+                                        Unassigned
+                                    {% endif %}
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Due date</dt>
+
+                                <dd>
+                                    <time datetime="{{ task.due_date|date:'Y-m-d' }}">
+                                        {{ task.due_date|date:"d M Y" }}
+                                    </time>
+                                </dd>
+                            </div>
+
+                        </dl>
+
+                        {% if can_modify_tasks %}
+
+                            <!-- Accessible task status controls.
+                                 Native POST submission also works
+                                 when JavaScript is unavailable. -->
+                            <form
+                                method="post"
+                                action="{% url 'projects:task_change_status' project.pk task.pk %}"
+                                class="tf-taskboard-status-form"
+                            >
+
+                                {% csrf_token %}
+
+                                <!-- Preserve the applied workspace filters. -->
+                                <input
+                                    type="hidden"
+                                    name="return_q"
+                                    value="{{ task_filters.q }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="return_status"
+                                    value="{{ task_filters.status }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="return_priority"
+                                    value="{{ task_filters.priority }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="return_sort"
+                                    value="{{ task_filters.sort }}"
+                                >
+
+                                <label for="board-status-{{ task.pk }}">
+                                    Move to
+                                </label>
+
+                                <select
+                                    name="status"
+                                    id="board-status-{{ task.pk }}"
+                                    required
+                                >
+
+                                    {% for destination in board_columns %}
+
+                                        <option
+                                            value="{{ destination.status }}"
+                                            {% if task.status == destination.status %}selected{% endif %}
+                                        >
+                                            {{ destination.label }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <button
+                                    type="submit"
+                                    class="tf-taskboard-status-submit"
+                                >
+                                    Update status
+                                </button>
+
+                            </form>
+
+                            <div class="tf-taskboard-actions">
+
+                                <a
+                                    href="{% url 'projects:task_update' project.pk task.pk %}"
+                                    aria-label="Edit task: {{ task.name }}"
+                                >
+                                    Edit task
+                                    <span aria-hidden="true">&rarr;</span>
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="tf-taskboard-empty">
+                        <p>No matching tasks in this status.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endfor %}
+
+</div>

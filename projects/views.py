@@ -233,8 +233,33 @@ def project_detail(request, project_id):
         *sort_options[sort_order]
     )
 
-    # Number of tasks matching the current filters.
-    visible_task_count = visible_tasks.count()
+    # Select a supported workspace presentation.
+    # Unknown or manipulated values safely return to List.
+    workspace_view = request.GET.get("view", "list")
+
+    if workspace_view not in ("list", "board"):
+        workspace_view = "list"
+
+    # Evaluate the filtered queryset once so that every
+    # workspace presentation uses the same task records.
+    visible_tasks = list(visible_tasks)
+
+    visible_task_count = len(visible_tasks)
+
+    # Group filtered tasks by their persistent database status.
+    # Preserve the selected task sorting within each column.
+    board_columns = [
+        {
+            "status": status,
+            "label": label,
+            "tasks": [
+                task
+                for task in visible_tasks
+                if task.status == status
+            ],
+        }
+        for status, label in Task.Status.choices
+    ]
 
     # Retain the selected filters in the interface.
     task_filters = {
@@ -251,6 +276,8 @@ def project_detail(request, project_id):
         "visible_tasks": visible_tasks,
         "visible_task_count": visible_task_count,
         "task_filters": task_filters,
+        "workspace_view": workspace_view,
+        "board_columns": board_columns,
 
         # Project management remains restricted to
         # authorized Career Services staff.

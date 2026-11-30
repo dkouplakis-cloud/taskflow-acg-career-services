@@ -6,7 +6,7 @@ task assignment validation and atomic persistence.
 
 from datetime import timedelta
 from unittest.mock import patch
-
+from html.parser import HTMLParser
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
@@ -20,7 +20,9 @@ from tasks.models import Task
 from django.db.models import F
 from .forms import ProjectForm
 from .models import Project
-
+from django.test import Client
+from .models import ProjectAccess
+from urllib.parse import urlencode
 
 class AssignmentIntegrityTests(TestCase):
     """Protect project participants and their task assignments."""
@@ -732,6 +734,15 @@ class AssignmentIntegrityTests(TestCase):
             ),
             (
                 reverse(
+                    "projects:task_change_status",
+                    args=[self.project.pk, self.task.pk],
+                ),
+                {
+                    "status": Task.Status.IN_PROGRESS,
+                },
+            ),
+            (
+                reverse(
                     "projects:task_delete",
                     args=[self.project.pk, self.task.pk],
                 ),
@@ -952,4 +963,583 @@ class AssignmentIntegrityTests(TestCase):
         self.assertEqual(
             self.project.name,
             original_name,
+        )
+
+    def test_workspace_filter_form_preserves_selected_view(self):
+        """Both workspace views require a valid task filter form."""
+
+        class FilterFormParser(HTMLParser):
+
+            def __init__(self):
+                super().__init__()
+                self.inside_filter = False
+                self.forms = []
+                self.controls = {}
+
+            def handle_starttag(self, tag, attrs):
+                attributes = dict(attrs)
+
+                if tag == "form":
+                    self.inside_filter = (
+                        "tf-taskfilter" in
+                        attributes.get("class", "").split()
+                    )
+
+                    if self.inside_filter:
+                        self.forms.append(attributes)
+
+                elif self.inside_filter:
+                    if tag in ("input", "select"):
+                        name = attributes.get("name")
+
+                        if name:
+                            self.controls[name] = attributes
+
+            def handle_endtag(self, tag):
+                if tag == "form":
+                    self.inside_filter = False
+
+        url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        for workspace_view in ("list", "board"):
+
+            with self.subTest(view=workspace_view):
+
+                response = self.client.get(
+                    url,
+                    {"view": workspace_view},
+                )
+
+                self.assertEqual(response.status_code, 200)
+
+                parser = FilterFormParser()
+                parser.feed(response.content.decode("utf-8"))
+
+                self.assertEqual(len(parser.forms), 1)
+                self.assertEqual(parser.forms[0]["method"], "get")
+                self.assertEqual(parser.forms[0]["action"], url)
+
+                for field in ("view", "q", "status", "priority", "sort"):
+                    self.assertIn(field, parser.controls)
+
+                self.assertEqual(
+                    parser.controls["view"]["type"],
+                    "hidden",
+                )
+
+                self.assertEqual(
+                    parser.controls["view"]["value"],
+                    workspace_view,
+                )
+
+    def test_task_status_supports_all_transitions(self):
+        """Every valid status transition must persist."""
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        board_url = (
+            reverse(
+                "projects:project_detail",
+                args=[self.project.pk],
+            )
+            + "?view=board"
+        )
+
+        original_assignee = self.task.assignee_id
+        original_priority = self.task.priority
+        original_due_date = self.task.due_date
+        original_name = self.task.name
+        original_description = self.task.description
+
+        # Exercise all six transitions between
+        # different task statuses.
+        transitions = (
+            Task.Status.IN_PROGRESS,
+            Task.Status.COMPLETED,
+            Task.Status.PENDING,
+            Task.Status.COMPLETED,
+            Task.Status.IN_PROGRESS,
+            Task.Status.PENDING,
+        )
+
+        for status in transitions:
+
+            with self.subTest(status=status):
+
+                response = self.client.post(
+                    url,
+                    {"status": status},
+                )
+
+                self.assertRedirects(
+                    response,
+                    board_url,
+                    fetch_redirect_response=False,
+                )
+
+                self.task.refresh_from_db()
+
+                self.assertEqual(
+                    self.task.status,
+                    status,
+                )
+
+                self.assertEqual(
+                    self.task.assignee_id,
+                    original_assignee,
+                )
+
+                self.assertEqual(
+                    self.task.priority,
+                    original_priority,
+                )
+
+                self.assertEqual(
+                    self.task.due_date,
+                    original_due_date,
+                )
+
+                self.assertEqual(
+                    self.task.name,
+                    original_name,
+                )
+
+                self.assertEqual(
+                    self.task.description,
+                    original_description,
+                )
+
+    def test_task_status_repeated_value_is_safe(self):
+        """Submitting the existing status must not rewrite the task."""
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        original_status = self.task.status
+        original_updated_at = self.task.updated_at
+
+        response = self.client.post(
+            url,
+            {"status": original_status},
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            original_status,
+        )
+
+        self.assertEqual(
+            self.task.updated_at,
+            original_updated_at,
+        )
+
+    def test_task_status_rejects_invalid_submissions(self):
+        """Reject missing, invalid and ambiguous status values."""
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        original_status = self.task.status
+        original_updated_at = self.task.updated_at
+
+        cases = (
+            {},
+            {"status": ""},
+            {"status": "invalid"},
+            {"status": "COMPLETED"},
+            {"status": "x" * 10000},
+            {"status": ["pending", "completed"]},
+            {"status": ["completed", "completed"]},
+        )
+
+        for data in cases:
+
+            with self.subTest(data=data):
+
+                response = self.client.post(
+                    url,
+                    data,
+                )
+
+                self.assertEqual(
+                    response.status_code,
+                    400,
+                )
+
+                self.task.refresh_from_db()
+
+                self.assertEqual(
+                    self.task.status,
+                    original_status,
+                )
+
+                self.assertEqual(
+                    self.task.updated_at,
+                    original_updated_at,
+                )
+
+    def test_task_status_requires_post(self):
+        """Read-only requests must not change task status."""
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        original_status = self.task.status
+
+        for method in ("get", "head"):
+
+            with self.subTest(method=method):
+
+                response = getattr(
+                    self.client,
+                    method,
+                )(url)
+
+                self.assertEqual(
+                    response.status_code,
+                    405,
+                )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            original_status,
+        )
+
+    def test_task_status_requires_csrf_token(self):
+        """Authenticated requests still require CSRF protection."""
+
+        client = Client(
+            enforce_csrf_checks=True
+        )
+
+        client.force_login(self.staff)
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        original_status = self.task.status
+
+        response = client.post(
+            url,
+            {"status": Task.Status.COMPLETED},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            403,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            original_status,
+        )
+
+    def test_task_status_respects_project_grants(self):
+        """Only explicitly authorized Contributors may modify tasks."""
+
+        User = get_user_model()
+
+        scoped_user = User.objects.create_user(
+            username="status_transition_contributor",
+        )
+
+        group, _ = Group.objects.get_or_create(
+            name="Career Services Student Assistants",
+        )
+
+        scoped_user.groups.add(group)
+
+        grant = ProjectAccess.objects.create(
+            project=self.project,
+            user=scoped_user,
+            access_level=ProjectAccess.AccessLevel.VIEWER,
+        )
+
+        self.client.force_login(scoped_user)
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        # Viewer access must remain read-only.
+        response = self.client.post(
+            url,
+            {"status": Task.Status.COMPLETED},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            403,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            Task.Status.PENDING,
+        )
+
+        # Contributor access permits status changes.
+        grant.access_level = (
+            ProjectAccess.AccessLevel.CONTRIBUTOR
+        )
+
+        grant.save(update_fields=["access_level"])
+
+        response = self.client.post(
+            url,
+            {"status": Task.Status.IN_PROGRESS},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            302,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            Task.Status.IN_PROGRESS,
+        )
+
+        # Removing the grant must revoke project access.
+        grant.delete()
+
+        response = self.client.post(
+            url,
+            {"status": Task.Status.COMPLETED},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            404,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            Task.Status.IN_PROGRESS,
+        )
+
+    def test_task_status_rejects_cross_project_identifier(self):
+        """A valid task ID must belong to the requested project."""
+
+        other_project = Project.objects.create(
+            owner=self.staff,
+            name="Other Status Project",
+            project_manager=self.manager,
+            status=Project.Status.ACTIVE,
+        )
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[other_project.pk, self.task.pk],
+        )
+
+        original_status = self.task.status
+
+        response = self.client.post(
+            url,
+            {"status": Task.Status.COMPLETED},
+        )
+
+        self.assertEqual(
+            response.status_code,
+            404,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            original_status,
+        )
+
+    def test_task_status_preserves_workspace_filters(self):
+        """Status changes must preserve applied Board filters."""
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        response = self.client.post(
+            url,
+            {
+                "status": Task.Status.IN_PROGRESS,
+                "return_q": self.task.name,
+                "return_status": Task.Status.PENDING,
+                "return_priority": Task.Priority.MEDIUM,
+                "return_sort": "name_az",
+            },
+        )
+
+        expected_parameters = {
+            "view": "board",
+            "q": self.task.name,
+            "status": Task.Status.PENDING,
+            "priority": Task.Priority.MEDIUM,
+            "sort": "name_az",
+        }
+
+        board_url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        self.assertRedirects(
+            response,
+            f"{board_url}?{urlencode(expected_parameters)}",
+            fetch_redirect_response=False,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            Task.Status.IN_PROGRESS,
+        )
+
+        # The task no longer matches the Pending filter.
+        filtered_response = self.client.get(
+            board_url,
+            expected_parameters,
+        )
+
+        self.assertEqual(
+            filtered_response.status_code,
+            200,
+        )
+
+        self.assertEqual(
+            filtered_response.context["visible_task_count"],
+            0,
+        )
+
+    def test_task_status_rejects_unsafe_return_parameters(self):
+        """Manipulated filters cannot control the redirect target."""
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        response = self.client.post(
+            url,
+            {
+                "status": Task.Status.COMPLETED,
+                "return_q": "x" * 1000,
+                "return_status": "invalid",
+                "return_priority": "invalid",
+                "return_sort": "invalid",
+                "next": "https://example.com/",
+            },
+        )
+
+        board_url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        expected_parameters = {
+            "view": "board",
+            "q": "x" * 200,
+        }
+
+        self.assertRedirects(
+            response,
+            f"{board_url}?{urlencode(expected_parameters)}",
+            fetch_redirect_response=False,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            Task.Status.COMPLETED,
+        )
+
+    def test_task_status_rechecks_session_after_lock(self):
+        """
+        A revoked authenticated session must not
+        persist a task status change.
+        """
+
+        url = reverse(
+            "projects:task_change_status",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        original_status = self.task.status
+        original_updated_at = self.task.updated_at
+
+        @contextmanager
+        def simulated_lock():
+
+            # Simulate session revocation after the
+            # initial authentication checks.
+            UserProfile.objects.filter(
+                user=self.staff
+            ).update(
+                session_generation=F(
+                    "session_generation"
+                ) + 1
+            )
+
+            yield
+
+        with patch(
+            "projects.transactions.account_identity_transaction",
+            side_effect=simulated_lock,
+        ) as lock:
+
+            response = self.client.post(
+                url,
+                {
+                    "status": Task.Status.COMPLETED,
+                },
+            )
+
+        lock.assert_called_once()
+
+        self.assertEqual(
+            response.status_code,
+            403,
+        )
+
+        self.task.refresh_from_db()
+
+        self.assertEqual(
+            self.task.status,
+            original_status,
+        )
+
+        self.assertEqual(
+            self.task.updated_at,
+            original_updated_at,
         )

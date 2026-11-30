@@ -166,6 +166,23 @@ const initializeTaskFilters = () => {
                 url.pathname + url.search
             );
 
+            // Keep workspace navigation synchronized with
+            // the most recently applied task filters.
+            document.querySelectorAll(
+                ".tf-workspace-views a[data-view]"
+            ).forEach((link) => {
+
+                const viewUrl = new URL(url.toString());
+
+                viewUrl.searchParams.set(
+                    "view",
+                    link.dataset.view
+                );
+
+                link.href = viewUrl.pathname + viewUrl.search;
+
+            });
+
             feedback.textContent = "Task results updated.";
 
         } catch (error) {

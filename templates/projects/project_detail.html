@@ -11,6 +11,10 @@
     rel="stylesheet"
     href="{% static 'css/project-workspace-responsive.css' %}"
 >
+<link
+    rel="stylesheet"
+    href="{% static 'css/project-task-views.css' %}"
+>
 {% endblock %}
 
 {% block content %}
@@ -314,12 +318,42 @@
 
         </div>
 
+        <!-- Switch between task presentations. -->
+        <nav
+            class="tf-workspace-views"
+            aria-label="Project task views"
+        >
+
+            <a
+                href="{% querystring view='list' %}"
+                class="tf-workspace-view-link"
+                data-view="list"
+                {% if workspace_view == "list" %}
+                    aria-current="page"
+                {% endif %}
+            >
+                List
+            </a>
+
+            <a
+                href="{% querystring view='board' %}"
+                class="tf-workspace-view-link"
+                data-view="board"
+                {% if workspace_view == "board" %}
+                    aria-current="page"
+                {% endif %}
+            >
+                Board
+            </a>
+
+        </nav>
+
 
         <!-- ==================================
              TASK SEARCH AND FILTERS
              ================================== -->
 
-        {% if tasks %}
+        {% if tasks or workspace_view == "board" %}
 
             <form
                 method="get"
@@ -328,6 +362,13 @@
                 role="search"
                 aria-label="Search and filter project tasks"
             >
+
+                <!-- Preserve the selected workspace view. -->
+                <input
+                    type="hidden"
+                    name="view"
+                    value="{{ workspace_view }}"
+                >
 
                 <!-- Search field -->
 
@@ -532,7 +573,7 @@
                     {% if task_filters.q or task_filters.status or task_filters.priority or task_filters.sort != "due_soon" %}
 
                         <a
-                            href="{% url 'projects:project_detail' project.id %}"
+                            href="{% url 'projects:project_detail' project.id %}?view={{ workspace_view }}"
                             class="tf-taskfilter-clear"
                         >
                             Clear filters
@@ -554,7 +595,11 @@
 
             <div id="tf-task-results">
 
-                {% if visible_tasks %}
+                {% if workspace_view == "board" %}
+
+                    {% include "projects/_task_board.html" %}
+
+                {% elif visible_tasks %}
 
                     <div class="tf-tasklist-table-wrapper">
 
@@ -789,7 +834,7 @@
                             or filters. Try adjusting the criteria.
                         </p>
 
-                        <a href="{% url 'projects:project_detail' project.id %}">
+                        <a href="{% url 'projects:project_detail' project.id %}?view={{ workspace_view }}">
                             Clear all filters
                         </a>
 
@@ -941,6 +986,11 @@
 
 <script
     src="{% static 'js/task-filters.js' %}"
+    defer
+></script>
+
+<script
+    src="{% static 'js/project-board.js' %}"
     defer
 ></script>
 

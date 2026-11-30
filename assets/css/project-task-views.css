@@ -1,0 +1,560 @@
+
+/* ==========================================================
+   TASKFLOW | ACG CAREER SERVICES
+   Integrated project task presentations
+   ========================================================== */
+
+.tf-project-workspace {
+    --tv-surface: #ffffff;
+    --tv-soft: #f3f6fa;
+    --tv-border: #b7c5d4;
+    --tv-text: #17283e;
+    --tv-muted: #526579;
+    --tv-accent: #1d4ed8;
+    --tv-selected: #e8efff;
+
+    --tv-pending: #64748b;
+    --tv-progress: #2563eb;
+    --tv-completed: #15803d;
+
+    --tv-high: #b91c1c;
+    --tv-medium: #92400e;
+    --tv-low: #166534;
+}
+
+[data-theme="dark"] .tf-project-workspace {
+    --tv-surface: #192537;
+    --tv-soft: #111c2c;
+    --tv-border: #40526a;
+    --tv-text: #e2e8f0;
+    --tv-muted: #aebed0;
+    --tv-accent: #93c5fd;
+    --tv-selected: #243b57;
+
+    --tv-pending: #94a3b8;
+    --tv-progress: #60a5fa;
+    --tv-completed: #4ade80;
+
+    --tv-high: #fca5a5;
+    --tv-medium: #fcd34d;
+    --tv-low: #86efac;
+}
+
+/* Workspace navigation */
+
+.tf-project-workspace .tf-workspace-views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin: 0 0 20px;
+    padding: 5px;
+
+    border: 1px solid var(--tv-border);
+    border-radius: 10px;
+
+    background: var(--tv-soft);
+}
+
+.tf-project-workspace .tf-workspace-view-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 90px;
+    min-height: 44px;
+    padding: 9px 18px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    color: var(--tv-muted);
+
+    font-size: 0.88rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.tf-project-workspace
+.tf-workspace-view-link[aria-current="page"] {
+    border-color: var(--tv-border);
+
+    background: var(--tv-selected);
+    color: var(--tv-accent);
+}
+
+.tf-project-workspace .tf-workspace-view-link:hover {
+    color: var(--tv-accent);
+}
+
+/* Three-column board */
+
+.tf-project-workspace .tf-taskboard {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+
+    margin-top: 20px;
+}
+
+.tf-project-workspace .tf-taskboard-column {
+    --column-accent: var(--tv-pending);
+
+    min-width: 0;
+
+    border: 1px solid var(--tv-border);
+    border-top: 4px solid var(--column-accent);
+    border-radius: 12px;
+
+    background: var(--tv-soft);
+}
+
+.tf-project-workspace .tf-taskboard-column--in_progress {
+    --column-accent: var(--tv-progress);
+}
+
+.tf-project-workspace .tf-taskboard-column--completed {
+    --column-accent: var(--tv-completed);
+}
+
+.tf-project-workspace .tf-taskboard-column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 16px 14px;
+
+    border-bottom: 1px solid var(--tv-border);
+}
+
+.tf-project-workspace .tf-taskboard-column-header h3 {
+    margin: 0;
+
+    color: var(--tv-text);
+    font-size: 0.93rem;
+    font-weight: 750;
+}
+
+.tf-project-workspace .tf-taskboard-count {
+    min-width: 27px;
+    padding: 3px 8px;
+
+    border: 1px solid var(--tv-border);
+    border-radius: 6px;
+
+    background: var(--tv-surface);
+    color: var(--tv-text);
+
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.tf-project-workspace .tf-taskboard-cards {
+    display: grid;
+    gap: 12px;
+
+    padding: 12px;
+}
+
+/* Task cards */
+
+.tf-project-workspace .tf-taskboard-card {
+    display: grid;
+    gap: 14px;
+
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid var(--tv-border);
+    border-radius: 9px;
+
+    background: var(--tv-surface);
+    color: var(--tv-text);
+
+    overflow-wrap: anywhere;
+}
+
+.tf-project-workspace .tf-taskboard-card h4 {
+    margin: 8px 0 0;
+
+    color: var(--tv-text);
+    font-size: 0.98rem;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.tf-project-workspace .tf-taskboard-priority {
+    font-size: 0.73rem;
+    font-weight: 700;
+}
+
+.tf-project-workspace .tf-taskboard-priority--high {
+    color: var(--tv-high);
+}
+
+.tf-project-workspace .tf-taskboard-priority--medium {
+    color: var(--tv-medium);
+}
+
+.tf-project-workspace .tf-taskboard-priority--low {
+    color: var(--tv-low);
+}
+
+.tf-project-workspace .tf-taskboard-description {
+    margin: 0;
+
+    color: var(--tv-muted);
+    font-size: 0.82rem;
+    line-height: 1.65;
+}
+
+.tf-project-workspace .tf-taskboard-metadata {
+    display: grid;
+    gap: 10px;
+
+    margin: 0;
+    padding-top: 12px;
+
+    border-top: 1px solid var(--tv-border);
+}
+
+.tf-project-workspace .tf-taskboard-metadata dt {
+    color: var(--tv-muted);
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+.tf-project-workspace .tf-taskboard-metadata dd {
+    margin: 3px 0 0;
+
+    color: var(--tv-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.tf-project-workspace .tf-taskboard-actions {
+    padding-top: 8px;
+
+    border-top: 1px solid var(--tv-border);
+}
+
+.tf-project-workspace .tf-taskboard-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    min-height: 44px;
+
+    color: var(--tv-accent);
+    font-size: 0.83rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.tf-project-workspace .tf-taskboard-actions a:hover {
+    text-decoration: underline;
+}
+
+/* Empty status columns */
+
+.tf-project-workspace .tf-taskboard-empty {
+    padding: 22px 12px;
+
+    border: 1px dashed var(--tv-border);
+    border-radius: 8px;
+
+    color: var(--tv-muted);
+    text-align: center;
+}
+
+.tf-project-workspace .tf-taskboard-empty p {
+    margin: 0;
+
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+/* Accessible keyboard focus */
+
+.tf-project-workspace .tf-workspace-view-link:focus-visible,
+.tf-project-workspace .tf-taskboard-actions a:focus-visible {
+    outline: 2px solid var(--tv-accent);
+    outline-offset: 3px;
+}
+
+/* Responsive task presentations */
+
+@media (max-width: 991.98px) {
+
+    .tf-project-workspace .tf-taskboard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .tf-project-workspace .tf-workspace-view-link {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .tf-project-workspace .tf-taskboard-card {
+        padding: 14px;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .tf-project-workspace
+    .tf-workspace-view-link[aria-current="page"] {
+        border-color: Highlight;
+    }
+
+}
+
+/* ==========================================================
+   TASKFLOW - BOARD STATUS CONTROLS
+   ========================================================== */
+
+.tf-taskboard-status-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+
+    min-width: 0;
+    margin-top: 16px;
+    padding-top: 14px;
+
+    border-top: 1px solid #cbd5e1;
+}
+
+.tf-taskboard-status-form label {
+    margin: 0;
+
+    font-size: 0.78rem;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.tf-taskboard-status-form select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 9px 11px;
+
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #17243b;
+
+    font-family: inherit;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.tf-taskboard-status-submit {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 9px 12px;
+
+    border: 1px solid #1d4ed8;
+    border-radius: 8px;
+
+    background: #2563eb;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 0.81rem;
+    font-weight: 650;
+
+    cursor: pointer;
+}
+
+.tf-taskboard-status-submit:hover {
+    background: #1d4ed8;
+}
+
+.tf-taskboard-status-form select:focus-visible,
+.tf-taskboard-status-submit:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* Dark-theme compatibility. */
+
+[data-theme="dark"] .tf-taskboard-status-form {
+    border-top-color: #475569;
+}
+
+[data-theme="dark"] .tf-taskboard-status-form select {
+    color-scheme: dark;
+
+    background: #111c2e;
+    color: #f0f4fb;
+    border-color: #64748b;
+}
+
+[data-theme="dark"] .tf-taskboard-status-submit {
+    background: #93c5fd;
+    color: #17243b;
+    border-color: #93c5fd;
+}
+
+[data-theme="dark"] .tf-taskboard-status-submit:hover {
+    background: #bfdbfe;
+}
+
+[data-theme="dark"]
+.tf-taskboard-status-form select:focus-visible,
+
+[data-theme="dark"]
+.tf-taskboard-status-submit:focus-visible {
+    outline-color: #93c5fd;
+}
+
+/* Preserve keyboard focus in forced-color modes. */
+
+@media (forced-colors: active) {
+
+    .tf-taskboard-status-form select:focus-visible,
+    .tf-taskboard-status-submit:focus-visible {
+        outline: 2px solid Highlight;
+    }
+
+}
+
+/* ==========================================================
+   TASKFLOW - BOARD DRAG-AND-DROP
+   ========================================================== */
+
+/* Provide useful drop targets even for empty columns. */
+
+.tf-taskboard-column {
+    min-height: 340px;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+/* Drag handles appear only when JavaScript initializes. */
+
+.tf-taskboard-drag-handle {
+    display: none;
+}
+
+.tf-board-enhanced .tf-taskboard-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    width: fit-content;
+    min-height: 32px;
+    padding: 4px 8px;
+    margin-bottom: 8px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+
+    color: #475569;
+    background: #f1f5f9;
+
+    font-size: 0.72rem;
+    font-weight: 600;
+
+    cursor: grab;
+    user-select: none;
+}
+
+.tf-taskboard-drag-handle:active {
+    cursor: grabbing;
+}
+
+/* Temporary drag feedback. */
+
+.tf-taskboard-card.is-dragging {
+    opacity: 0.5;
+}
+
+.tf-taskboard-column.is-drop-target {
+    background: #eff6ff;
+    border-color: #2563eb;
+
+    box-shadow:
+        inset 0 0 0 2px #2563eb;
+}
+
+/* Improve task card information density. */
+
+.tf-taskboard-metadata {
+    display: grid;
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+    gap: 12px;
+}
+
+.tf-taskboard-metadata dd {
+    overflow-wrap: anywhere;
+}
+
+.tf-taskboard-status-form {
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+/* Dark-theme drag feedback. */
+
+[data-theme="dark"]
+.tf-taskboard-drag-handle {
+    background: #1e293b;
+    color: #cbd5e1;
+    border-color: #475569;
+}
+
+[data-theme="dark"]
+.tf-taskboard-column.is-drop-target {
+    background: #1e3554;
+    border-color: #60a5fa;
+
+    box-shadow:
+        inset 0 0 0 2px #60a5fa;
+}
+
+/* Mobile users retain the native status selector. */
+
+@media (max-width: 767.98px) {
+
+    .tf-taskboard-column {
+        min-height: 180px;
+    }
+
+}
+
+/* Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-taskboard-column {
+        transition: none;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .tf-taskboard-column.is-drop-target {
+        outline: 2px dashed Highlight;
+        outline-offset: -4px;
+    }
+
+}

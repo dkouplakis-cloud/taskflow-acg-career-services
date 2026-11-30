@@ -60,6 +60,13 @@ urlpatterns = [
         name="task_complete"
     ),
 
+    # Change a task's status within the project Board.
+    path(
+        "<int:project_id>/tasks/<int:task_id>/status/",
+        task_views.task_change_status,
+        name="task_change_status"
+    ),
+
     # Analytics dashboard for the user's projects.
     path(
         "analytics/",

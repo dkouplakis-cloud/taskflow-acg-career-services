@@ -6,6 +6,9 @@ from django.shortcuts import (
     redirect,
     render,
 )
+from django.http import HttpResponseBadRequest
+from django.urls import reverse
+from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
 from .models import Task
 from projects.models import Project
@@ -17,6 +20,7 @@ from projects.permissions import (
     can_modify_project_tasks,
     visible_projects_for_user,
 )
+from urllib.parse import urlencode
 
 @workspace_required
 @require_http_methods(["GET", "POST"])
@@ -273,4 +277,131 @@ def task_delete(request, project_id, task_id):
     return redirect(
         "projects:project_detail",
         project_id=project.pk
+    )
+
+@workspace_required
+@require_http_methods(["POST"])
+@csrf_protect
+@workspace_write_transaction()
+def task_change_status(request, project_id, task_id):
+    """
+    Change a task's persistent status within an authorized
+    Career Services project.
+
+    Staff and authorized Contributors may change task status.
+    Viewers and unrelated accounts cannot perform mutations.
+    """
+
+    # Restrict access to projects visible to this account.
+    project = get_object_or_404(
+        visible_projects_for_user(request.user),
+        pk=project_id,
+    )
+
+    # Project visibility does not grant modification rights.
+    if not can_modify_project_tasks(request.user, project):
+
+        raise PermissionDenied(
+            "You do not have permission to change "
+            "task status in this project."
+        )
+
+    # Prevent manipulation of task and project identifiers.
+    task = get_object_or_404(
+        Task,
+        pk=task_id,
+        project=project,
+    )
+
+    # Require exactly one supported status value.
+    submitted_statuses = request.POST.getlist(
+        "status"
+    )
+
+    if (
+        len(submitted_statuses) != 1
+        or submitted_statuses[0] not in Task.Status.values
+    ):
+
+        return HttpResponseBadRequest(
+            "Select a valid task status.",
+            content_type="text/plain; charset=utf-8",
+        )
+
+    new_status = submitted_statuses[0]
+
+    # Avoid unnecessary task writes when the requested
+    # status is identical to the existing status.
+    if task.status != new_status:
+
+        task.status = new_status
+
+        task.save(
+            update_fields=[
+                "status",
+                "updated_at",
+            ]
+        )
+
+        messages.success(
+            request,
+            f'"{task.name}" moved to '
+            f'{task.get_status_display()}.'
+        )
+
+    else:
+
+        messages.info(
+            request,
+            "The task already has the selected status."
+        )
+
+    # Return to the project's Board after the mutation.
+    # Construct the destination on the server.
+    board_url = reverse(
+        "projects:project_detail",
+        kwargs={"project_id": project.pk},
+    )
+
+    # Preserve only recognized workspace filters.
+    # Never accept a client-controlled redirect destination.
+    parameters = {
+        "view": "board",
+    }
+
+    search_query = request.POST.get(
+        "return_q", ""
+    ).strip()[:200]
+
+    status_filter = request.POST.get(
+        "return_status", ""
+    )
+
+    priority_filter = request.POST.get(
+        "return_priority", ""
+    )
+
+    sort_order = request.POST.get(
+        "return_sort", ""
+    )
+
+    if search_query:
+        parameters["q"] = search_query
+
+    if status_filter in Task.Status.values:
+        parameters["status"] = status_filter
+
+    if priority_filter in Task.Priority.values:
+        parameters["priority"] = priority_filter
+
+    if sort_order in (
+        "due_soon",
+        "due_late",
+        "name_az",
+        "name_za",
+    ):
+        parameters["sort"] = sort_order
+
+    return redirect(
+        f"{board_url}?{urlencode(parameters)}"
     )
