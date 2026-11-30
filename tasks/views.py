@@ -11,7 +11,7 @@ from .models import Task
 from projects.models import Project
 from .forms import TaskForm
 from core.permissions import workspace_required
-
+from projects.transactions import workspace_write_transaction
 from django.core.exceptions import PermissionDenied
 from projects.permissions import (
     can_modify_project_tasks,
@@ -20,6 +20,7 @@ from projects.permissions import (
 
 @workspace_required
 @require_http_methods(["GET", "POST"])
+@workspace_write_transaction()
 def task_create(request, project_id):
     """
     Create a task inside a project owned by
@@ -100,6 +101,7 @@ projects. Viewers cannot modify tasks.
 
 @workspace_required
 @require_http_methods(["GET", "POST"])
+@workspace_write_transaction()
 def task_update(request, project_id, task_id):
     """
     Edit an existing task belonging to a project
@@ -168,6 +170,7 @@ def task_update(request, project_id, task_id):
 
 @workspace_required
 @require_http_methods(["POST"])
+@workspace_write_transaction()
 def task_complete(request, project_id, task_id):
     """
     Mark a task as completed.
@@ -224,6 +227,7 @@ def task_complete(request, project_id, task_id):
 
 @workspace_required
 @require_http_methods(["POST"])
+@workspace_write_transaction()
 def task_delete(request, project_id, task_id):
     """
     Delete a task within an authorized Career Services project.

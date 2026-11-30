@@ -17,6 +17,7 @@ from collections import defaultdict
 from .forms import ProjectForm
 from .models import Project
 from calendar import Calendar
+from .transactions import workspace_write_transaction
 from core.permissions import (
     career_services_staff_required,
     is_career_services_staff,
@@ -64,6 +65,7 @@ def project_list(request):
 
 @career_services_staff_required
 @require_http_methods(["GET", "POST"])
+@workspace_write_transaction(staff_only=True)
 def project_create(request):
     """
     Allow an authenticated user to create a project.
@@ -76,12 +78,14 @@ def project_create(request):
         form = ProjectForm(request.POST)
         
         if form.is_valid():
+
             # Assign project ownership on the server.
             project = form.save(commit=False)
             project.owner = request.user
             project.save()
 
-            # Save the selected project collaborators.
+            # Persist the selected collaborators within
+            # the protected workspace transaction.
             form.save_m2m()
 
             # Confirm successful creation.
@@ -279,6 +283,7 @@ Staff access is organization-wide, regardless of ownership.
 
 @career_services_staff_required
 @require_http_methods(["GET", "POST"])
+@workspace_write_transaction(staff_only=True)
 def project_update(request, project_id):
     """
     Allow the owner to edit an existing project.
@@ -301,7 +306,9 @@ def project_update(request, project_id):
         )
 
         if form.is_valid():
-            # Save project fields and collaborators.
+
+            # Persist project fields and collaborators
+            # within the protected workspace transaction.
             form.save()
 
             messages.success(

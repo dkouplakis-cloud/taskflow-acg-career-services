@@ -98,23 +98,64 @@ class ProjectForm(forms.ModelForm):
 
     def clean(self):
         """
-        Prevent a project manager from also
-        being selected as a collaborator.
+        Validate project team consistency.
+
+        Prevent the project manager from also being a
+        collaborator and prevent the removal of participants
+        who still have assigned tasks.
         """
+
         cleaned_data = super().clean()
 
-        manager = cleaned_data.get('project_manager')
-        collaborators = cleaned_data.get('collaborators')
+        manager = cleaned_data.get("project_manager")
+        collaborators = cleaned_data.get("collaborators")
 
-        if (
-            manager is not None
-            and collaborators is not None
-            and collaborators.filter(pk=manager.pk).exists()
-        ):
+        # Continue only when both assignment fields
+        # have passed their individual validation.
+        if manager is None or collaborators is None:
+            return cleaned_data
+
+        # The manager cannot simultaneously hold
+        # the collaborator role.
+        if collaborators.filter(pk=manager.pk).exists():
+
             self.add_error(
-                'collaborators',
-                'The project manager cannot also '
-                'be selected as a collaborator.'
+                "collaborators",
+                "The project manager cannot also "
+                "be selected as a collaborator."
             )
+
+            return cleaned_data
+
+        # Existing projects must retain every team member
+        # who remains responsible for an assigned task.
+        if self.instance.pk:
+
+            participant_ids = set(
+                collaborators.values_list(
+                    "pk",
+                    flat=True
+                )
+            )
+
+            participant_ids.add(manager.pk)
+
+            conflicting_tasks = (
+                self.instance.tasks
+                .filter(assignee__isnull=False)
+                .exclude(
+                    assignee_id__in=participant_ids
+                )
+            )
+
+            if conflicting_tasks.exists():
+
+                self.add_error(
+                    None,
+                    "One or more team members cannot be "
+                    "removed because they still have "
+                    "assigned tasks. Reassign those tasks "
+                    "before updating the project team."
+                )
 
         return cleaned_data
