@@ -11,7 +11,11 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_not_required
-from .activity import record_item_view
+from .activity import (
+    MAX_SEARCH_CATEGORIES,
+    record_item_view,
+    record_search_categories,
+)
 from .forms import CatalogFilterForm
 from .models import CatalogItem, CatalogRating, Category
 from .rating_services import get_rating_summary
@@ -22,6 +26,10 @@ from .visibility import (
 )
 from django.views.decorators.cache import never_cache
 from .rating_forms import RATING_CHOICES
+import logging
+from django.db import DatabaseError, transaction
+
+logger = logging.getLogger(__name__)
 
 # Allow anonymous browsing while protecting personalized responses.
 @login_not_required
@@ -141,6 +149,44 @@ def catalog_list(request):
     # Encode filter values safely for pagination URLs.
     pagination_query = urlencode(pagination_params)
 
+    # Identify category interests from successful keyword
+    # searches before pagination limits the result set.
+    search_category_ids = []
+
+    if (
+        request.method == "GET"
+        and request.user.is_authenticated
+        and request.user.is_active
+        and search_query
+        and filter_form.is_valid()
+        and "page" not in request.GET
+    ):
+
+        try:
+            # Isolate supplementary activity queries from
+            # the ordinary catalogue response.
+            with transaction.atomic():
+
+                # Override the default item ordering so
+                # DISTINCT applies only to category IDs.
+                #
+                # Retrieve one extra category to detect
+                # searches that are too broad to personalize.
+                search_category_ids = list(
+                    items.order_by("category_id")
+                    .values_list(
+                        "category_id",
+                        flat=True,
+                    )
+                    .distinct()[:MAX_SEARCH_CATEGORIES + 1]
+                )
+
+        except DatabaseError:
+
+            logger.exception(
+                "Unable to identify catalogue search interests."
+            )
+
     # Paginate only after applying every requested filter.
     paginator = Paginator(items, 9)
 
@@ -179,11 +225,26 @@ def catalog_list(request):
         "recommendations": recommendations,
     }
 
-    return render(
+    response = render(
         request,
         "catalog/catalog_list.html",
         context
     )
+
+    # Record category interests only after successful
+    # rendering of a focused catalogue search.
+    if (
+        response.status_code == 200
+        and search_category_ids
+        and len(search_category_ids) <= MAX_SEARCH_CATEGORIES
+    ):
+
+        record_search_categories(
+            user=request.user,
+            category_ids=search_category_ids,
+        )
+
+    return response
 
 
 # Allow anonymous visitors to view available career service details.
