@@ -1,0 +1,901 @@
+
+"""
+Regression tests for TaskFlow's administrator analytics dashboard.
+
+Verify server-side authorization, reporting filters, rendered
+statistics, privacy, cache protection, navigation and controlled
+service failures using isolated test database records.
+"""
+
+from datetime import timedelta
+from decimal import Decimal
+from unittest.mock import patch
+from urllib.parse import urlencode, urlsplit
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
+from django.db import DatabaseError
+from django.shortcuts import resolve_url
+from django.templatetags.static import static
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from core.models import UserProfile
+
+from .models import (
+    CatalogActivity,
+    CatalogItem,
+    CatalogRating,
+    Category,
+)
+
+
+class AnalyticsDashboardTests(TestCase):
+    """Verify the administrator-facing HTML reporting interface."""
+
+    @classmethod
+    def setUpTestData(cls):
+        """Create isolated accounts and catalogue reporting fixtures."""
+
+        User = get_user_model()
+
+        cls.administrator = User.objects.create_user(
+            username="analytics_html_admin",
+            email="analytics.html.admin@example.com",
+            is_active=True,
+        )
+
+        cls.administrator.profile.role = UserProfile.Role.ADMIN
+        cls.administrator.profile.save(update_fields=["role"])
+
+        cls.regular_user = User.objects.create_user(
+            username="analytics_html_regular",
+            email="private.analytics.student@example.com",
+            is_active=True,
+        )
+
+        cls.privileged_user = User.objects.create_user(
+            username="analytics_html_privileged",
+            is_active=True,
+        )
+
+        cls.privileged_user.profile.role = UserProfile.Role.POWER
+        cls.privileged_user.profile.save(update_fields=["role"])
+
+        cls.workspace_user = User.objects.create_user(
+            username="analytics_html_workspace",
+            is_active=True,
+        )
+
+        workspace_group, _ = Group.objects.get_or_create(
+            name="Career Services Staff"
+        )
+
+        cls.workspace_user.groups.add(workspace_group)
+
+        cls.inactive_administrator = User.objects.create_user(
+            username="analytics_html_inactive",
+            is_active=False,
+        )
+
+        cls.inactive_administrator.profile.role = (
+            UserProfile.Role.ADMIN
+        )
+
+        cls.inactive_administrator.profile.save(
+            update_fields=["role"]
+        )
+
+        # Django-level permissions must not bypass application roles.
+        cls.django_superuser = User.objects.create_user(
+            username="analytics_html_superuser",
+            is_active=True,
+            is_staff=True,
+            is_superuser=True,
+        )
+
+        cls.django_superuser.profile.role = UserProfile.Role.REGULAR
+        cls.django_superuser.profile.save(update_fields=["role"])
+
+        # Create a parent category, child category and separate root.
+        cls.workshops = Category.objects.create(
+            name="Analytics Career Workshops",
+            slug="analytics-career-workshops",
+            is_active=True,
+        )
+
+        cls.preparation = Category.objects.create(
+            name="Analytics Application Preparation",
+            slug="analytics-application-preparation",
+            parent=cls.workshops,
+            is_active=True,
+        )
+
+        cls.advising = Category.objects.create(
+            name="Analytics Career Advising",
+            slug="analytics-career-advising",
+            is_active=True,
+        )
+
+        cls.workshop = CatalogItem.objects.create(
+            name="Analytics Interview Workshop",
+            slug="analytics-interview-workshop",
+            description="HTML analytics regression fixture.",
+            category=cls.preparation,
+            image="catalog/items/analytics-workshop.jpg",
+            price=Decimal("0.00"),
+            delivery_format=CatalogItem.DeliveryFormat.IN_PERSON,
+            is_active=True,
+            is_available=True,
+        )
+
+        cls.consultation = CatalogItem.objects.create(
+            name="Analytics Career Consultation",
+            slug="analytics-career-consultation",
+            description="HTML analytics regression fixture.",
+            category=cls.advising,
+            image="catalog/items/analytics-consultation.jpg",
+            price=Decimal("15.00"),
+            delivery_format=CatalogItem.DeliveryFormat.IN_PERSON,
+            is_active=True,
+            is_available=True,
+        )
+
+        # Both ratings belong to the regular user.
+        CatalogRating.objects.create(
+            user=cls.regular_user,
+            item=cls.workshop,
+            score=4,
+            review="PRIVATE_ANALYTICS_REVIEW_MARKER",
+        )
+
+        CatalogRating.objects.create(
+            user=cls.regular_user,
+            item=cls.consultation,
+            score=5,
+        )
+
+        # Record one legitimate service-view event.
+        CatalogActivity.objects.create(
+            user=cls.regular_user,
+            item=cls.workshop,
+            activity_type=CatalogActivity.ActivityType.VIEW,
+        )
+
+    def setUp(self):
+        """Authenticate the default application administrator."""
+
+        self.dashboard_url = reverse(
+            "catalog_management:analytics"
+        )
+
+        self.data_url = reverse(
+            "catalog_management:analytics_data"
+        )
+
+        self.overview_url = reverse(
+            "catalog_management:dashboard"
+        )
+
+        self.today = timezone.localdate()
+
+        self.client.force_login(self.administrator)
+
+    def assert_report_not_disclosed(self, response):
+        """Ensure restricted responses do not render report data."""
+
+        self.assertNotContains(
+            response,
+            'id="analytics-report"',
+            status_code=response.status_code,
+        )
+
+        self.assertNotContains(
+            response,
+            self.workshop.name,
+            status_code=response.status_code,
+        )
+
+    def assert_non_cacheable(self, response):
+        """Check sensitive report responses prohibit caching."""
+
+        directives = {
+            directive.strip().lower()
+            for directive in
+            response.headers["Cache-Control"].split(",")
+        }
+
+        self.assertTrue(
+            {"no-store", "no-cache", "private", "max-age=0"}
+            .issubset(directives)
+        )
+
+        self.assertIn("Expires", response.headers)
+
+    def test_application_administrator_can_access_dashboard(self):
+        """Application administrators need no Django admin privileges."""
+
+        self.assertFalse(self.administrator.is_staff)
+        self.assertFalse(self.administrator.is_superuser)
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTemplateUsed(
+            response,
+            "catalog/management/analytics.html",
+        )
+
+        self.assertContains(response, "Career Services Analytics")
+        self.assertContains(response, "Administrator report")
+
+    def test_anonymous_visitor_is_redirected(self):
+        """Anonymous visitors must authenticate before accessing data."""
+
+        self.client.logout()
+
+        with patch(
+            "catalog.analytics_views.get_analytics_data"
+        ) as service:
+
+            response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertEqual(
+            urlsplit(response.url).path,
+            urlsplit(resolve_url(settings.LOGIN_URL)).path,
+        )
+
+        service.assert_not_called()
+        self.assert_report_not_disclosed(response)
+
+    def test_regular_user_cannot_access_dashboard(self):
+        """Regular users must not obtain administrator reports."""
+
+        self.client.force_login(self.regular_user)
+
+        with patch(
+            "catalog.analytics_views.get_analytics_data"
+        ) as service:
+
+            response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 403)
+
+        service.assert_not_called()
+        self.assert_report_not_disclosed(response)
+
+    def test_privileged_user_cannot_access_dashboard(self):
+        """Privileged Users must not obtain administrator reports."""
+
+        self.client.force_login(self.privileged_user)
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assert_report_not_disclosed(response)
+
+    def test_workspace_membership_does_not_grant_access(self):
+        """Internal workspace access is not administration access."""
+
+        self.client.force_login(self.workspace_user)
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assert_report_not_disclosed(response)
+
+    def test_django_superuser_cannot_bypass_application_role(self):
+        """Django privileges alone do not authorize business reports."""
+
+        self.client.force_login(self.django_superuser)
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assert_report_not_disclosed(response)
+
+    def test_inactive_administrator_cannot_access_dashboard(self):
+        """Inactive administrators must not access reports."""
+
+        self.client.force_login(self.inactive_administrator)
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertIn(response.status_code, (302, 403))
+        self.assert_report_not_disclosed(response)
+
+    def test_role_revocation_blocks_existing_session(self):
+        """A previously authorized session must respect role changes."""
+
+        initial_response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(initial_response.status_code, 200)
+
+        UserProfile.objects.filter(
+            user=self.administrator
+        ).update(
+            role=UserProfile.Role.REGULAR
+        )
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assert_report_not_disclosed(response)
+
+    def test_safe_http_methods_are_allowed(self):
+        """The dashboard accepts GET and HEAD requests."""
+
+        for method in ("get", "head"):
+
+            with self.subTest(method=method):
+
+                response = getattr(self.client, method)(
+                    self.dashboard_url
+                )
+
+                self.assertEqual(response.status_code, 200)
+
+                if method == "head":
+                    self.assertEqual(response.content, b"")
+
+    def test_unsupported_http_methods_are_rejected(self):
+        """The read-only dashboard rejects unsupported methods."""
+
+        for method in (
+            "post",
+            "put",
+            "patch",
+            "delete",
+            "options",
+        ):
+
+            with self.subTest(method=method):
+
+                response = getattr(self.client, method)(
+                    self.dashboard_url
+                )
+
+                self.assertEqual(response.status_code, 405)
+
+                allowed_methods = {
+                    value.strip()
+                    for value in response.headers["Allow"].split(",")
+                }
+
+                self.assertEqual(
+                    allowed_methods,
+                    {"GET", "HEAD"},
+                )
+
+    def test_default_reporting_period_and_form(self):
+        """The default report covers the most recent 30 calendar days."""
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        report = response.context["report"]
+        form = response.context["form"]
+
+        expected_start = self.today - timedelta(days=29)
+
+        self.assertEqual(
+            report["filters"]["start_date"],
+            expected_start.isoformat(),
+        )
+
+        self.assertEqual(
+            report["filters"]["end_date"],
+            self.today.isoformat(),
+        )
+
+        self.assertEqual(
+            report["filters"]["reporting_days"],
+            30,
+        )
+
+        self.assertEqual(report["filters"]["category"], "")
+
+        self.assertFalse(form.is_bound)
+
+        self.assertEqual(
+            form.initial["start_date"],
+            expected_start,
+        )
+
+        self.assertEqual(
+            form.initial["end_date"],
+            self.today,
+        )
+
+        self.assertContains(response, "All categories")
+
+    def test_server_rendered_statistics_are_accurate(self):
+        """Genuine statistics must be present before JavaScript runs."""
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        report = response.context["report"]
+
+        self.assertEqual(report["catalogue"]["total_items"], 2)
+        self.assertEqual(report["catalogue"]["available_items"], 2)
+        self.assertEqual(report["catalogue"]["free_items"], 1)
+        self.assertEqual(report["catalogue"]["paid_items"], 1)
+
+        self.assertEqual(report["orders"]["active_orders"], 0)
+
+        self.assertEqual(report["engagement"]["item_views"], 1)
+
+        self.assertEqual(
+            report["engagement"]["engaged_accounts"],
+            1,
+        )
+
+        self.assertEqual(report["ratings"]["total_ratings"], 2)
+        self.assertEqual(report["ratings"]["average_rating"], 4.5)
+        self.assertEqual(report["ratings"]["positive_ratings"], 2)
+
+        self.assertEqual(
+            report["ratings"]["positive_percentage"],
+            100.0,
+        )
+
+        self.assertContains(
+            response,
+            '<dd data-metric="catalogue.total_items">2</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            '<dd data-metric="ratings.total_ratings">2</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<strong class="ba-kpi-value" '
+                'data-metric="ratings.average_rating">'
+                '4.5</strong>'
+            ),
+            html=True,
+        )
+
+    def test_parent_category_includes_child_services(self):
+        """A parent filter includes services in its subcategories."""
+
+        response = self.client.get(
+            self.dashboard_url,
+            {"category": self.workshops.slug},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        report = response.context["report"]
+
+        self.assertEqual(
+            report["filters"]["category"],
+            self.workshops.slug,
+        )
+
+        self.assertEqual(report["catalogue"]["total_items"], 1)
+        self.assertEqual(report["ratings"]["total_ratings"], 1)
+        self.assertEqual(report["ratings"]["average_rating"], 4.0)
+
+        self.assertContains(response, self.workshop.name)
+        self.assertNotContains(response, self.consultation.name)
+
+    def test_single_day_filter_and_grammar(self):
+        """A one-day report retains correct dates and singular wording."""
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        report = response.context["report"]
+
+        self.assertEqual(report["filters"]["reporting_days"], 1)
+
+        self.assertEqual(
+            len(report["orders"]["daily_orders"]),
+            1,
+        )
+
+        self.assertEqual(
+            len(report["engagement"]["daily_engagement"]),
+            1,
+        )
+
+        self.assertContains(
+            response,
+            '<span id="analytics-reporting-days">'
+            '1 calendar day</span>',
+            html=True,
+        )
+
+    def test_html_report_matches_json_endpoint(self):
+        """Both interfaces must return the same reporting statistics."""
+
+        filters = {
+            "start_date": self.today.isoformat(),
+            "end_date": self.today.isoformat(),
+            "category": self.workshops.slug,
+        }
+
+        html_response = self.client.get(
+            self.dashboard_url,
+            filters,
+        )
+
+        json_response = self.client.get(
+            self.data_url,
+            filters,
+        )
+
+        self.assertEqual(html_response.status_code, 200)
+        self.assertEqual(json_response.status_code, 200)
+
+        self.assertEqual(
+            html_response.context["report"],
+            json_response.json(),
+        )
+
+    def test_invalid_reporting_dates_are_rejected(self):
+        """Invalid date ranges must not generate a report."""
+
+        yesterday = self.today - timedelta(days=1)
+        tomorrow = self.today + timedelta(days=1)
+
+        invalid_filters = [
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": yesterday.isoformat(),
+            },
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": tomorrow.isoformat(),
+            },
+            {
+                "start_date": "not-a-date",
+                "end_date": self.today.isoformat(),
+            },
+            {
+                "start_date": self.today.isoformat(),
+            },
+            {
+                "start_date": (
+                    self.today - timedelta(days=366)
+                ).isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        ]
+
+        for filters in invalid_filters:
+
+            with self.subTest(filters=filters):
+
+                with patch(
+                    "catalog.analytics_views.get_analytics_data"
+                ) as service:
+
+                    response = self.client.get(
+                        self.dashboard_url,
+                        filters,
+                    )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIsNone(response.context["report"])
+
+                service.assert_not_called()
+
+                self.assertContains(
+                    response,
+                    "Unable to generate report",
+                    status_code=400,
+                )
+
+                self.assert_report_not_disclosed(response)
+
+    def test_duplicate_filter_parameters_are_rejected(self):
+        """Repeated query parameters must not create ambiguous filters."""
+
+        query = urlencode([
+            ("category", self.workshops.slug),
+            ("category", self.advising.slug),
+        ])
+
+        response = self.client.get(
+            f"{self.dashboard_url}?{query}"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(response.context["report"])
+        self.assert_report_not_disclosed(response)
+
+    def test_invalid_category_is_not_reflected(self):
+        """Invalid category input must produce a controlled error."""
+
+        invalid_category = "PRIVATE_INVALID_CATEGORY_MARKER"
+
+        response = self.client.get(
+            self.dashboard_url,
+            {"category": invalid_category},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(response.context["report"])
+
+        self.assertContains(
+            response,
+            "Select a valid catalogue category.",
+            status_code=400,
+        )
+
+        self.assertNotContains(
+            response,
+            invalid_category,
+            status_code=400,
+        )
+
+    def test_service_validation_error_is_handled(self):
+        """A category removed during processing must fail safely."""
+
+        with patch(
+            "catalog.analytics_views.get_analytics_data",
+            side_effect=ValidationError(
+                "PRIVATE_VALIDATION_DETAILS"
+            ),
+        ):
+
+            response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(response.context["report"])
+
+        self.assertContains(
+            response,
+            "The reporting filters are no longer valid.",
+            status_code=400,
+        )
+
+        self.assertNotContains(
+            response,
+            "PRIVATE_VALIDATION_DETAILS",
+            status_code=400,
+        )
+
+    def test_database_failure_returns_controlled_response(self):
+        """Database exceptions must not expose technical details."""
+
+        with patch(
+            "catalog.analytics_views.get_analytics_data",
+            side_effect=DatabaseError(
+                "PRIVATE_DATABASE_ERROR_DETAILS"
+            ),
+        ):
+
+            with self.assertLogs(
+                "catalog.analytics_views",
+                level="ERROR",
+            ):
+
+                response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIsNone(response.context["report"])
+
+        self.assertContains(
+            response,
+            "Analytics are temporarily unavailable.",
+            status_code=503,
+        )
+
+        self.assertNotContains(
+            response,
+            "PRIVATE_DATABASE_ERROR_DETAILS",
+            status_code=503,
+        )
+
+        self.assert_report_not_disclosed(response)
+        self.assert_non_cacheable(response)
+
+    def test_successful_and_invalid_reports_are_not_cached(self):
+        """Sensitive report responses must prohibit caching."""
+
+        valid_response = self.client.get(self.dashboard_url)
+
+        invalid_response = self.client.get(
+            self.dashboard_url,
+            {"category": "unknown-category"},
+        )
+
+        self.assertEqual(valid_response.status_code, 200)
+        self.assertEqual(invalid_response.status_code, 400)
+
+        self.assert_non_cacheable(valid_response)
+        self.assert_non_cacheable(invalid_response)
+
+    def test_individual_account_details_are_not_disclosed(self):
+        """Aggregate reports must not reveal student identities."""
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        private_values = [
+            self.regular_user.username,
+            self.regular_user.email,
+            "PRIVATE_ANALYTICS_REVIEW_MARKER",
+        ]
+
+        for value in private_values:
+
+            with self.subTest(value=value):
+
+                self.assertNotContains(response, value)
+
+    def test_navigation_and_external_assets(self):
+        """Navigation and progressive enhancement use valid URLs."""
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            f'href="{self.overview_url}"',
+        )
+
+        self.assertContains(
+            response,
+            f'action="{self.dashboard_url}"',
+        )
+
+        self.assertContains(
+            response,
+            f'data-analytics-endpoint="{self.data_url}"',
+        )
+
+        css_url = static("css/catalog-analytics.css")
+        js_url = static("js/catalog-analytics.js")
+
+        self.assertContains(response, f'href="{css_url}"')
+        self.assertContains(response, f'src="{js_url}"')
+
+        overview_response = self.client.get(
+            self.overview_url
+        )
+
+        self.assertEqual(overview_response.status_code, 200)
+
+        self.assertContains(
+            overview_response,
+            f'href="{self.dashboard_url}"',
+        )
+
+        self.assertContains(
+            overview_response,
+            "View Business Analytics",
+        )
+
+    def test_server_rendered_tables_are_available_without_javascript(self):
+        """All five charts have equivalent server-rendered data tables."""
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        table_ids = [
+            "category-distribution-rows",
+            "daily-orders-rows",
+            "daily-engagement-rows",
+            "popular-services-rows",
+            "rating-distribution-rows",
+        ]
+
+        for table_id in table_ids:
+
+            with self.subTest(table=table_id):
+
+                self.assertContains(
+                    response,
+                    f'<tbody id="{table_id}">',
+                )
+
+        self.assertContains(
+            response,
+            (
+                '<tr>'
+                '<th scope="row">4/5</th>'
+                '<td>1</td>'
+                '</tr>'
+            ),
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tr>'
+                '<th scope="row">5/5</th>'
+                '<td>1</td>'
+                '</tr>'
+            ),
+            html=True,
+        )
+
+        self.assertContains(response, 'method="get"')
+        self.assertContains(response, 'type="submit"')
+
+    def test_empty_catalogue_renders_successfully(self):
+        """An empty reporting dataset must remain usable."""
+
+        CatalogRating.objects.all().delete()
+        CatalogActivity.objects.all().delete()
+        CatalogItem.objects.all().delete()
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        report = response.context["report"]
+
+        self.assertEqual(report["catalogue"]["total_items"], 0)
+
+        self.assertEqual(
+            report["catalogue"]["available_items"],
+            0,
+        )
+
+        self.assertEqual(report["ratings"]["total_ratings"], 0)
+        self.assertIsNone(report["ratings"]["average_rating"])
+
+        self.assertIsNone(
+            report["ratings"]["positive_percentage"]
+        )
+
+        self.assertContains(
+            response,
+            "No catalogue services found.",
+        )
+
+        self.assertContains(
+            response,
+            "No recorded service views.",
+        )
+
+    def test_analytics_requests_do_not_create_activity(self):
+        """Viewing administration reports must not alter catalogue data."""
+
+        original_counts = (
+            CatalogItem.objects.count(),
+            CatalogRating.objects.count(),
+            CatalogActivity.objects.count(),
+        )
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        final_counts = (
+            CatalogItem.objects.count(),
+            CatalogRating.objects.count(),
+            CatalogActivity.objects.count(),
+        )
+
+        self.assertEqual(original_counts, final_counts)

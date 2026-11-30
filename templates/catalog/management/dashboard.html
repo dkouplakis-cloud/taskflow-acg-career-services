@@ -35,8 +35,9 @@
 
             <p class="ad-hero-description">
                 Manage your Career Services catalogue,
-                registered accounts and student applications
-                from one centralized workspace.
+                registered accounts, student applications
+                and business performance from one
+                centralized administration workspace.
             </p>
 
             <div class="ad-actions">
@@ -230,7 +231,7 @@
         <div class="row g-3">
 
             <!-- Catalogue management module. -->
-            <div class="col-12 col-lg-4">
+            <div class="col-12 col-md-6 col-xl-3">
 
                 <article class="ad-module">
 
@@ -284,7 +285,7 @@
             </div>
 
             <!-- User administration module. -->
-            <div class="col-12 col-lg-4">
+            <div class="col-12 col-md-6 col-xl-3">
 
                 <article class="ad-module">
 
@@ -328,7 +329,7 @@
             </div>
 
             <!-- Student registration review module. -->
-            <div class="col-12 col-lg-4">
+            <div class="col-12 col-md-6 col-xl-3">
 
                 <article class="ad-module">
 
@@ -382,6 +383,56 @@
                             <span>No pending applications.</span>
 
                         {% endif %}
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- Business performance and reporting module. -->
+            <div class="col-12 col-md-6 col-xl-3">
+
+                <article class="ad-module">
+
+                    <div class="ad-module-heading">
+
+                        <span class="ad-module-number"
+                              aria-hidden="true">
+                            04
+                        </span>
+
+                        <span class="ad-module-label">
+                            Business intelligence
+                        </span>
+
+                    </div>
+
+                    <h3>Business Analytics</h3>
+
+                    <p>
+                        Monitor catalogue performance,
+                        order activity, user engagement
+                        and service satisfaction.
+                    </p>
+
+                    <div class="ad-module-links">
+
+                        <a href="{% url 'catalog_management:analytics' %}">
+                            View Business Analytics
+                            <span aria-hidden="true">&#8594;</span>
+                        </a>
+
+                    </div>
+
+                    <div class="ad-registration-note">
+
+                        <strong>Interactive reporting</strong>
+
+                        <span>
+                            Explore performance using date
+                            and category filters.
+                        </span>
 
                     </div>
 

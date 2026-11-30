@@ -465,6 +465,7 @@ class AdministrationDashboardTests(TestCase):
             "user_management:user_list",
             "user_management:user_create",
             "registration_management:request_list",
+            "catalog_management:analytics",
         ]
 
         for route_name in route_names:
