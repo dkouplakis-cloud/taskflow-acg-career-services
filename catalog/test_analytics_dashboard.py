@@ -899,3 +899,70 @@ class AnalyticsDashboardTests(TestCase):
         )
 
         self.assertEqual(original_counts, final_counts)
+
+    def test_selected_category_has_readable_label(self):
+        """Server-rendered reports must display readable category labels."""
+
+        response = self.client.get(
+            self.dashboard_url,
+            {"category": self.preparation.slug},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        form = response.context["form"]
+
+        expected_label = dict(
+            form.fields["category"].choices
+        )[self.preparation.slug]
+
+        self.assertEqual(
+            response.context["category_label"],
+            expected_label,
+        )
+
+        self.assertNotEqual(
+            expected_label,
+            self.preparation.slug,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<strong id="analytics-category">'
+                f'{expected_label}'
+                '</strong>'
+            ),
+            html=True,
+        )
+
+    def test_invalid_filters_have_accessible_error_associations(self):
+        """Reporting controls must reference existing error messages."""
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": (
+                    self.today - timedelta(days=1)
+                ).isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        self.assertContains(
+            response,
+            'id="analytics-filter-errors"',
+            count=1,
+            status_code=400,
+        )
+
+        self.assertContains(
+            response,
+            'aria-describedby="analytics-filter-errors"',
+            count=3,
+            status_code=400,
+        )
+
+        self.assertIsNone(response.context["report"])

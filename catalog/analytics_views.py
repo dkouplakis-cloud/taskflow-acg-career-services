@@ -189,6 +189,7 @@ def analytics_dashboard(request):
     filter_errors = {}
     error_message = ""
     response_status = 200
+    category_label = "All categories"
 
     try:
 
@@ -210,9 +211,30 @@ def analytics_dashboard(request):
                 initial=form.cleaned_data
             )
 
+                        # Reuse the readable category label supplied by
+            # the reporting form, including hierarchy context.
+            category_choices = dict(
+                form.fields["category"].choices
+            )
+
+            selected_category = report["filters"]["category"]
+
+            category_label = category_choices.get(
+                selected_category,
+                selected_category or "All categories",
+            )
+
         else:
 
             filter_errors = _get_filter_errors(form)
+
+            # Associate reporting controls with the shared
+            # validation messages, including cross-field errors.
+            for field in form.fields.values():
+
+                field.widget.attrs["aria-describedby"] = (
+                    "analytics-filter-errors"
+                )
 
             error_message = (
                 "Review the reporting filters "
@@ -251,6 +273,7 @@ def analytics_dashboard(request):
         "report": report,
         "filter_errors": filter_errors,
         "error_message": error_message,
+        "category_label": category_label,
     }
 
     return render(

@@ -142,7 +142,7 @@
 
             {% if filter_errors %}
 
-                <ul>
+                <ul id="analytics-filter-errors">
 
                     {% for field, errors in filter_errors.items %}
 
@@ -201,7 +201,7 @@
                     Category:
 
                     <strong id="analytics-category">
-                        {{ report.filters.category|default:"All categories" }}
+                        {{ category_label }}
                     </strong>
                 </p>
 
