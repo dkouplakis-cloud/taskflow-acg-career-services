@@ -1,0 +1,1314 @@
+
+/* ==========================================================
+   TASKFLOW | ACG CAREER SERVICES
+   BUSINESS ANALYTICS DASHBOARD
+
+   Dedicated, responsive administration styling.
+   All component rules are scoped to this dashboard.
+   ========================================================== */
+
+
+/* ==========================================================
+   01. THEME VARIABLES
+   ========================================================== */
+
+.tf-business-analytics {
+    --ba-surface: #ffffff;
+    --ba-surface-subtle: #f3f6fa;
+    --ba-surface-hover: #eaf0f6;
+
+    --ba-text: #17283e;
+    --ba-muted: #526579;
+    --ba-heading: #142438;
+
+    --ba-border: #cbd5e1;
+    --ba-border-strong: #94a3b8;
+
+    --ba-accent: #126d75;
+    --ba-accent-hover: #0c555c;
+    --ba-accent-soft: #e7f4f3;
+
+    --ba-button-bg: #126d75;
+    --ba-button-hover: #0c555c;
+    --ba-button-text: #ffffff;
+
+    --ba-focus: #126d75;
+
+    --ba-chart-primary: #167d85;
+    --ba-chart-secondary: #356cae;
+    --ba-chart-tertiary: #7466ad;
+    --ba-chart-track: #e2e8f0;
+    --ba-chart-grid: #cbd5e1;
+
+    --ba-error-bg: #fff1f2;
+    --ba-error-border: #e5a1a8;
+    --ba-error-text: #991b1b;
+
+    --ba-shadow:
+        0 2px 6px rgba(15, 23, 42, 0.035),
+        0 8px 24px rgba(15, 23, 42, 0.045);
+
+    color: var(--ba-text);
+    color-scheme: light;
+
+    width: 100%;
+    max-width: 1440px;
+
+    margin-inline: auto;
+
+    padding:
+        clamp(1.25rem, 2.5vw, 2rem)
+        clamp(1rem, 2vw, 1.75rem)
+        3rem;
+
+    line-height: 1.6;
+}
+
+
+/* Match the existing TaskFlow theme mechanism. */
+
+[data-theme="dark"] .tf-business-analytics {
+    --ba-surface: #192537;
+    --ba-surface-subtle: #111c2c;
+    --ba-surface-hover: #243349;
+
+    --ba-text: #e2e8f0;
+    --ba-muted: #aebed0;
+    --ba-heading: #f1f5f9;
+
+    --ba-border: #3b4c63;
+    --ba-border-strong: #718198;
+
+    --ba-accent: #72dcd4;
+    --ba-accent-hover: #a2eee7;
+    --ba-accent-soft: #163c43;
+
+    --ba-button-bg: #72dcd4;
+    --ba-button-hover: #a2eee7;
+    --ba-button-text: #102a30;
+
+    --ba-focus: #72dcd4;
+
+    --ba-chart-primary: #54c5bb;
+    --ba-chart-secondary: #8ab8f5;
+    --ba-chart-tertiary: #b6a4ed;
+    --ba-chart-track: #334155;
+    --ba-chart-grid: #42536a;
+
+    --ba-error-bg: #43252f;
+    --ba-error-border: #b86a79;
+    --ba-error-text: #fecdd3;
+
+    --ba-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.15);
+
+    color-scheme: dark;
+}
+
+
+/* ==========================================================
+   02. DASHBOARD FOUNDATION
+   ========================================================== */
+
+.tf-business-analytics,
+.tf-business-analytics *,
+.tf-business-analytics *::before,
+.tf-business-analytics *::after {
+    box-sizing: border-box;
+}
+
+.tf-business-analytics h1,
+.tf-business-analytics h2,
+.tf-business-analytics h3 {
+    color: var(--ba-heading);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.tf-business-analytics p {
+    color: var(--ba-muted);
+    line-height: 1.65;
+}
+
+.tf-business-analytics a {
+    color: var(--ba-accent);
+}
+
+.tf-business-analytics a:hover {
+    color: var(--ba-accent-hover);
+}
+
+.tf-business-analytics [hidden] {
+    display: none !important;
+}
+
+.tf-business-analytics :focus-visible {
+    outline: 3px solid var(--ba-focus);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   03. DASHBOARD HEADER
+   ========================================================== */
+
+.tf-business-analytics .ba-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+
+    margin-bottom: 1.25rem;
+
+    background: var(--ba-surface);
+    border: 1px solid var(--ba-border);
+    border-radius: 16px;
+
+    box-shadow: var(--ba-shadow);
+}
+
+.tf-business-analytics .ba-header-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.tf-business-analytics .ba-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    min-height: 44px;
+
+    margin-bottom: 0.75rem;
+
+    color: var(--ba-accent);
+
+    font-size: 0.85rem;
+    font-weight: 650;
+
+    text-decoration: none;
+}
+
+.tf-business-analytics .ba-back-link:hover {
+    text-decoration: underline;
+}
+
+.tf-business-analytics .ba-eyebrow {
+    margin: 0 0 0.45rem;
+
+    color: var(--ba-accent);
+
+    font-size: 0.7rem;
+    font-weight: 750;
+
+    letter-spacing: 0.105em;
+    text-transform: uppercase;
+}
+
+.tf-business-analytics .ba-header h1 {
+    margin: 0 0 0.65rem;
+
+    font-size: clamp(1.65rem, 3vw, 2.4rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+}
+
+.tf-business-analytics .ba-description {
+    max-width: 720px;
+
+    margin: 0;
+
+    font-size: 0.95rem;
+}
+
+.tf-business-analytics .ba-access-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    flex-shrink: 0;
+
+    padding: 0.5rem 0.8rem;
+
+    color: var(--ba-accent);
+    background: var(--ba-accent-soft);
+
+    border: 1px solid var(--ba-border);
+    border-radius: 8px;
+
+    font-size: 0.75rem;
+    font-weight: 650;
+}
+
+.tf-business-analytics .ba-access-label::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    flex-shrink: 0;
+
+    background: var(--ba-accent);
+    border-radius: 50%;
+}
+
+
+/* ==========================================================
+   04. REPORTING FILTERS
+   ========================================================== */
+
+.tf-business-analytics .ba-filter-panel {
+    padding: clamp(1rem, 2vw, 1.5rem);
+
+    margin-bottom: 1.25rem;
+
+    background: var(--ba-surface);
+    border: 1px solid var(--ba-border);
+    border-radius: 14px;
+
+    box-shadow: var(--ba-shadow);
+}
+
+.tf-business-analytics .ba-section-heading {
+    margin-bottom: 1rem;
+}
+
+.tf-business-analytics .ba-section-heading h2 {
+    margin: 0;
+
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-weight: 720;
+
+    letter-spacing: -0.018em;
+}
+
+.tf-business-analytics .ba-section-heading p:not(.ba-eyebrow) {
+    margin: 0.3rem 0 0;
+
+    font-size: 0.88rem;
+}
+
+.tf-business-analytics .ba-filter-form {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        minmax(0, 1.5fr)
+        auto;
+
+    align-items: end;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: none;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.tf-business-analytics .ba-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    min-width: 0;
+}
+
+.tf-business-analytics .ba-filter-field label {
+    margin: 0;
+
+    color: var(--ba-text);
+
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.tf-business-analytics .ba-filter-field input,
+.tf-business-analytics .ba-filter-field select {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+
+    margin: 0;
+    padding: 0.65rem 0.75rem;
+
+    color: var(--ba-text);
+    background: var(--ba-surface-subtle);
+
+    border: 1px solid var(--ba-border-strong);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 0.88rem;
+
+    box-shadow: none;
+}
+
+.tf-business-analytics .ba-filter-field select {
+    cursor: pointer;
+}
+
+.tf-business-analytics .ba-filter-field input:focus,
+.tf-business-analytics .ba-filter-field select:focus {
+    border-color: var(--ba-accent);
+}
+
+.tf-business-analytics .ba-filter-field [aria-invalid="true"] {
+    border-color: var(--ba-error-text);
+}
+
+.tf-business-analytics .ba-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.tf-business-analytics .ba-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+
+    min-height: 46px;
+
+    margin: 0;
+    padding: 0.65rem 1rem;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    line-height: 1.3;
+
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+}
+
+.tf-business-analytics .ba-button-primary {
+    color: var(--ba-button-text);
+    background: var(--ba-button-bg);
+    border-color: var(--ba-button-bg);
+}
+
+.tf-business-analytics .ba-button-primary:hover {
+    color: var(--ba-button-text);
+    background: var(--ba-button-hover);
+    border-color: var(--ba-button-hover);
+}
+
+.tf-business-analytics .ba-button-secondary {
+    color: var(--ba-text);
+    background: var(--ba-surface);
+    border-color: var(--ba-border-strong);
+}
+
+.tf-business-analytics .ba-button-secondary:hover {
+    color: var(--ba-heading);
+    background: var(--ba-surface-hover);
+}
+
+.tf-business-analytics .ba-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+
+/* ==========================================================
+   05. REPORT METADATA AND FEEDBACK
+   ========================================================== */
+
+.tf-business-analytics .ba-report-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    padding: 0.85rem 1rem;
+
+    margin-bottom: 1.5rem;
+
+    background: var(--ba-surface-subtle);
+    border: 1px solid var(--ba-border);
+    border-radius: 8px;
+}
+
+.tf-business-analytics .ba-report-meta p {
+    margin: 0;
+    font-size: 0.83rem;
+}
+
+.tf-business-analytics .ba-report-meta strong {
+    color: var(--ba-text);
+    font-weight: 650;
+}
+
+.tf-business-analytics .ba-status {
+    color: var(--ba-muted);
+    font-size: 0.86rem;
+}
+
+.tf-business-analytics .ba-status:not(:empty) {
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+
+    background: var(--ba-surface);
+    border: 1px solid var(--ba-border);
+    border-radius: 8px;
+}
+
+.tf-business-analytics .ba-status.is-error,
+.tf-business-analytics .ba-error-panel {
+    color: var(--ba-error-text);
+    background: var(--ba-error-bg);
+    border: 1px solid var(--ba-error-border);
+}
+
+.tf-business-analytics .ba-error-panel {
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+
+    border-radius: 12px;
+}
+
+.tf-business-analytics .ba-error-panel h2 {
+    margin: 0 0 0.5rem;
+
+    color: var(--ba-error-text);
+    font-size: 1.1rem;
+}
+
+.tf-business-analytics .ba-error-panel p,
+.tf-business-analytics .ba-error-panel li,
+.tf-business-analytics .ba-error-panel a {
+    color: var(--ba-error-text);
+    overflow-wrap: anywhere;
+}
+
+.tf-business-analytics .ba-error-panel a {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 44px;
+
+    font-weight: 650;
+}
+
+.tf-business-analytics .ba-error-panel p:last-child {
+    margin-bottom: 0;
+}
+
+.tf-business-analytics #analytics-report[aria-busy="true"] {
+    cursor: progress;
+}
+
+
+/* ==========================================================
+   06. PERFORMANCE OVERVIEW
+   ========================================================== */
+
+.tf-business-analytics .ba-section {
+    margin-bottom: 2rem;
+}
+
+.tf-business-analytics .ba-kpi-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 1rem;
+}
+
+.tf-business-analytics .ba-kpi-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: 1.3rem;
+
+    background: var(--ba-surface);
+    border: 1px solid var(--ba-border);
+    border-top: 3px solid var(--ba-chart-primary);
+    border-radius: 12px;
+
+    box-shadow: var(--ba-shadow);
+}
+
+.tf-business-analytics .ba-kpi-card:nth-child(2) {
+    border-top-color: var(--ba-chart-secondary);
+}
+
+.tf-business-analytics .ba-kpi-card:nth-child(3) {
+    border-top-color: var(--ba-chart-tertiary);
+}
+
+.tf-business-analytics .ba-kpi-card:nth-child(4) {
+    border-top-color: var(--ba-accent);
+}
+
+.tf-business-analytics .ba-kpi-card h3 {
+    margin: 0;
+
+    color: var(--ba-muted);
+
+    font-size: 0.85rem;
+    font-weight: 650;
+}
+
+.tf-business-analytics .ba-kpi-value {
+    display: block;
+
+    margin: 0.85rem 0 0.55rem;
+
+    color: var(--ba-heading);
+
+    font-size: clamp(1.85rem, 3vw, 2.6rem);
+    font-weight: 750;
+    line-height: 1.15;
+
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+
+    overflow-wrap: anywhere;
+}
+
+.tf-business-analytics .ba-kpi-card p {
+    margin: auto 0 0;
+
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+
+/* ==========================================================
+   07. REPORT PANELS
+   ========================================================== */
+
+.tf-business-analytics .ba-detail-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 0.85fr)
+        minmax(0, 1.15fr);
+
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.tf-business-analytics .ba-panel {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: clamp(1rem, 2vw, 1.5rem);
+
+    background: var(--ba-surface);
+    border: 1px solid var(--ba-border);
+    border-radius: 12px;
+
+    box-shadow: var(--ba-shadow);
+}
+
+.tf-business-analytics .ba-panel-wide {
+    grid-column: 1 / -1;
+}
+
+.tf-business-analytics .ba-panel h3 {
+    margin: 0 0 1rem;
+
+    font-size: 1.03rem;
+    font-weight: 700;
+
+    letter-spacing: -0.015em;
+}
+
+
+/* ==========================================================
+   08. METRIC LISTS
+   ========================================================== */
+
+.tf-business-analytics .ba-metrics {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, auto);
+
+    align-items: baseline;
+
+    margin: 0;
+}
+
+.tf-business-analytics .ba-metrics dt,
+.tf-business-analytics .ba-metrics dd {
+    min-width: 0;
+
+    margin: 0;
+    padding: 0.75rem 0;
+
+    border-bottom: 1px solid var(--ba-border);
+
+    overflow-wrap: anywhere;
+}
+
+.tf-business-analytics .ba-metrics dt {
+    padding-right: 1rem;
+
+    color: var(--ba-muted);
+
+    font-size: 0.86rem;
+    font-weight: 500;
+}
+
+.tf-business-analytics .ba-metrics dd {
+    max-width: 14rem;
+
+    color: var(--ba-heading);
+
+    font-size: 0.94rem;
+    font-weight: 700;
+
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-business-analytics .ba-metrics dt:last-of-type,
+.tf-business-analytics .ba-metrics dd:last-of-type {
+    border-bottom: 0;
+}
+
+.tf-business-analytics .ba-panel-note {
+    padding: 0.85rem;
+
+    margin: 1.25rem 0 0;
+
+    color: var(--ba-muted);
+    background: var(--ba-surface-subtle);
+
+    border: 1px solid var(--ba-border);
+    border-radius: 8px;
+
+    font-size: 0.78rem;
+}
+
+
+/* ==========================================================
+   09. CHART FOUNDATION
+
+   These rules also support the forthcoming JavaScript
+   chart components without requiring inline styles.
+   ========================================================== */
+
+.tf-business-analytics .ba-chart {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 1rem;
+}
+
+.tf-business-analytics .ba-chart:empty {
+    display: none;
+}
+
+.tf-business-analytics .ba-chart svg {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    overflow: visible;
+}
+
+.tf-business-analytics .ba-chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 125px;
+
+    margin: 0;
+    padding: 1.25rem;
+
+    color: var(--ba-muted);
+    background: var(--ba-surface-subtle);
+
+    border: 1px dashed var(--ba-border-strong);
+    border-radius: 8px;
+
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+
+/* Horizontal distribution chart components. */
+
+.tf-business-analytics .ba-chart-bars {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.tf-business-analytics .ba-chart-row {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.tf-business-analytics .ba-chart-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+
+    color: var(--ba-text);
+
+    font-size: 0.83rem;
+}
+
+.tf-business-analytics .ba-chart-label span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tf-business-analytics .ba-chart-label strong {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-business-analytics .ba-chart-track {
+    fill: var(--ba-chart-track);
+}
+
+.tf-business-analytics .ba-chart-fill {
+    fill: var(--ba-chart-primary);
+}
+
+.tf-business-analytics .ba-chart-row:nth-child(even)
+.ba-chart-fill {
+    fill: var(--ba-chart-secondary);
+}
+
+
+/* Daily trend chart components. */
+
+.tf-business-analytics .ba-chart-gridline {
+    stroke: var(--ba-chart-grid);
+    stroke-width: 1;
+}
+
+.tf-business-analytics .ba-chart-axis-label {
+    fill: var(--ba-muted);
+
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.tf-business-analytics .ba-chart-line {
+    fill: none;
+
+    stroke: var(--ba-chart-primary);
+    stroke-width: 2.5;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    vector-effect: non-scaling-stroke;
+}
+
+.tf-business-analytics .ba-chart-area {
+    fill: var(--ba-chart-primary);
+    opacity: 0.1;
+}
+
+.tf-business-analytics .ba-chart-point {
+    fill: var(--ba-chart-primary);
+
+    stroke: var(--ba-surface);
+    stroke-width: 1.5;
+}
+
+
+/* ==========================================================
+   10. ACCESSIBLE DATA TABLES
+   ========================================================== */
+
+.tf-business-analytics .ba-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+
+    border: 1px solid var(--ba-border);
+    border-radius: 8px;
+}
+
+.tf-business-analytics .ba-table {
+    width: 100%;
+
+    margin: 0;
+
+    color: var(--ba-text);
+    background: var(--ba-surface);
+
+    border-collapse: collapse;
+
+    font-size: 0.83rem;
+}
+
+.tf-business-analytics .ba-table caption {
+    padding: 0.75rem 0.85rem;
+
+    color: var(--ba-muted);
+    background: var(--ba-surface-subtle);
+
+    caption-side: top;
+
+    font-size: 0.75rem;
+    text-align: left;
+}
+
+.tf-business-analytics .ba-table th,
+.tf-business-analytics .ba-table td {
+    padding: 0.75rem 0.85rem;
+
+    color: var(--ba-text);
+    background: transparent;
+
+    border-bottom: 1px solid var(--ba-border);
+
+    text-align: left;
+    vertical-align: middle;
+
+    overflow-wrap: anywhere;
+}
+
+.tf-business-analytics .ba-table thead th {
+    color: var(--ba-heading);
+    background: var(--ba-surface-subtle);
+
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.tf-business-analytics .ba-table tbody th {
+    font-weight: 550;
+}
+
+.tf-business-analytics .ba-table th:last-child,
+.tf-business-analytics .ba-table td:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-business-analytics .ba-table td[colspan] {
+    text-align: left;
+}
+
+.tf-business-analytics .ba-table tbody tr:last-child th,
+.tf-business-analytics .ba-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tf-business-analytics .ba-table tbody tr:hover {
+    background: var(--ba-surface-hover);
+}
+
+
+/* Expandable alternatives for daily trend charts. */
+
+.tf-business-analytics .ba-chart-details {
+    margin-top: 0.75rem;
+}
+
+.tf-business-analytics .ba-chart-details summary {
+    min-height: 44px;
+
+    padding: 0.75rem 0.85rem;
+
+    color: var(--ba-accent);
+    background: var(--ba-surface-subtle);
+
+    border: 1px solid var(--ba-border);
+    border-radius: 8px;
+
+    font-size: 0.82rem;
+    font-weight: 650;
+
+    cursor: pointer;
+}
+
+.tf-business-analytics .ba-chart-details summary:hover {
+    background: var(--ba-surface-hover);
+}
+
+.tf-business-analytics .ba-chart-details[open] summary {
+    margin-bottom: 0.75rem;
+}
+
+.tf-business-analytics .ba-chart-details .ba-table-wrapper {
+    max-height: 340px;
+
+    overflow: auto;
+}
+
+
+/* ==========================================================
+   11. REPORTING METHODOLOGY
+   ========================================================== */
+
+.tf-business-analytics .ba-methodology {
+    padding: 1.25rem 1.5rem;
+
+    color: var(--ba-text);
+    background: var(--ba-surface-subtle);
+
+    border: 1px solid var(--ba-border);
+    border-left: 4px solid var(--ba-accent);
+    border-radius: 10px;
+}
+
+.tf-business-analytics .ba-methodology h2 {
+    margin: 0 0 0.7rem;
+
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.tf-business-analytics .ba-methodology p {
+    max-width: 1100px;
+
+    margin: 0 0 0.45rem;
+
+    font-size: 0.81rem;
+}
+
+.tf-business-analytics .ba-methodology p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==========================================================
+   12. RESPONSIVE LAYOUT
+   ========================================================== */
+
+@media (max-width: 1199.98px) {
+
+    .tf-business-analytics .ba-filter-form {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .tf-business-analytics .ba-filter-actions {
+        justify-content: flex-start;
+    }
+}
+
+
+@media (max-width: 991.98px) {
+
+    .tf-business-analytics .ba-kpi-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .tf-business-analytics .ba-detail-grid {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .tf-business-analytics .ba-header {
+        flex-wrap: wrap;
+    }
+}
+
+
+@media (max-width: 575.98px) {
+
+    .tf-business-analytics {
+        padding: 1rem 0.85rem 2rem;
+    }
+
+    .tf-business-analytics .ba-header {
+        padding: 1.15rem;
+        gap: 1rem;
+    }
+
+    .tf-business-analytics .ba-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .tf-business-analytics .ba-access-label {
+        font-size: 0.72rem;
+    }
+
+    .tf-business-analytics .ba-filter-form {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .tf-business-analytics .ba-filter-actions {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .tf-business-analytics .ba-button {
+        white-space: normal;
+    }
+
+    .tf-business-analytics .ba-filter-field input,
+    .tf-business-analytics .ba-filter-field select {
+        font-size: 1rem;
+    }
+
+    .tf-business-analytics .ba-kpi-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 0.75rem;
+    }
+
+    .tf-business-analytics .ba-kpi-card {
+        padding: 1rem;
+    }
+
+    .tf-business-analytics .ba-kpi-card h3 {
+        font-size: 0.78rem;
+    }
+
+    .tf-business-analytics .ba-kpi-value {
+        font-size: 1.85rem;
+    }
+
+    .tf-business-analytics .ba-report-meta {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 0.35rem;
+    }
+
+    .tf-business-analytics .ba-panel,
+    .tf-business-analytics .ba-methodology {
+        padding: 1rem;
+    }
+
+    .tf-business-analytics .ba-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .tf-business-analytics .ba-metrics dd {
+        max-width: 9rem;
+    }
+}
+
+
+@media (max-width: 359.98px) {
+
+    .tf-business-analytics .ba-kpi-grid,
+    .tf-business-analytics .ba-filter-actions {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+}
+
+
+/* ==========================================================
+   13. ACCESSIBILITY AND PRINT
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tf-business-analytics *,
+    .tf-business-analytics *::before,
+    .tf-business-analytics *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+
+@media (forced-colors: active) {
+
+    .tf-business-analytics .ba-button,
+    .tf-business-analytics .ba-panel,
+    .tf-business-analytics .ba-kpi-card {
+        border: 1px solid CanvasText;
+    }
+
+    .tf-business-analytics .ba-chart-fill,
+    .tf-business-analytics .ba-chart-point {
+        fill: Highlight;
+    }
+
+    .tf-business-analytics .ba-chart-line {
+        stroke: Highlight;
+    }
+}
+
+
+@media print {
+
+    .tf-business-analytics {
+        color-scheme: light;
+
+        --ba-surface: #ffffff;
+        --ba-surface-subtle: #ffffff;
+        --ba-text: #111111;
+        --ba-heading: #111111;
+        --ba-muted: #333333;
+        --ba-border: #aaaaaa;
+
+        max-width: none;
+        padding: 0;
+    }
+
+    .tf-business-analytics .ba-filter-panel,
+    .tf-business-analytics .ba-back-link,
+    .tf-business-analytics .ba-status {
+        display: none;
+    }
+
+    .tf-business-analytics .ba-header,
+    .tf-business-analytics .ba-kpi-card,
+    .tf-business-analytics .ba-panel {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+}
+
+/* ==========================================================
+   14. VISUAL DENSITY AND CHART REFINEMENTS
+   ========================================================== */
+
+.tf-business-analytics {
+    --ba-border: #b7c5d4;
+    --ba-border-strong: #718198;
+}
+
+[data-theme="dark"] .tf-business-analytics {
+    --ba-border: #3b4c63;
+    --ba-border-strong: #718198;
+}
+
+.tf-business-analytics .ba-header {
+    padding: 1.15rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.tf-business-analytics .ba-header h1 {
+    font-size: clamp(1.6rem, 2.5vw, 2.1rem);
+}
+
+.tf-business-analytics .ba-back-link {
+    margin-bottom: 0.25rem;
+}
+
+.tf-business-analytics .ba-filter-panel {
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.tf-business-analytics .ba-filter-panel
+.ba-section-heading {
+    margin-bottom: 0.8rem;
+}
+
+.tf-business-analytics .ba-report-meta {
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.tf-business-analytics .ba-chart-row svg {
+    height: 12px;
+    border-radius: 4px;
+}
+
+.tf-business-analytics #daily-orders-chart,
+.tf-business-analytics #daily-engagement-chart {
+    max-width: 640px;
+    margin-inline: auto;
+}
+
+.tf-business-analytics .ba-chart-details {
+    margin-top: auto;
+}
+
+@media (max-width: 575.98px) {
+
+    .tf-business-analytics .ba-header,
+    .tf-business-analytics .ba-filter-panel {
+        padding: 1rem;
+    }
+
+    .tf-business-analytics .ba-header h1 {
+        font-size: 1.6rem;
+    }
+}
+
+/* ==========================================================
+   15. MOBILE HEADER REFINEMENTS
+   ========================================================== */
+
+@media (max-width: 767.98px) {
+
+    .tf-business-analytics .ba-header {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        align-items: start;
+        gap: 0.75rem;
+    }
+
+    .tf-business-analytics .ba-header-copy {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .tf-business-analytics .ba-access-label {
+        justify-self: start;
+        max-width: 100%;
+    }
+
+    .tf-business-analytics .ba-description {
+        max-width: none;
+
+        font-size: 0.88rem;
+        line-height: 1.55;
+    }
+
+    .tf-business-analytics .ba-eyebrow {
+        letter-spacing: 0.075em;
+    }
+
+    .tf-business-analytics .ba-back-link {
+        margin-bottom: 0.15rem;
+    }
+
+    .tf-business-analytics .ba-section-heading {
+        margin-bottom: 0.85rem;
+    }
+}

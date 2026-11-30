@@ -1,0 +1,875 @@
+
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}
+    Business Analytics | TaskFlow
+{% endblock %}
+
+{% block page_class %}
+    catalog-analytics-page
+{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/catalog-analytics.css' %}"
+    >
+
+{% endblock %}
+
+{% block content %}
+
+<div
+    class="container tf-business-analytics"
+    id="business-analytics"
+    data-analytics-endpoint="{% url 'catalog_management:analytics_data' %}"
+>
+
+    <!-- DASHBOARD HEADER -->
+
+    <header class="ba-header">
+
+        <div class="ba-header-copy">
+
+            <a
+                href="{% url 'catalog_management:dashboard' %}"
+                class="ba-back-link"
+            >
+                <span aria-hidden="true">&larr;</span>
+                Administration Overview
+            </a>
+
+            <p class="ba-eyebrow">
+                ADMINISTRATION / BUSINESS INTELLIGENCE
+            </p>
+
+            <h1>Career Services Analytics</h1>
+
+            <p class="ba-description">
+                Monitor catalogue performance, order activity,
+                user engagement and service satisfaction.
+            </p>
+
+        </div>
+
+        <span class="ba-access-label">
+            Administrator report
+        </span>
+
+    </header>
+
+
+    <!-- REPORTING FILTERS -->
+
+    {% if form %}
+
+        <section
+            class="ba-filter-panel"
+            aria-labelledby="reporting-filters-heading"
+        >
+
+            <div class="ba-section-heading">
+
+                <h2 id="reporting-filters-heading">
+                    Reporting Filters
+                </h2>
+
+                <p>
+                    Select a reporting period and catalogue category.
+                </p>
+
+            </div>
+
+            <form
+                id="analytics-filter-form"
+                method="get"
+                action="{% url 'catalog_management:analytics' %}"
+                class="ba-filter-form"
+            >
+
+                {% for field in form %}
+
+                    <div class="ba-filter-field">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="ba-filter-actions">
+
+                    <button
+                        type="submit"
+                        class="ba-button ba-button-primary"
+                    >
+                        Apply Filters
+                    </button>
+
+                    <a
+                        href="{% url 'catalog_management:analytics' %}"
+                        class="ba-button ba-button-secondary"
+                    >
+                        Reset
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- VALIDATION AND SERVICE ERRORS -->
+
+    {% if error_message %}
+
+        <section
+            class="ba-error-panel"
+            role="alert"
+        >
+
+            <h2>Unable to generate report</h2>
+
+            <p>{{ error_message }}</p>
+
+            {% if filter_errors %}
+
+                <ul>
+
+                    {% for field, errors in filter_errors.items %}
+
+                        {% for error in errors %}
+
+                            <li>{{ error }}</li>
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+
+            <a href="{% url 'catalog_management:analytics' %}">
+                Return to the default report
+            </a>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- ASYNCHRONOUS STATUS REGION -->
+
+    <div
+        id="analytics-status"
+        class="ba-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+    ></div>
+
+
+    {% if report %}
+
+        <div id="analytics-report">
+
+            <!-- REPORTING PERIOD -->
+
+            <div class="ba-report-meta">
+
+                <p>
+                    Reporting period:
+
+                    <strong id="analytics-period">
+                        {{ report.filters.start_date }}
+                        &ndash;
+                        {{ report.filters.end_date }}
+                    </strong>
+
+                </p>
+
+                                <p>
+                    Category:
+
+                    <strong id="analytics-category">
+                        {{ report.filters.category|default:"All categories" }}
+                    </strong>
+                </p>
+
+                <p>
+                    <span id="analytics-reporting-days">
+                        {{ report.filters.reporting_days }}
+                        calendar day{{ report.filters.reporting_days|pluralize }}
+                    </span>
+                </p>
+
+            </div>
+
+
+            <!-- PERFORMANCE OVERVIEW -->
+
+            <section
+                class="ba-section"
+                aria-labelledby="performance-heading"
+            >
+
+                <div class="ba-section-heading">
+
+                    <p class="ba-eyebrow">
+                        PERFORMANCE SNAPSHOT
+                    </p>
+
+                    <h2 id="performance-heading">
+                        Overview
+                    </h2>
+
+                </div>
+
+                <div class="ba-kpi-grid">
+
+                    <article class="ba-kpi-card">
+
+                        <h3>Available Services</h3>
+
+                        <strong
+                            class="ba-kpi-value"
+                            data-metric="catalogue.available_items"
+                        >
+                            {{ report.catalogue.available_items }}
+                        </strong>
+
+                        <p>Current publicly available inventory</p>
+
+                    </article>
+
+                    <article class="ba-kpi-card">
+
+                        <h3>Active Orders</h3>
+
+                        <strong
+                            class="ba-kpi-value"
+                            data-metric="orders.active_orders"
+                        >
+                            {{ report.orders.active_orders }}
+                        </strong>
+
+                        <p>Placed and confirmed simulated orders</p>
+
+                    </article>
+
+                    <article class="ba-kpi-card">
+
+                        <h3>Recorded Interactions</h3>
+
+                        <strong
+                            class="ba-kpi-value"
+                            data-metric="engagement.total_interactions"
+                        >
+                            {{ report.engagement.total_interactions }}
+                        </strong>
+
+                        <p>Service views and category search signals</p>
+
+                    </article>
+
+                    <article class="ba-kpi-card">
+
+                        <h3>Average Rating</h3>
+
+                        <strong
+                            class="ba-kpi-value"
+                            data-metric="ratings.average_rating"
+                        >
+                            {{ report.ratings.average_rating|default_if_none:"—" }}
+                        </strong>
+
+                        <p>Average score on a five-point scale</p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- CATALOGUE ANALYTICS -->
+
+            <section
+                class="ba-section"
+                aria-labelledby="catalogue-analytics-heading"
+            >
+
+                <div class="ba-section-heading">
+
+                    <p class="ba-eyebrow">CATALOGUE</p>
+
+                    <h2 id="catalogue-analytics-heading">
+                        Catalogue Performance
+                    </h2>
+
+                    <p>
+                        Current inventory and services added
+                        during the reporting period.
+                    </p>
+
+                </div>
+
+                <div class="ba-detail-grid">
+
+                    <article class="ba-panel">
+
+                        <h3>Inventory Breakdown</h3>
+
+                        <dl class="ba-metrics">
+
+                            <dt>Total services</dt>
+                            <dd data-metric="catalogue.total_items">
+                                {{ report.catalogue.total_items }}
+                            </dd>
+
+                            <dt>Free services</dt>
+                            <dd data-metric="catalogue.free_items">
+                                {{ report.catalogue.free_items }}
+                            </dd>
+
+                            <dt>Paid services</dt>
+                            <dd data-metric="catalogue.paid_items">
+                                {{ report.catalogue.paid_items }}
+                            </dd>
+
+                            <dt>New services in period</dt>
+                            <dd data-metric="catalogue.new_items">
+                                {{ report.catalogue.new_items }}
+                            </dd>
+
+                        </dl>
+
+                    </article>
+
+                    <article class="ba-panel">
+
+                        <h3>Category Distribution</h3>
+
+                        <div
+                            id="category-distribution-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Current services by category
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Services</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="category-distribution-rows">
+
+                                    {% for row in report.catalogue.category_distribution %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.label }}
+                                            </th>
+                                            <td>{{ row.count }}</td>
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="2">
+                                                No catalogue services found.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ORDER ANALYTICS -->
+
+            <section
+                class="ba-section"
+                aria-labelledby="order-analytics-heading"
+            >
+
+                <div class="ba-section-heading">
+
+                    <p class="ba-eyebrow">TRANSACTIONS</p>
+
+                    <h2 id="order-analytics-heading">
+                        Order Performance
+                    </h2>
+
+                    <p>
+                        Simulated catalogue transactions
+                        within the selected period.
+                    </p>
+
+                </div>
+
+                <div class="ba-detail-grid">
+
+                    <article class="ba-panel">
+
+                        <h3>Order Summary</h3>
+
+                        <dl class="ba-metrics">
+
+                            <dt>Total orders</dt>
+                            <dd data-metric="orders.total_orders">
+                                {{ report.orders.total_orders }}
+                            </dd>
+
+                            <dt>Placed orders</dt>
+                            <dd data-metric="orders.placed_orders">
+                                {{ report.orders.placed_orders }}
+                            </dd>
+
+                            <dt>Confirmed orders</dt>
+                            <dd data-metric="orders.confirmed_orders">
+                                {{ report.orders.confirmed_orders }}
+                            </dd>
+
+                            <dt>Cancelled orders</dt>
+                            <dd data-metric="orders.cancelled_orders">
+                                {{ report.orders.cancelled_orders }}
+                            </dd>
+
+                            <dt>Ordered units</dt>
+                            <dd data-metric="orders.ordered_units">
+                                {{ report.orders.ordered_units }}
+                            </dd>
+
+                            <dt>Simulated order value</dt>
+                            <dd
+                                data-metric="orders.simulated_order_value"
+                                data-format="currency"
+                            >
+                                &euro;{{ report.orders.simulated_order_value }}
+                            </dd>
+
+                        </dl>
+
+                        <p class="ba-panel-note">
+                            Cancelled orders are excluded from
+                            ordered units and monetary values.
+                            No real payments are processed.
+                        </p>
+
+                    </article>
+
+                    <article class="ba-panel">
+
+                        <h3>Daily Order Activity</h3>
+
+                        <div
+                            id="daily-orders-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <details class="ba-chart-details">
+
+                            <summary>View daily order data</summary>
+
+                            <div class="ba-table-wrapper">
+
+                                <table class="ba-table">
+
+                                    <caption>
+                                        Active orders by date
+                                    </caption>
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Date</th>
+                                            <th scope="col">Orders</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="daily-orders-rows">
+
+                                        {% for row in report.orders.daily_orders %}
+
+                                            <tr>
+                                                <th scope="row">
+                                                    {{ row.date }}
+                                                </th>
+                                                <td>{{ row.count }}</td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </details>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ENGAGEMENT ANALYTICS -->
+
+            <section
+                class="ba-section"
+                aria-labelledby="engagement-heading"
+            >
+
+                <div class="ba-section-heading">
+
+                    <p class="ba-eyebrow">ENGAGEMENT</p>
+
+                    <h2 id="engagement-heading">
+                        User Engagement
+                    </h2>
+
+                    <p>
+                        Recorded catalogue activity from
+                        authenticated accounts.
+                    </p>
+
+                </div>
+
+                <div class="ba-detail-grid">
+
+                    <article class="ba-panel">
+
+                        <h3>Engagement Summary</h3>
+
+                        <dl class="ba-metrics">
+
+                            <dt>Service views</dt>
+                            <dd data-metric="engagement.item_views">
+                                {{ report.engagement.item_views }}
+                            </dd>
+
+                            <dt>Category search signals</dt>
+                            <dd data-metric="engagement.search_signals">
+                                {{ report.engagement.search_signals }}
+                            </dd>
+
+                            <dt>Distinct engaged accounts</dt>
+                            <dd data-metric="engagement.engaged_accounts">
+                                {{ report.engagement.engaged_accounts }}
+                            </dd>
+
+                        </dl>
+
+                        <p class="ba-panel-note">
+                            Recorded search signals are not a
+                            complete count of all searches.
+                            Anonymous activity is not included.
+                        </p>
+
+                    </article>
+
+                    <article class="ba-panel">
+
+                        <h3>Daily Engagement</h3>
+
+                        <div
+                            id="daily-engagement-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <details class="ba-chart-details">
+
+                            <summary>View daily engagement data</summary>
+
+                            <div class="ba-table-wrapper">
+
+                                <table class="ba-table">
+
+                                    <caption>
+                                        Recorded interactions by date
+                                    </caption>
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Date</th>
+                                            <th scope="col">Interactions</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="daily-engagement-rows">
+
+                                        {% for row in report.engagement.daily_engagement %}
+
+                                            <tr>
+                                                <th scope="row">
+                                                    {{ row.date }}
+                                                </th>
+                                                <td>{{ row.count }}</td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </details>
+
+                    </article>
+
+                    <article class="ba-panel ba-panel-wide">
+
+                        <h3>Most Viewed Services</h3>
+
+                        <div
+                            id="popular-services-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Up to ten services ranked by recorded views
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Service</th>
+                                        <th scope="col">Views</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="popular-services-rows">
+
+                                    {% for row in report.engagement.popular_services %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.label }}
+                                            </th>
+                                            <td>{{ row.count }}</td>
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="2">
+                                                No recorded service views.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- RATING ANALYTICS -->
+
+            <section
+                class="ba-section"
+                aria-labelledby="rating-analytics-heading"
+            >
+
+                <div class="ba-section-heading">
+
+                    <p class="ba-eyebrow">SATISFACTION</p>
+
+                    <h2 id="rating-analytics-heading">
+                        Service Satisfaction
+                    </h2>
+
+                    <p>
+                        Current ratings last updated
+                        during the selected period.
+                    </p>
+
+                </div>
+
+                <div class="ba-detail-grid">
+
+                    <article class="ba-panel">
+
+                        <h3>Rating Summary</h3>
+
+                        <dl class="ba-metrics">
+
+                            <dt>Total ratings</dt>
+                            <dd data-metric="ratings.total_ratings">
+                                {{ report.ratings.total_ratings }}
+                            </dd>
+
+                            <dt>Positive ratings</dt>
+                            <dd data-metric="ratings.positive_ratings">
+                                {{ report.ratings.positive_ratings }}
+                            </dd>
+
+                            <dt>Positive rating percentage</dt>
+                            <dd
+                                data-metric="ratings.positive_percentage"
+                                data-format="percentage"
+                            >
+
+                                {% if report.ratings.positive_percentage is not None %}
+
+                                    {{ report.ratings.positive_percentage }}%
+
+                                {% else %}
+
+                                    &mdash;
+
+                                {% endif %}
+
+                            </dd>
+
+                        </dl>
+
+                        <p class="ba-panel-note">
+                            Ratings of four or five stars are
+                            classified as positive.
+                        </p>
+
+                    </article>
+
+                    <article class="ba-panel">
+
+                        <h3>Rating Distribution</h3>
+
+                        <div
+                            id="rating-distribution-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Number of ratings at each score
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Score</th>
+                                        <th scope="col">Ratings</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="rating-distribution-rows">
+
+                                    {% for row in report.ratings.rating_distribution %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.score }}/5
+                                            </th>
+                                            <td>{{ row.count }}</td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- REPORTING METHODOLOGY -->
+
+            <aside
+                class="ba-methodology"
+                aria-labelledby="methodology-heading"
+            >
+
+                <h2 id="methodology-heading">
+                    About These Reports
+                </h2>
+
+                <p>
+                    Reports use aggregate database records.
+                    Individual account details and private
+                    search text are not displayed.
+                </p>
+
+                <p>
+                    Catalogue inventory reflects current availability.
+                    Date filters apply to recorded activity,
+                    new catalogue entries, orders and rating updates.
+                </p>
+
+                <p>
+                    Historical orders are attributed to the
+                    current category of each catalogue service.
+                    Orders containing multiple categories may
+                    appear in more than one category report.
+                </p>
+
+                <p>
+                    Monetary values are simulated for this
+                    academic project and do not represent
+                    actual payments or financial revenue.
+                </p>
+
+            </aside>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script
+    src="{% static 'js/catalog-analytics.js' %}"
+    defer
+></script>
+
+{% endblock %}

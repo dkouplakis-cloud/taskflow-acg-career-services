@@ -19,6 +19,10 @@ from .management_views import (
     category_list,
 )
 from .management_views import management_dashboard
+from .analytics_views import (
+    analytics_dashboard,
+    analytics_data,
+)
 
 
 app_name = "catalog_management"
@@ -28,6 +32,20 @@ urlpatterns = [
         "",
         management_dashboard,
         name="dashboard"
+    ),
+
+    # Administrator-only business analytics dashboard.
+    path(
+        "analytics/",
+        analytics_dashboard,
+        name="analytics",
+    ),
+
+    # Administrator-only business analytics JSON endpoint.
+    path(
+        "analytics/data/",
+        analytics_data,
+        name="analytics_data",
     ),
 
     path("categories/", category_list, name="category_list"),
