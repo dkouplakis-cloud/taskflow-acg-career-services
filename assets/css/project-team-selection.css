@@ -1,0 +1,195 @@
+
+/* ==========================================================
+   TASKFLOW | ACG CAREER SERVICES
+   Reciprocal project team selection
+   ========================================================== */
+
+.project-form-page .project-collaborator-dropdown {
+    min-width: 0;
+    width: 100%;
+
+    border: 1px solid var(--pf-border);
+    border-radius: 9px;
+
+    background: var(--pf-input);
+    color: var(--pf-text);
+}
+
+/* Native accessible dropdown trigger. */
+
+.project-form-page .project-collaborator-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    min-height: 44px;
+    padding: 11px 14px;
+
+    border-radius: 8px;
+
+    color: var(--pf-text);
+    font-size: 0.87rem;
+    font-weight: 500;
+    line-height: 1.55;
+
+    cursor: pointer;
+    list-style: none;
+}
+
+.project-form-page .project-collaborator-trigger::marker {
+    content: "";
+}
+
+.project-form-page
+.project-collaborator-trigger::-webkit-details-marker {
+    display: none;
+}
+
+/* Dropdown chevron. */
+
+.project-form-page .project-collaborator-trigger::after {
+    content: "";
+
+    flex: 0 0 auto;
+
+    width: 8px;
+    height: 8px;
+    margin-right: 3px;
+
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+
+    transform: rotate(45deg);
+}
+
+.project-form-page
+.project-collaborator-dropdown[open]
+> .project-collaborator-trigger::after {
+    transform: rotate(225deg);
+}
+
+.project-form-page
+.project-collaborator-trigger:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* Dropdown content remains in the normal document flow.
+   This avoids clipping and overlay problems on mobile. */
+
+.project-form-page .project-collaborator-panel {
+    padding: 10px;
+
+    border-top: 1px solid var(--pf-border);
+}
+
+.project-form-page
+.project-collaborator-panel
+.project-collaborator-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+}
+
+.project-form-page
+.project-collaborator-panel
+.project-collaborator-option {
+    min-height: 44px;
+    margin: 0;
+
+    padding: 10px 12px;
+
+    border-radius: 7px;
+}
+
+.project-form-page
+.project-collaborator-option:focus-within {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.project-form-page
+.project-collaborator-option:hover {
+    border-color: #3b82f6;
+}
+
+/* Selected collaborators remain identifiable
+   when the dropdown is collapsed. */
+
+.project-form-page .project-collaborator-selection {
+    margin: 9px 0 0;
+    padding: 9px 12px;
+
+    border: 1px solid var(--pf-border);
+    border-radius: 7px;
+
+    background: var(--pf-soft);
+    color: var(--pf-text);
+
+    font-size: 0.81rem;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.project-form-page .project-collaborator-empty {
+    margin: 0;
+    padding: 12px;
+
+    color: var(--pf-muted);
+    font-size: 0.83rem;
+    line-height: 1.6;
+}
+
+.project-form-page .project-collaborator-selection[hidden],
+.project-form-page .project-collaborator-empty[hidden] {
+    display: none;
+}
+
+/* Dark-theme focus visibility. */
+
+:is(
+    [data-theme="dark"],
+    .dark-mode,
+    .dark-theme,
+    .theme-dark,
+    [data-bs-theme="dark"]
+) .project-form-page
+.project-collaborator-trigger:focus-visible,
+
+:is(
+    [data-theme="dark"],
+    .dark-mode,
+    .dark-theme,
+    .theme-dark,
+    [data-bs-theme="dark"]
+) .project-form-page
+.project-collaborator-option:focus-within {
+    outline-color: #93c5fd;
+}
+
+/* Respect reduced-motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .project-form-page
+    .project-collaborator-option {
+        transition: none;
+    }
+
+}
+
+/* Retain visible keyboard focus in forced-color modes. */
+
+@media (forced-colors: active) {
+
+    .project-form-page
+    .project-collaborator-trigger:focus-visible,
+
+    .project-form-page
+    .project-collaborator-option:focus-within {
+        outline: 2px solid Highlight;
+    }
+
+}

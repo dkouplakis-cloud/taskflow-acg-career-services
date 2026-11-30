@@ -4,6 +4,12 @@
 
 {% block title %}{{ page_title }} | TaskFlow{% endblock %}
 
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet"
+          href="{% static 'css/project-team-selection.css' %}">
+{% endblock %}
+
 {% block content %}
 
 <!--
@@ -133,47 +139,90 @@
                 The project manager must not also
                 be selected as a collaborator.
             -->
-            
-            <!-- Project collaborators -->
-            <fieldset class="form-group project-collaborators"
-                    aria-describedby="collaborators-help">
+
+            <!-- Accessible multi-selection for project collaborators. -->
+            <fieldset
+                class="form-group project-collaborators"
+                aria-describedby="collaborators-help{% if form.collaborators.errors %} collaborators-errors{% endif %}"
+            >
 
                 <legend>Project Collaborators</legend>
 
-                <p class="form-help" id="collaborators-help">
-                    Select the team members who will collaborate
-                    on this project. The selected Project Manager
-                    cannot also be a collaborator.
-                </p>
-
-                <div
-                    class="project-collaborator-grid"
-                    id="project-collaborator-options"
+                <details
+                    class="project-collaborator-dropdown"
+                    id="project-collaborator-dropdown"
+                    open
                 >
 
-                    {% for option in form.collaborators %}
+                    <summary class="project-collaborator-trigger">
 
-                        <label
-                            class="project-collaborator-option"
-                            for="{{ option.id_for_label }}"
+                        <span id="project-collaborator-summary">
+                            Select collaborators
+                        </span>
+
+                    </summary>
+
+                    <div class="project-collaborator-panel">
+
+                        <div
+                            class="project-collaborator-grid"
+                            id="project-collaborator-options"
                         >
 
-                            {{ option.tag }}
+                            {% for option in form.collaborators %}
 
-                            <span class="collaborator-name">
-                                {{ option.choice_label }}
-                            </span>
+                                <label
+                                    class="project-collaborator-option"
+                                    for="{{ option.id_for_label }}"
+                                >
 
-                        </label>
+                                    {{ option.tag }}
 
-                    {% endfor %}
+                                    <span class="collaborator-name">
+                                        {{ option.choice_label }}
+                                    </span>
 
-                </div>
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <p
+                            class="project-collaborator-empty"
+                            id="project-collaborator-empty"
+                            hidden
+                        >
+                            No additional team members are available.
+                        </p>
+
+                    </div>
+
+                </details>
+
+                <p
+                    class="project-collaborator-selection"
+                    id="project-collaborator-selection"
+                    aria-live="polite"
+                    hidden
+                ></p>
+
+                <p class="form-help" id="collaborators-help">
+                    Select additional team members to collaborate
+                    on this project. The project manager and
+                    collaborators must be different people.
+                </p>
 
                 {% if form.collaborators.errors %}
-                    <div class="field-error" role="alert">
+
+                    <div
+                        class="field-error"
+                        id="collaborators-errors"
+                        role="alert"
+                    >
                         {{ form.collaborators.errors }}
                     </div>
+
                 {% endif %}
 
             </fieldset>
