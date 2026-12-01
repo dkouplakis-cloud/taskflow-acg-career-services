@@ -1285,8 +1285,8 @@
 }
 
 .tf-business-analytics .ba-opportunities .ba-table-wrapper:focus-visible,
-.tf-business-analytics .ba-registrations .ba-table-wrapper:focus-visible,
-.tf-business-analytics .ba-registrations .ba-chart-details summary:focus-visible {
+.tf-business-analytics .ba-chart-details .ba-table-wrapper:focus-visible,
+.tf-business-analytics .ba-chart-details summary:focus-visible {
     outline: 2px solid var(--ba-heading);
     outline-offset: 3px;
 }
