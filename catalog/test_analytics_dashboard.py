@@ -796,7 +796,7 @@ class AnalyticsDashboardTests(TestCase):
         )
 
     def test_server_rendered_tables_are_available_without_javascript(self):
-        """All seven charts have equivalent server-rendered data tables."""
+        """All nine charts have equivalent server-rendered data tables."""
 
         response = self.client.get(self.dashboard_url)
 
@@ -810,6 +810,8 @@ class AnalyticsDashboardTests(TestCase):
             "daily-engagement-rows",
             "popular-services-rows",
             "rating-distribution-rows",
+            "highest-rated-items-rows",
+            "most-viewed-categories-rows",
         ]
 
         for table_id in table_ids:
@@ -1239,3 +1241,225 @@ class AnalyticsDashboardTests(TestCase):
         )
 
         self.assertIsNone(response.context["report"])
+
+    def test_highest_rated_services_render_rankings_and_filters(self):
+        """
+        Render highest-rated services in ranking order,
+        including formatted averages and rating counts.
+        """
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            'id="highest-rated-items-chart"',
+            count=1,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="highest-rated-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.consultation.name}</th>'
+                '<td>5.00/5</td>'
+                '<td>1</td>'
+                '</tr>'
+                '<tr>'
+                f'<th scope="row">{self.workshop.name}</th>'
+                '<td>4.00/5</td>'
+                '<td>1</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        filtered_response = self.client.get(
+            self.dashboard_url,
+            {"category": self.workshops.slug},
+        )
+
+        self.assertEqual(
+            filtered_response.status_code,
+            200,
+        )
+
+        self.assertContains(
+            filtered_response,
+            (
+                '<tbody id="highest-rated-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.workshop.name}</th>'
+                '<td>4.00/5</td>'
+                '<td>1</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        self.assertNotContains(
+            filtered_response,
+            self.consultation.name,
+        )
+
+    def test_empty_highest_rated_services_are_server_rendered(self):
+        """Reports without ratings must provide an explicit empty state."""
+
+        CatalogRating.objects.all().delete()
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.context["report"]["ratings"][
+                "highest_rated_items"
+            ],
+            [],
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="highest-rated-items-rows">'
+                '<tr>'
+                '<td colspan="3">'
+                'No rated services during this period.'
+                '</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+    def test_most_viewed_categories_render_rankings_and_filters(self):
+        """
+        Rank categories by recorded views and attribute
+        each view to the directly assigned service category.
+        """
+
+        for user in (
+            self.regular_user,
+            self.privileged_user,
+        ):
+            CatalogActivity.objects.create(
+                user=user,
+                item=self.consultation,
+                activity_type=CatalogActivity.ActivityType.VIEW,
+            )
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            'id="most-viewed-categories-chart"',
+            count=1,
+        )
+
+        rows = response.context["report"]["engagement"][
+            "most_viewed_categories"
+        ]
+
+        self.assertEqual(len(rows), 2)
+
+        self.assertIn(
+            self.advising.name,
+            rows[0]["label"],
+        )
+
+        self.assertIn(
+            self.preparation.name,
+            rows[1]["label"],
+        )
+
+        self.assertEqual(rows[0]["count"], 2)
+        self.assertEqual(rows[1]["count"], 1)
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="most-viewed-categories-rows">'
+                '<tr>'
+                f'<th scope="row">{rows[0]["label"]}</th>'
+                '<td>2</td>'
+                '</tr>'
+                '<tr>'
+                f'<th scope="row">{rows[1]["label"]}</th>'
+                '<td>1</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        filtered_response = self.client.get(
+            self.dashboard_url,
+            {"category": self.workshops.slug},
+        )
+
+        self.assertEqual(
+            filtered_response.status_code,
+            200,
+        )
+
+        filtered_rows = filtered_response.context[
+            "report"
+        ]["engagement"]["most_viewed_categories"]
+
+        self.assertEqual(len(filtered_rows), 1)
+
+        self.assertIn(
+            self.preparation.name,
+            filtered_rows[0]["label"],
+        )
+
+        self.assertEqual(filtered_rows[0]["count"], 1)
+
+        self.assertContains(
+            filtered_response,
+            (
+                '<tbody id="most-viewed-categories-rows">'
+                '<tr>'
+                f'<th scope="row">{filtered_rows[0]["label"]}</th>'
+                '<td>1</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+    def test_empty_most_viewed_categories_are_server_rendered(self):
+        """Reports without category views must render an empty state."""
+
+        CatalogActivity.objects.all().delete()
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.context["report"]["engagement"][
+                "most_viewed_categories"
+            ],
+            [],
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="most-viewed-categories-rows">'
+                '<tr>'
+                '<td colspan="2">'
+                'No recorded category views.'
+                '</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
