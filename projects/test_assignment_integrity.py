@@ -23,6 +23,7 @@ from .models import Project
 from django.test import Client
 from .models import ProjectAccess
 from urllib.parse import urlencode
+from datetime import date
 
 class AssignmentIntegrityTests(TestCase):
     """Protect project participants and their task assignments."""
@@ -1004,7 +1005,7 @@ class AssignmentIntegrityTests(TestCase):
             args=[self.project.pk],
         )
 
-        for workspace_view in ("list", "board"):
+        for workspace_view in ("list", "board", "calendar"):
 
             with self.subTest(view=workspace_view):
 
@@ -1034,6 +1035,25 @@ class AssignmentIntegrityTests(TestCase):
                     parser.controls["view"]["value"],
                     workspace_view,
                 )
+
+                if workspace_view == "calendar":
+
+                    self.assertIn(
+                        "month",
+                        parser.controls,
+                    )
+
+                    self.assertEqual(
+                        parser.controls["month"]["type"],
+                        "hidden",
+                    )
+
+                    self.assertEqual(
+                        parser.controls["month"]["value"],
+                        response.context[
+                            "displayed_month"
+                        ].strftime("%Y-%m"),
+                    )
 
     def test_task_status_supports_all_transitions(self):
         """Every valid status transition must persist."""
@@ -1543,3 +1563,359 @@ class AssignmentIntegrityTests(TestCase):
             self.task.updated_at,
             original_updated_at,
         )
+
+    def test_project_calendar_places_task_on_due_date(self):
+        """Project tasks must appear on their persistent due dates."""
+
+        url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        response = self.client.get(
+            url,
+            {
+                "view": "calendar",
+                "month": self.task.due_date.strftime("%Y-%m"),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.context["workspace_view"],
+            "calendar",
+        )
+
+        matching_cells = [
+            cell
+            for week in response.context["calendar_task_weeks"]
+            for cell in week
+            if cell["date"] == self.task.due_date
+        ]
+
+        self.assertEqual(len(matching_cells), 1)
+
+        self.assertEqual(
+            [task.pk for task in matching_cells[0]["tasks"]],
+            [self.task.pk],
+        )
+
+    def test_project_calendar_respects_task_filters(self):
+        """Calendar must use the same filtered dataset as List."""
+
+        url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        response = self.client.get(
+            url,
+            {
+                "view": "calendar",
+                "month": self.task.due_date.strftime("%Y-%m"),
+                "status": Task.Status.COMPLETED,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.context["visible_task_count"],
+            0,
+        )
+
+        calendar_tasks = [
+            task
+            for week in response.context["calendar_task_weeks"]
+            for cell in week
+            for task in cell["tasks"]
+        ]
+
+        self.assertEqual(calendar_tasks, [])
+
+    def test_project_calendar_excludes_other_project_tasks(self):
+        """A project calendar must never include unrelated tasks."""
+
+        other_project = Project.objects.create(
+            owner=self.staff,
+            name="Other Calendar Project",
+            project_manager=self.manager,
+            status=Project.Status.ACTIVE,
+        )
+
+        other_task = Task.objects.create(
+            project=other_project,
+            name="Unrelated Calendar Task",
+            assignee=self.manager,
+            status=Task.Status.PENDING,
+            priority=Task.Priority.MEDIUM,
+            due_date=self.task.due_date,
+        )
+
+        url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        response = self.client.get(
+            url,
+            {
+                "view": "calendar",
+                "month": self.task.due_date.strftime("%Y-%m"),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        calendar_task_ids = [
+            task.pk
+            for week in response.context["calendar_task_weeks"]
+            for cell in week
+            for task in cell["tasks"]
+        ]
+
+        self.assertIn(
+            self.task.pk,
+            calendar_task_ids,
+        )
+
+        self.assertNotIn(
+            other_task.pk,
+            calendar_task_ids,
+        )
+
+    def test_project_calendar_supports_empty_projects(self):
+        """Projects without tasks must retain a usable calendar."""
+
+        empty_project = Project.objects.create(
+            owner=self.staff,
+            name="Empty Calendar Project",
+            project_manager=self.manager,
+            status=Project.Status.PLANNED,
+        )
+
+        url = reverse(
+            "projects:project_detail",
+            args=[empty_project.pk],
+        )
+
+        response = self.client.get(
+            url,
+            {
+                "view": "calendar",
+                "month": "2026-12",
+            },
+        )
+
+        self.assertEqual(
+            response.status_code,
+            200,
+        )
+
+        self.assertEqual(
+            response.context["calendar_task_count"],
+            0,
+        )
+
+        self.assertTemplateUsed(
+            response,
+            "projects/_task_calendar.html",
+        )
+
+        self.assertContains(
+            response,
+            "No matching tasks this month",
+        )
+
+        self.assertContains(
+            response,
+            'name="month"',
+        )
+
+    def test_project_calendar_respects_access_grants(self):
+        """Calendar controls must respect project permissions."""
+
+        User = get_user_model()
+
+        scoped_user = User.objects.create_user(
+            username="calendar_permission_user",
+        )
+
+        group, _ = Group.objects.get_or_create(
+            name="Authorized Faculty",
+        )
+
+        scoped_user.groups.add(group)
+
+        grant = ProjectAccess.objects.create(
+            project=self.project,
+            user=scoped_user,
+            access_level=ProjectAccess.AccessLevel.VIEWER,
+        )
+
+        self.client.force_login(scoped_user)
+
+        url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        parameters = {
+            "view": "calendar",
+            "month": self.task.due_date.strftime("%Y-%m"),
+        }
+
+        edit_url = reverse(
+            "projects:task_update",
+            args=[self.project.pk, self.task.pk],
+        )
+
+        # Viewer access permits reading, not modification.
+        response = self.client.get(
+            url,
+            parameters,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertFalse(
+            response.context["can_modify_tasks"]
+        )
+
+        self.assertContains(
+            response,
+            self.task.name,
+        )
+
+        self.assertNotContains(
+            response,
+            f'href="{edit_url}"',
+        )
+
+        self.assertEqual(
+            self.client.get(edit_url).status_code,
+            403,
+        )
+
+        # Contributor access permits task editing.
+        grant.access_level = (
+            ProjectAccess.AccessLevel.CONTRIBUTOR
+        )
+
+        grant.save(update_fields=["access_level"])
+
+        response = self.client.get(
+            url,
+            parameters,
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTrue(
+            response.context["can_modify_tasks"]
+        )
+
+        self.assertContains(
+            response,
+            f'href="{edit_url}"',
+        )
+
+        # Revoking the grant removes Calendar access.
+        grant.delete()
+
+        response = self.client.get(
+            url,
+            parameters,
+        )
+
+        self.assertEqual(
+            response.status_code,
+            404,
+        )
+
+    def test_project_calendar_validates_requested_month(self):
+        """Month navigation must handle invalid and boundary dates."""
+
+        url = reverse(
+            "projects:project_detail",
+            args=[self.project.pk],
+        )
+
+        cases = (
+            ("2026-12", date(2026, 12, 1),
+             "2026-11", "2027-01"),
+
+            ("2027-01", date(2027, 1, 1),
+             "2026-12", "2027-02"),
+
+            ("0001-01", date(1, 1, 1),
+             None, "0001-02"),
+
+            ("9999-12", date(9999, 12, 1),
+             "9999-11", None),
+        )
+
+        for month, expected_date, previous, following in cases:
+
+            with self.subTest(month=month):
+
+                response = self.client.get(
+                    url,
+                    {
+                        "view": "calendar",
+                        "month": month,
+                    },
+                )
+
+                self.assertEqual(
+                    response.status_code,
+                    200,
+                )
+
+                self.assertEqual(
+                    response.context["displayed_month"],
+                    expected_date,
+                )
+
+                self.assertEqual(
+                    response.context["previous_month"],
+                    previous,
+                )
+
+                self.assertEqual(
+                    response.context["next_month"],
+                    following,
+                )
+
+        invalid_months = (
+            "invalid",
+            "2026-00",
+            "2026-13",
+            "2026-1",
+            "0000-01",
+            "10000-01",
+            "x" * 1000,
+        )
+
+        for month in invalid_months:
+
+            with self.subTest(month=month):
+
+                response = self.client.get(
+                    url,
+                    {
+                        "view": "calendar",
+                        "month": month,
+                    },
+                )
+
+                self.assertEqual(
+                    response.status_code,
+                    200,
+                )
+
+                self.assertEqual(
+                    response.context["displayed_month"],
+                    timezone.localdate().replace(day=1),
+                )

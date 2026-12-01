@@ -1,0 +1,231 @@
+
+<!-- Project-specific, database-driven monthly calendar. -->
+
+<section
+    class="tf-project-calendar"
+    aria-labelledby="project-calendar-heading"
+>
+
+    <header class="tf-calendar-header">
+
+        <div>
+
+            <span class="tf-calendar-eyebrow">
+                Project Schedule
+            </span>
+
+            <h3 id="project-calendar-heading">
+                {{ displayed_month|date:"F Y" }}
+            </h3>
+
+            <p class="tf-calendar-summary">
+                {{ calendar_task_count }}
+                scheduled task{{ calendar_task_count|pluralize }}
+                this month
+            </p>
+
+        </div>
+
+        <!-- Server-driven month navigation preserves filters. -->
+        <nav
+            class="tf-calendar-navigation"
+            aria-label="Project calendar month navigation"
+        >
+
+            {% if previous_month %}
+
+                <a
+                    href="{% querystring view='calendar' month=previous_month %}"
+                    aria-label="Previous month"
+                >
+                    &larr; Previous
+                </a>
+
+            {% endif %}
+
+            <a
+                href="{% querystring view='calendar' month=None %}"
+                class="tf-calendar-today-link"
+            >
+                Today
+            </a>
+
+            {% if next_month %}
+
+                <a
+                    href="{% querystring view='calendar' month=next_month %}"
+                    aria-label="Next month"
+                >
+                    Next &rarr;
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+    <!-- Status legend. -->
+    <div
+        class="tf-calendar-legend"
+        aria-label="Task status legend"
+    >
+
+        <span>
+            <span
+                class="tf-calendar-dot tf-calendar-dot--pending"
+                aria-hidden="true"
+            ></span>
+            Pending
+        </span>
+
+        <span>
+            <span
+                class="tf-calendar-dot tf-calendar-dot--in_progress"
+                aria-hidden="true"
+            ></span>
+            In Progress
+        </span>
+
+        <span>
+            <span
+                class="tf-calendar-dot tf-calendar-dot--completed"
+                aria-hidden="true"
+            ></span>
+            Completed
+        </span>
+
+    </div>
+
+    <!-- Monday-first weekday headings. -->
+    <div
+        class="tf-calendar-weekdays"
+        aria-hidden="true"
+    >
+
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+        <span>Sun</span>
+
+    </div>
+
+    <!-- Calendar cells use authorized, filtered Django records. -->
+    <ol class="tf-calendar-grid">
+
+        {% for week in calendar_task_weeks %}
+
+            {% for cell in week %}
+
+                <li
+                    class="tf-calendar-day{% if cell.date.month != calendar_month %} tf-calendar-day--outside{% endif %}{% if cell.date == today %} tf-calendar-day--today{% endif %}{% if not cell.tasks %} tf-calendar-day--empty{% endif %}"
+                    data-date="{{ cell.date|date:'Y-m-d' }}"
+                >
+
+                    <time
+                        class="tf-calendar-date"
+                        datetime="{{ cell.date|date:'Y-m-d' }}"
+                        aria-label="{{ cell.date|date:'l, j F Y' }}"
+                        {% if cell.date == today %}
+                            aria-current="date"
+                        {% endif %}
+                    >
+
+                        <span class="tf-calendar-date-number">
+                            {{ cell.date|date:"j" }}
+                        </span>
+
+                        <span class="tf-calendar-agenda-date">
+                            {{ cell.date|date:"l, j F Y" }}
+                        </span>
+
+                    </time>
+
+                    {% if cell.tasks %}
+
+                        <ul
+                            class="tf-calendar-day-tasks"
+                            aria-label="Tasks due on this date"
+                        >
+
+                            {% for task in cell.tasks %}
+
+                                <li
+                                    class="tf-calendar-task tf-calendar-task--{{ task.status }}"
+                                    data-task-id="{{ task.pk }}"
+                                >
+
+                                    {% if can_modify_tasks %}
+
+                                        <a
+                                            href="{% url 'projects:task_update' project.pk task.pk %}"
+                                            class="tf-calendar-task-name"
+                                            aria-label="Edit task: {{ task.name }}"
+                                        >
+                                            {{ task.name }}
+                                        </a>
+
+                                    {% else %}
+
+                                        <span class="tf-calendar-task-name">
+                                            {{ task.name }}
+                                        </span>
+
+                                    {% endif %}
+
+                                    <span class="tf-calendar-task-status">
+                                        {{ task.get_status_display }}
+                                    </span>
+
+                                    <span class="tf-calendar-task-priority">
+                                        {{ task.get_priority_display }} priority
+                                    </span>
+
+                                    {% if task.assignee %}
+
+                                        <span class="tf-calendar-task-assignee">
+                                            {{ task.assignee.full_name }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    {% endif %}
+
+                </li>
+
+            {% endfor %}
+
+        {% endfor %}
+
+    </ol>
+
+    {% if not calendar_task_count %}
+
+        <div class="tf-calendar-empty-state">
+
+            <h4>No matching tasks this month</h4>
+
+            <p>
+                Select another month or adjust your task filters
+                to explore scheduled work.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <p class="tf-calendar-footnote">
+        Tasks are displayed according to their assigned due dates.
+        Changes made in List or Board are reflected in this calendar.
+    </p>
+
+</section>

@@ -558,3 +558,388 @@
     }
 
 }
+
+/* ==========================================================
+   TASKFLOW | ACG CAREER SERVICES
+   Integrated project calendar
+   ========================================================== */
+
+.tf-project-calendar {
+    --pc-surface: #ffffff;
+    --pc-soft: #f1f5f9;
+    --pc-text: #17243b;
+    --pc-muted: #526579;
+    --pc-border: #b7c5d6;
+    --pc-accent: #1d4ed8;
+    --pc-pending: #64748b;
+    --pc-progress: #2563eb;
+    --pc-completed: #15803d;
+
+    min-width: 0;
+    margin-top: 20px;
+    padding: 18px;
+
+    border: 1px solid var(--pc-border);
+    border-radius: 12px;
+
+    background: var(--pc-surface);
+    color: var(--pc-text);
+}
+
+/* Dark-theme compatibility. */
+
+[data-theme="dark"] .tf-project-calendar {
+    --pc-surface: #111b2b;
+    --pc-soft: #192638;
+    --pc-text: #f1f5f9;
+    --pc-muted: #b3c2d5;
+    --pc-border: #43536b;
+    --pc-accent: #93c5fd;
+    --pc-pending: #94a3b8;
+    --pc-progress: #60a5fa;
+    --pc-completed: #4ade80;
+}
+
+/* Month heading and navigation. */
+
+.tf-project-calendar .tf-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    margin-bottom: 20px;
+}
+
+.tf-calendar-eyebrow {
+    color: var(--pc-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.tf-project-calendar .tf-calendar-header h3 {
+    margin: 6px 0;
+    color: var(--pc-text);
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    font-weight: 700;
+}
+
+.tf-calendar-summary {
+    margin: 0;
+    color: var(--pc-muted);
+    font-size: 0.85rem;
+}
+
+.tf-calendar-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.tf-calendar-navigation a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    padding: 8px 13px;
+
+    border: 1px solid var(--pc-border);
+    border-radius: 7px;
+
+    background: var(--pc-surface);
+    color: var(--pc-text);
+
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tf-calendar-navigation a:hover {
+    background: var(--pc-soft);
+    border-color: var(--pc-accent);
+}
+
+.tf-calendar-navigation .tf-calendar-today-link {
+    color: var(--pc-accent);
+    background: var(--pc-soft);
+}
+
+/* Status legend. */
+
+.tf-calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+
+    padding: 0 0 16px;
+
+    color: var(--pc-muted);
+    font-size: 0.78rem;
+}
+
+.tf-calendar-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.tf-calendar-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.tf-calendar-dot--pending {
+    background: var(--pc-pending);
+}
+
+.tf-calendar-dot--in_progress {
+    background: var(--pc-progress);
+}
+
+.tf-calendar-dot--completed {
+    background: var(--pc-completed);
+}
+
+/* Desktop monthly calendar. */
+
+.tf-calendar-weekdays,
+.tf-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.tf-calendar-weekdays {
+    padding: 10px 0;
+
+    color: var(--pc-muted);
+    font-size: 0.77rem;
+    font-weight: 650;
+    text-align: center;
+}
+
+.tf-project-calendar .tf-calendar-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tf-calendar-day {
+    min-width: 0;
+    min-height: 114px;
+    padding: 8px;
+
+    border: 1px solid var(--pc-border);
+    border-radius: 6px;
+
+    background: var(--pc-surface);
+}
+
+.tf-calendar-day--outside {
+    background: var(--pc-soft);
+    color: var(--pc-muted);
+}
+
+.tf-calendar-day--today {
+    border-color: var(--pc-accent);
+    box-shadow: inset 0 0 0 1px var(--pc-accent);
+}
+
+.tf-calendar-date {
+    display: block;
+    margin-bottom: 8px;
+
+    font-size: 0.79rem;
+    font-weight: 650;
+}
+
+.tf-calendar-day--today .tf-calendar-date {
+    color: var(--pc-accent);
+}
+
+.tf-calendar-agenda-date {
+    display: none;
+}
+
+/* Individual task entries. */
+
+.tf-calendar-day-tasks {
+    display: grid;
+    gap: 6px;
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tf-calendar-task {
+    display: grid;
+    gap: 5px;
+
+    min-width: 0;
+    padding: 8px;
+
+    border: 1px solid var(--pc-border);
+    border-left: 3px solid var(--pc-pending);
+    border-radius: 5px;
+
+    background: var(--pc-soft);
+    overflow-wrap: anywhere;
+}
+
+.tf-calendar-task--in_progress {
+    border-left-color: var(--pc-progress);
+}
+
+.tf-calendar-task--completed {
+    border-left-color: var(--pc-completed);
+}
+
+.tf-calendar-task-name {
+    color: var(--pc-text);
+    font-size: 0.79rem;
+    font-weight: 650;
+    line-height: 1.45;
+    text-decoration: none;
+}
+
+a.tf-calendar-task-name:hover {
+    color: var(--pc-accent);
+    text-decoration: underline;
+}
+
+.tf-calendar-task-status,
+.tf-calendar-task-priority,
+.tf-calendar-task-assignee {
+    color: var(--pc-muted);
+    font-size: 0.72rem;
+    line-height: 1.45;
+}
+
+.tf-calendar-task-status {
+    font-weight: 650;
+}
+
+/* Empty results and explanatory text. */
+
+.tf-calendar-empty-state {
+    margin-top: 16px;
+    padding: 22px 14px;
+
+    border: 1px dashed var(--pc-border);
+    border-radius: 8px;
+
+    background: var(--pc-soft);
+    text-align: center;
+}
+
+.tf-calendar-empty-state h4 {
+    margin: 0 0 7px;
+    color: var(--pc-text);
+    font-size: 0.95rem;
+}
+
+.tf-calendar-empty-state p,
+.tf-calendar-footnote {
+    margin: 0;
+
+    color: var(--pc-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.tf-calendar-footnote {
+    margin-top: 15px;
+}
+
+/* Accessible keyboard focus. */
+
+.tf-project-calendar a:focus-visible {
+    outline: 2px solid var(--pc-accent);
+    outline-offset: 3px;
+}
+
+/* Tablet and mobile agenda presentation.
+   Show scheduled dates without compressing seven
+   calendar columns into an unreadable viewport. */
+
+@media (max-width: 991.98px) {
+
+    .tf-project-calendar .tf-calendar-weekdays {
+        display: none;
+    }
+
+    .tf-project-calendar .tf-calendar-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .tf-calendar-day {
+        min-height: 0;
+        padding: 12px;
+    }
+
+    .tf-calendar-day--empty,
+    .tf-calendar-day--outside {
+        display: none;
+    }
+
+    .tf-calendar-date-number {
+        display: none;
+    }
+
+    .tf-calendar-agenda-date {
+        display: inline;
+    }
+
+    .tf-calendar-task {
+        padding: 12px;
+    }
+
+    .tf-calendar-task-name {
+        font-size: 0.9rem;
+    }
+
+    .tf-calendar-task-status,
+    .tf-calendar-task-priority,
+    .tf-calendar-task-assignee {
+        font-size: 0.8rem;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .tf-project-calendar {
+        padding: 12px;
+    }
+
+    .tf-calendar-navigation {
+        width: 100%;
+    }
+
+    .tf-calendar-navigation a {
+        flex: 1 1 auto;
+        padding: 8px;
+    }
+
+}
+
+@media (forced-colors: active) {
+
+    .tf-project-calendar a:focus-visible {
+        outline: 2px solid Highlight;
+    }
+
+    .tf-calendar-day--today {
+        outline: 2px solid Highlight;
+        outline-offset: -3px;
+    }
+
+}

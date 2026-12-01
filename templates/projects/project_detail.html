@@ -346,6 +346,17 @@
                 Board
             </a>
 
+            <a
+                href="{% querystring view='calendar' %}"
+                class="tf-workspace-view-link"
+                data-view="calendar"
+                {% if workspace_view == "calendar" %}
+                    aria-current="page"
+                {% endif %}
+            >
+                Calendar
+            </a>
+
         </nav>
 
 
@@ -353,7 +364,7 @@
              TASK SEARCH AND FILTERS
              ================================== -->
 
-        {% if tasks or workspace_view == "board" %}
+        {% if tasks or workspace_view == "board" or workspace_view == "calendar" %}
 
             <form
                 method="get"
@@ -369,6 +380,17 @@
                     name="view"
                     value="{{ workspace_view }}"
                 >
+
+                <!-- Preserve the displayed calendar month. -->
+                {% if workspace_view == "calendar" %}
+
+                    <input
+                        type="hidden"
+                        name="month"
+                        value="{{ displayed_month|date:'Y-m' }}"
+                    >
+
+                {% endif %}
 
                 <!-- Search field -->
 
@@ -573,7 +595,7 @@
                     {% if task_filters.q or task_filters.status or task_filters.priority or task_filters.sort != "due_soon" %}
 
                         <a
-                            href="{% url 'projects:project_detail' project.id %}?view={{ workspace_view }}"
+                            href="{% url 'projects:project_detail' project.id %}?view={{ workspace_view }}{% if workspace_view == 'calendar' %}&amp;month={{ displayed_month|date:'Y-m' }}{% endif %}"
                             class="tf-taskfilter-clear"
                         >
                             Clear filters
@@ -598,6 +620,10 @@
                 {% if workspace_view == "board" %}
 
                     {% include "projects/_task_board.html" %}
+
+                {% elif workspace_view == "calendar" %}
+
+                    {% include "projects/_task_calendar.html" %}
 
                 {% elif visible_tasks %}
 
