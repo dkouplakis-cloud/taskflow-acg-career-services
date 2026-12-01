@@ -7,7 +7,7 @@ statistics, privacy, cache protection, navigation and controlled
 service failures using isolated test database records.
 """
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 from urllib.parse import urlencode, urlsplit
@@ -796,7 +796,7 @@ class AnalyticsDashboardTests(TestCase):
         )
 
     def test_server_rendered_tables_are_available_without_javascript(self):
-        """All nine charts and two opportunity reports have data tables."""
+        """All ten charts and two opportunity reports have data tables."""
 
         response = self.client.get(self.dashboard_url)
 
@@ -814,6 +814,7 @@ class AnalyticsDashboardTests(TestCase):
             "most-viewed-categories-rows",
             "no-view-items-rows",
             "no-sale-items-rows",
+            "daily-registrations-rows",
         ]
 
         for table_id in table_ids:
@@ -1710,4 +1711,266 @@ class AnalyticsDashboardTests(TestCase):
                 '</tbody>'
             ),
             html=True,
+        )
+
+    def prepare_registration_fixtures(self):
+        """
+        Establish deterministic registration dates for
+        isolated dashboard regression tests.
+        """
+
+        User = get_user_model()
+
+        start_date = self.today - timedelta(days=3)
+        middle_date = start_date + timedelta(days=1)
+        end_date = start_date + timedelta(days=2)
+
+        def timestamp(day):
+            return timezone.make_aware(
+                datetime.combine(day, time(12, 0))
+            )
+
+        # Exclude unrelated accounts from this reporting period.
+        User.objects.all().update(
+            date_joined=timestamp(
+                start_date - timedelta(days=1)
+            ),
+        )
+
+        User.objects.filter(
+            pk__in=[
+                self.administrator.pk,
+                self.regular_user.pk,
+                self.inactive_administrator.pk,
+            ]
+        ).update(
+            date_joined=timestamp(start_date),
+        )
+
+        User.objects.filter(
+            pk__in=[
+                self.privileged_user.pk,
+                self.workspace_user.pk,
+                self.django_superuser.pk,
+            ]
+        ).update(
+            date_joined=timestamp(end_date),
+        )
+
+        return start_date, middle_date, end_date
+
+    def assert_registration_table(self, response, daily_rows):
+        """Verify the complete server-rendered registration table."""
+
+        expected_rows = "".join(
+            (
+                "<tr>"
+                f'<th scope="row">{day.isoformat()}</th>'
+                f"<td>{count}</td>"
+                "</tr>"
+            )
+            for day, count in daily_rows
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="daily-registrations-rows">'
+                + expected_rows
+                + "</tbody>"
+            ),
+            html=True,
+        )
+
+    def test_registration_statistics_render_totals_and_daily_counts(self):
+        """
+        Render aggregate registration statistics for
+        existing accounts of all roles, including inactive accounts.
+        """
+
+        start, middle, end = self.prepare_registration_fixtures()
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": start.isoformat(),
+                "end_date": end.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        registrations = response.context["report"]["registrations"]
+
+        self.assertEqual(
+            registrations["total_registrations"],
+            6,
+        )
+
+        self.assertEqual(
+            registrations["daily_registrations"],
+            [
+                {"date": start.isoformat(), "count": 3},
+                {"date": middle.isoformat(), "count": 0},
+                {"date": end.isoformat(), "count": 3},
+            ],
+        )
+
+        self.assertContains(
+            response,
+            'id="daily-registrations-chart"',
+            count=1,
+        )
+
+        self.assertContains(
+            response,
+            '<dd data-metric="registrations.total_registrations">6</dd>',
+            html=True,
+        )
+
+        self.assert_registration_table(
+            response,
+            [(start, 3), (middle, 0), (end, 3)],
+        )
+
+        self.assertContains(
+            response,
+            "View daily registration data",
+        )
+
+        self.assertNotContains(
+            response,
+            self.regular_user.email,
+        )
+
+    def test_registration_statistics_are_category_independent(self):
+        """
+        Catalogue filters must not alter registration
+        totals or their server-rendered daily data.
+        """
+
+        start, middle, end = self.prepare_registration_fixtures()
+
+        filters = {
+            "start_date": start.isoformat(),
+            "end_date": end.isoformat(),
+        }
+
+        baseline = self.client.get(
+            self.dashboard_url,
+            filters,
+        )
+
+        self.assertEqual(baseline.status_code, 200)
+
+        expected = baseline.context["report"]["registrations"]
+
+        for category in (
+            self.workshops,
+            self.preparation,
+            self.advising,
+        ):
+
+            with self.subTest(category=category.slug):
+
+                response = self.client.get(
+                    self.dashboard_url,
+                    {
+                        **filters,
+                        "category": category.slug,
+                    },
+                )
+
+                self.assertEqual(response.status_code, 200)
+
+                self.assertEqual(
+                    response.context["report"]["registrations"],
+                    expected,
+                )
+
+                self.assertContains(
+                    response,
+                    '<dd data-metric="registrations.total_registrations">6</dd>',
+                    html=True,
+                )
+
+                self.assert_registration_table(
+                    response,
+                    [(start, 3), (middle, 0), (end, 3)],
+                )
+
+    def test_empty_registration_period_is_server_rendered(self):
+        """Periods without registrations retain genuine zero values."""
+
+        start, _, _ = self.prepare_registration_fixtures()
+
+        empty_start = start - timedelta(days=3)
+        empty_end = start - timedelta(days=2)
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": empty_start.isoformat(),
+                "end_date": empty_end.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.context["report"]["registrations"][
+                "total_registrations"
+            ],
+            0,
+        )
+
+        self.assertContains(
+            response,
+            '<dd data-metric="registrations.total_registrations">0</dd>',
+            html=True,
+        )
+
+        self.assert_registration_table(
+            response,
+            [(empty_start, 0), (empty_end, 0)],
+        )
+
+    def test_single_day_registration_statistics_are_server_rendered(self):
+        """A single-day report must include exactly one daily record."""
+
+        start, _, _ = self.prepare_registration_fixtures()
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": start.isoformat(),
+                "end_date": start.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        registrations = response.context["report"]["registrations"]
+
+        self.assertEqual(
+            registrations["total_registrations"],
+            3,
+        )
+
+        self.assertEqual(
+            registrations["daily_registrations"],
+            [
+                {"date": start.isoformat(), "count": 3},
+            ],
+        )
+
+        self.assertContains(
+            response,
+            '<dd data-metric="registrations.total_registrations">3</dd>',
+            html=True,
+        )
+
+        self.assert_registration_table(
+            response,
+            [(start, 3)],
         )

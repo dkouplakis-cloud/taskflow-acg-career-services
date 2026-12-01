@@ -785,6 +785,48 @@
             return false;
         }
 
+        // Validate account registration statistics.
+        const registrations = data.registrations;
+
+        if (
+            !registrations
+            || !isValidCount(
+                registrations.total_registrations
+            )
+            || !Array.isArray(
+                registrations.daily_registrations
+            )
+            || registrations.daily_registrations.length
+                !== filters.reporting_days
+            || !registrations.daily_registrations.every(
+                (row, index) =>
+
+                    row
+                    && typeof row.date === "string"
+                    && datePattern.test(row.date)
+                    && row.date ===
+                        data.orders.daily_orders?.[index]?.date
+                    && isValidCount(row.count)
+
+            )
+        ) {
+            return false;
+        }
+
+        const registrationTotal =
+            registrations.daily_registrations.reduce(
+                (total, row) => total + row.count,
+                0
+            );
+
+        if (
+            !isValidCount(registrationTotal)
+            || registrationTotal
+                !== registrations.total_registrations
+        ) {
+            return false;
+        }
+
         const dailySeries = [
             data.orders.daily_orders,
             data.engagement.daily_engagement,
@@ -987,6 +1029,24 @@
             data.underperforming.no_sale_items,
             "No services without sales were identified.",
             []
+        );
+
+        const dailyRegistrations =
+            data.registrations.daily_registrations;
+
+        renderTrendChart(
+            "#daily-registrations-chart",
+            dailyRegistrations,
+            "No new user accounts during this period."
+        );
+
+        updateTable(
+            "#daily-registrations-rows",
+            dailyRegistrations.map((row) => ({
+                label: row.date,
+                count: row.count,
+            })),
+            "No registration data."
         );
 
         // Synchronize the effective dates and category.

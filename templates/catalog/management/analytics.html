@@ -1239,6 +1239,113 @@
             </section>
 
 
+            <!-- USER REGISTRATION ANALYTICS -->
+
+            <section
+                class="ba-section ba-registrations"
+                aria-labelledby="registration-analytics-heading"
+            >
+
+                <div class="ba-section-heading">
+
+                    <p class="ba-eyebrow">ACCOUNT GROWTH</p>
+
+                    <h2 id="registration-analytics-heading">
+                        User Registration Analytics
+                    </h2>
+
+                    <p>
+                        Monitor new user accounts created
+                        during the selected reporting period.
+                    </p>
+
+                </div>
+
+                <div class="ba-detail-grid">
+
+                    <article class="ba-panel ba-panel-wide">
+
+                        <h3>Account Registration Trends</h3>
+
+                        <dl class="ba-metrics">
+
+                            <dt>New user accounts</dt>
+
+                            <dd data-metric="registrations.total_registrations">
+                                {{ report.registrations.total_registrations }}
+                            </dd>
+
+                        </dl>
+
+                        <div
+                            id="daily-registrations-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <details class="ba-chart-details">
+
+                            <summary>
+                                View daily registration data
+                            </summary>
+
+                            <div
+                                class="ba-table-wrapper"
+                                tabindex="0"
+                                role="region"
+                                aria-label="Daily user registration data"
+                            >
+
+                                <table class="ba-table">
+
+                                    <caption>
+                                        New accounts by registration date
+                                    </caption>
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Date</th>
+                                            <th scope="col">New Accounts</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="daily-registrations-rows">
+
+                                        {% for row in report.registrations.daily_registrations %}
+
+                                            <tr>
+                                                <th scope="row">
+                                                    {{ row.date }}
+                                                </th>
+                                                <td>{{ row.count }}</td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </details>
+
+                        <p class="ba-panel-note">
+                            Registration statistics include existing
+                            user accounts of all roles, including
+                            inactive accounts. Pending registration
+                            requests without a created account and
+                            deleted accounts are excluded.
+                            Catalogue category filters do not affect
+                            these statistics.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
             <!-- REPORTING METHODOLOGY -->
 
             <aside

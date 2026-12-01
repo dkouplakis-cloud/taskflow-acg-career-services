@@ -1243,7 +1243,8 @@
     font-size: 1.08rem;
 }
 
-.tf-business-analytics .ba-opportunities .ba-metrics {
+.tf-business-analytics .ba-opportunities .ba-metrics,
+.tf-business-analytics .ba-registrations .ba-metrics {
     align-items: center;
     gap: 0.75rem;
 
@@ -1255,14 +1256,16 @@
     border-radius: 8px;
 }
 
-.tf-business-analytics .ba-opportunities .ba-metrics dt {
+.tf-business-analytics .ba-opportunities .ba-metrics dt,
+.tf-business-analytics .ba-registrations .ba-metrics dt {
     padding: 0;
 
     font-size: 0.85rem;
     line-height: 1.5;
 }
 
-.tf-business-analytics .ba-opportunities .ba-metrics dd {
+.tf-business-analytics .ba-opportunities .ba-metrics dd,
+.tf-business-analytics .ba-registrations .ba-metrics dd {
     max-width: none;
     padding: 0;
 
@@ -1281,7 +1284,9 @@
     overflow: auto;
 }
 
-.tf-business-analytics .ba-opportunities .ba-table-wrapper:focus-visible {
+.tf-business-analytics .ba-opportunities .ba-table-wrapper:focus-visible,
+.tf-business-analytics .ba-registrations .ba-table-wrapper:focus-visible,
+.tf-business-analytics .ba-registrations .ba-chart-details summary:focus-visible {
     outline: 2px solid var(--ba-heading);
     outline-offset: 3px;
 }
