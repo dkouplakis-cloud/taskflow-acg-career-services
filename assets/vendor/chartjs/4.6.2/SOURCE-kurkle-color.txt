@@ -1,0 +1,6 @@
+Library: @kurkle/color
+Version: 0.6.6
+License: MIT
+Bundled within Chart.js
+Source: https://registry.npmjs.org/@kurkle/color/-/color-0.6.6.tgz
+Package integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==

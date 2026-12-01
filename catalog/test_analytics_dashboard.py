@@ -30,6 +30,8 @@ from .models import (
     CatalogItem,
     CatalogRating,
     Category,
+    Order,
+    OrderItem,
 )
 
 
@@ -794,7 +796,7 @@ class AnalyticsDashboardTests(TestCase):
         )
 
     def test_server_rendered_tables_are_available_without_javascript(self):
-        """All five charts have equivalent server-rendered data tables."""
+        """All seven charts have equivalent server-rendered data tables."""
 
         response = self.client.get(self.dashboard_url)
 
@@ -803,6 +805,8 @@ class AnalyticsDashboardTests(TestCase):
         table_ids = [
             "category-distribution-rows",
             "daily-orders-rows",
+            "daily-revenue-rows",
+            "best-selling-items-rows",
             "daily-engagement-rows",
             "popular-services-rows",
             "rating-distribution-rows",
@@ -841,6 +845,275 @@ class AnalyticsDashboardTests(TestCase):
 
         self.assertContains(response, 'method="get"')
         self.assertContains(response, 'type="submit"')
+
+    def test_local_chartjs_loads_before_analytics_script(self):
+        """
+        Load the pinned local charting library before
+        the dependent dashboard enhancement script.
+        """
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        chart_url = static(
+            "vendor/chartjs/4.6.2/chart.umd.min.js"
+        )
+
+        analytics_url = static(
+            "js/catalog-analytics.js"
+        )
+
+        self.assertContains(
+            response,
+            f'<script src="{chart_url}" defer></script>',
+            count=1,
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            f'<script src="{analytics_url}" defer></script>',
+            count=1,
+            html=True,
+        )
+
+        content = response.content.decode(
+            response.charset
+        )
+
+        self.assertLess(
+            content.index(f'src="{chart_url}"'),
+            content.index(f'src="{analytics_url}"'),
+        )
+
+    def test_empty_order_analytics_are_server_rendered(self):
+        """
+        Reports without orders must display meaningful
+        empty states and zero monetary values.
+        """
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            'id="daily-revenue-chart"',
+            count=1,
+        )
+
+        self.assertContains(
+            response,
+            'id="best-selling-items-chart"',
+            count=1,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="daily-revenue-rows">'
+                '<tr>'
+                f'<th scope="row">{self.today.isoformat()}</th>'
+                '<td>€0.00</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="best-selling-items-rows">'
+                '<tr>'
+                '<td colspan="2">No qualifying orders.</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+    def test_order_analytics_render_historical_prices_and_rankings(self):
+        """
+        Render genuine monetary totals and service rankings
+        using historical order prices and ordered quantities.
+        """
+
+        order = Order.objects.create(
+            user=self.regular_user,
+            status=Order.OrderStatus.CONFIRMED,
+            total_amount=Decimal("25.00"),
+        )
+
+        # The historical price intentionally differs
+        # from the current catalogue price of €15.00.
+        OrderItem.objects.create(
+            order=order,
+            catalog_item=self.consultation,
+            item_name=self.consultation.name,
+            quantity=2,
+            unit_price=Decimal("12.50"),
+        )
+
+        OrderItem.objects.create(
+            order=order,
+            catalog_item=self.workshop,
+            item_name=self.workshop.name,
+            quantity=3,
+            unit_price=Decimal("0.00"),
+        )
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="daily-revenue-rows">'
+                '<tr>'
+                f'<th scope="row">{self.today.isoformat()}</th>'
+                '<td>€25.00</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="best-selling-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.workshop.name}</th>'
+                '<td>3</td>'
+                '</tr>'
+                '<tr>'
+                f'<th scope="row">{self.consultation.name}</th>'
+                '<td>2</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        # A category filter must restrict both monetary
+        # totals and rankings to matching order lines.
+        filtered_response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+                "category": self.advising.slug,
+            },
+        )
+
+        self.assertEqual(
+            filtered_response.status_code,
+            200,
+        )
+
+        self.assertContains(
+            filtered_response,
+            (
+                '<tbody id="best-selling-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.consultation.name}</th>'
+                '<td>2</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        self.assertNotContains(
+            filtered_response,
+            self.workshop.name,
+        )
+
+        self.assertEqual(
+            filtered_response.context["report"]["orders"][
+                "simulated_order_value"
+            ],
+            "25.00",
+        )
+
+    def test_cancelled_orders_do_not_contribute_to_order_panels(self):
+        """
+        Cancelled orders must not produce simulated
+        revenue or best-selling service rankings.
+        """
+
+        order = Order.objects.create(
+            user=self.regular_user,
+            status=Order.OrderStatus.CANCELLED,
+            total_amount=Decimal("45.00"),
+        )
+
+        OrderItem.objects.create(
+            order=order,
+            catalog_item=self.consultation,
+            item_name=self.consultation.name,
+            quantity=3,
+            unit_price=Decimal("15.00"),
+        )
+
+        response = self.client.get(
+            self.dashboard_url,
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        orders = response.context["report"]["orders"]
+
+        self.assertEqual(orders["total_orders"], 1)
+        self.assertEqual(orders["cancelled_orders"], 1)
+        self.assertEqual(orders["active_orders"], 0)
+
+        self.assertEqual(
+            orders["simulated_order_value"],
+            "0.00",
+        )
+
+        self.assertEqual(
+            orders["best_selling_items"],
+            [],
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="daily-revenue-rows">'
+                '<tr>'
+                f'<th scope="row">{self.today.isoformat()}</th>'
+                '<td>€0.00</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            "No qualifying orders.",
+        )
 
     def test_empty_catalogue_renders_successfully(self):
         """An empty reporting dataset must remain usable."""

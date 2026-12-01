@@ -537,6 +537,121 @@
 
                     </article>
 
+                    <article class="ba-panel">
+
+                        <h3>Daily Simulated Revenue</h3>
+
+                        <div
+                            id="daily-revenue-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <details class="ba-chart-details">
+
+                            <summary>View daily revenue data</summary>
+
+                            <div class="ba-table-wrapper">
+
+                                <table class="ba-table">
+
+                                    <caption>
+                                        Simulated revenue by date
+                                    </caption>
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Date</th>
+                                            <th scope="col">Revenue</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="daily-revenue-rows">
+
+                                        {% for row in report.orders.daily_revenue %}
+
+                                            <tr>
+                                                <th scope="row">
+                                                    {{ row.date }}
+                                                </th>
+                                                <td>&euro;{{ row.amount }}</td>
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </details>
+
+                        <p class="ba-panel-note">
+                            Historical order prices are used.
+                            Cancelled orders are excluded.
+                            All monetary values are simulated.
+                        </p>
+
+                    </article>
+
+                    <article class="ba-panel">
+
+                        <h3>Top Five Best-Selling Services</h3>
+
+                        <div
+                            id="best-selling-items-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Services ranked by ordered units
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Service</th>
+                                        <th scope="col">Units</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="best-selling-items-rows">
+
+                                    {% for row in report.orders.best_selling_items %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.label }}
+                                            </th>
+                                            <td>{{ row.count }}</td>
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="2">
+                                                No qualifying orders.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="ba-panel-note">
+                            Rankings include free and paid services.
+                            Cancelled orders do not contribute.
+                        </p>
+
+                    </article>
+
                 </div>
 
             </section>
@@ -648,7 +763,7 @@
 
                     </article>
 
-                    <article class="ba-panel ba-panel-wide">
+                    <article class="ba-panel">
 
                         <h3>Most Viewed Services</h3>
 
@@ -698,6 +813,66 @@
                             </table>
 
                         </div>
+
+                    </article>
+
+                    <article class="ba-panel">
+
+                        <h3>Most Viewed Categories</h3>
+
+                        <div
+                            id="most-viewed-categories-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Categories ranked by recorded service views
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Views</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="most-viewed-categories-rows">
+
+                                    {% for row in report.engagement.most_viewed_categories %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.label }}
+                                            </th>
+                                            <td>{{ row.count }}</td>
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="2">
+                                                No recorded category views.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="ba-panel-note">
+                            The chart displays up to ten categories.
+                            The table includes all categories with
+                            recorded views. Each view is attributed
+                            to the directly assigned service category.
+                        </p>
 
                     </article>
 
@@ -818,6 +993,72 @@
 
                     </article>
 
+                    <article class="ba-panel ba-panel-wide">
+
+                        <h3>Top Five Highest-Rated Services</h3>
+
+                        <div
+                            id="highest-rated-items-chart"
+                            class="ba-chart"
+                        ></div>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Services ranked by average user rating
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Service</th>
+                                        <th scope="col">Average Rating</th>
+                                        <th scope="col">Ratings</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="highest-rated-items-rows">
+
+                                    {% for row in report.ratings.highest_rated_items %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.label }}
+                                            </th>
+                                            <td>
+                                                {{ row.average_rating|floatformat:"2u" }}/5
+                                            </td>
+                                            <td>
+                                                {{ row.rating_count }}
+                                            </td>
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="3">
+                                                No rated services during this period.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="ba-panel-note">
+                            Services are ranked by average score.
+                            Equal averages are resolved by rating
+                            count and then service name.
+                            Unrated services are excluded.
+                        </p>
+
+                    </article>
+
                 </div>
 
             </section>
@@ -866,6 +1107,11 @@
     {% endif %}
 
 </div>
+
+<script
+    src="{% static 'vendor/chartjs/4.6.2/chart.umd.min.js' %}"
+    defer
+></script>
 
 <script
     src="{% static 'js/catalog-analytics.js' %}"

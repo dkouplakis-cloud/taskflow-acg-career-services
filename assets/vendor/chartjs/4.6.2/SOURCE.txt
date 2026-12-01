@@ -1,0 +1,6 @@
+Library: Chart.js
+Version: 4.6.2
+License: MIT
+Source: https://registry.npmjs.org/chart.js/-/chart.js-4.6.2.tgz
+Package integrity: sha512-xachB+pPHjp0syJi7llUBA1w3kMYl6NF3o7eVrvjnWCT+IB2zMaF2pX5UYDiwbbfsioFEIRnAjreNOMsGj5TIA==
+Documentation: https://www.chartjs.org/docs/

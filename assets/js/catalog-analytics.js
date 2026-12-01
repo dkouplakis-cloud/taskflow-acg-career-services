@@ -6,7 +6,7 @@
  * Administrator business analytics.
  *
  * Progressively enhance server-rendered reports using
- * the protected JSON endpoint and native SVG charts.
+ * the protected JSON endpoint and local Chart.js charts.
  */
 
 (() => {
@@ -39,7 +39,7 @@
 
     const endpoint = dashboard.dataset.analyticsEndpoint;
 
-    const SVG_NS = "http://www.w3.org/2000/svg";
+    const chartSpecifications = new Map();
 
     const REQUEST_TIMEOUT = 15000;
 
@@ -50,33 +50,6 @@
     ];
 
     let pending = false;
-
-
-    /**
-     * Create an SVG element with geometric attributes.
-     *
-     * Visual styling remains in the external stylesheet.
-     */
-    function createSvgElement(tag, attributes = {}) {
-
-        const element = document.createElementNS(
-            SVG_NS,
-            tag
-        );
-
-        Object.entries(attributes).forEach(
-            ([name, value]) => {
-
-                element.setAttribute(
-                    name,
-                    String(value)
-                );
-
-            }
-        );
-
-        return element;
-    }
 
 
     /**
@@ -172,107 +145,79 @@
         });
     }
 
+    /**
+     * Format numerical chart values as simulated euro amounts.
+     */
+    function formatCurrency(value) {
+
+        return new Intl.NumberFormat("en-IE", {
+            style: "currency",
+            currency: "EUR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        }).format(value);
+    }
 
     /**
-     * Render a horizontal distribution chart.
-     *
-     * Bar geometry uses SVG attributes rather than
-     * dynamically inserted inline CSS.
+     * Read chart colours from the current application theme.
      */
-    function renderBarChart(selector, rows, emptyMessage) {
+    function getChartPalette() {
 
-        const container = dashboard.querySelector(selector);
+        const styles = window.getComputedStyle(dashboard);
 
-        if (!container) {
-            return;
-        }
+        return {
+            primary: styles.getPropertyValue(
+                "--ba-chart-primary"
+            ).trim(),
 
-        const maximum = Math.max(
-            0,
-            ...rows.map((row) => row.count)
-        );
+            secondary: styles.getPropertyValue(
+                "--ba-chart-secondary"
+            ).trim(),
 
-        if (rows.length === 0 || maximum === 0) {
+            text: styles.getPropertyValue(
+                "--ba-text"
+            ).trim(),
 
-            renderEmptyChart(
-                container,
-                emptyMessage
-            );
+            muted: styles.getPropertyValue(
+                "--ba-muted"
+            ).trim(),
 
-            return;
-        }
+            grid: styles.getPropertyValue(
+                "--ba-chart-grid"
+            ).trim(),
 
-        const chart = document.createElement("div");
-
-        chart.className = "ba-chart-bars";
-
-        // The accompanying data table provides the
-        // accessible equivalent of the visual chart.
-        chart.setAttribute("aria-hidden", "true");
-
-        rows.forEach((item) => {
-
-            const row = document.createElement("div");
-
-            row.className = "ba-chart-row";
-
-            const heading = document.createElement("div");
-
-            heading.className = "ba-chart-label";
-
-            const label = document.createElement("span");
-
-            label.textContent = item.label;
-
-            const count = document.createElement("strong");
-
-            count.textContent = String(item.count);
-
-            heading.append(label, count);
-
-            const svg = createSvgElement("svg", {
-                viewBox: "0 0 1000 14",
-                preserveAspectRatio: "none",
-                focusable: "false",
-            });
-
-            const track = createSvgElement("rect", {
-                x: 0,
-                y: 0,
-                width: 1000,
-                height: 14,
-                class: "ba-chart-track",
-            });
-
-            const fill = createSvgElement("rect", {
-                x: 0,
-                y: 0,
-                width: (item.count / maximum) * 1000,
-                height: 14,
-                class: "ba-chart-fill",
-            });
-
-            svg.append(track, fill);
-
-            row.append(heading, svg);
-
-            chart.appendChild(row);
-        });
-
-        container.replaceChildren(chart);
+            surface: styles.getPropertyValue(
+                "--ba-surface"
+            ).trim(),
+        };
     }
 
 
     /**
-     * Render a daily trend chart with integer axes.
-     *
-     * Zero-activity days are retained. The accessible
-     * table remains available beneath the chart.
+     * Destroy an existing chart before replacing its canvas.
      */
-    function renderTrendChart(
+    function destroyChart(container) {
+
+        const canvas = container.querySelector("canvas");
+
+        if (canvas && window.Chart) {
+            window.Chart.getChart(canvas)?.destroy();
+        }
+    }
+
+
+    /**
+     * Render a responsive Chart.js visualization.
+     *
+     * Accessible HTML tables remain the authoritative
+     * numerical alternative to the visual presentation.
+     */
+    function renderChart(
         selector,
         rows,
-        emptyMessage
+        emptyMessage,
+        type,
+        format = "count"
     ) {
 
         const container = dashboard.querySelector(selector);
@@ -281,196 +226,306 @@
             return;
         }
 
-        const maximum = Math.max(
-            0,
-            ...rows.map((row) => row.count)
-        );
+        chartSpecifications.set(selector, {
+            rows,
+            emptyMessage,
+            type,
+            format,
+        });
 
-        if (rows.length === 0 || maximum === 0) {
+        destroyChart(container);
+
+        if (
+            rows.length === 0
+            || !rows.some((row) => row.count > 0)
+        ) {
+            renderEmptyChart(container, emptyMessage);
+            return;
+        }
+
+        // Preserve the numerical report if Chart.js
+        // is unavailable or fails to initialize.
+        if (typeof window.Chart !== "function") {
 
             renderEmptyChart(
                 container,
-                emptyMessage
+                "Chart unavailable. See the data table."
             );
 
             return;
         }
 
-        const width = 400;
-        const height = 190;
+        const palette = getChartPalette();
 
-        const left = 44;
-        const right = 18;
-        const top = 14;
-        const bottom = 34;
+        const isTrend = type === "line";
 
-        const plotWidth = width - left - right;
+        const frame = document.createElement("div");
 
-        const plotHeight = height - top - bottom;
+        frame.className = "ba-chart-frame";
 
-        const baseline = top + plotHeight;
+        if (!isTrend && rows.length > 5) {
+            frame.classList.add("ba-chart-frame-tall");
+        }
 
-        // Use integer tick intervals for event counts.
-        const step = Math.max(
-            1,
-            Math.ceil(maximum / 4)
+        const canvas = document.createElement("canvas");
+
+        // The accompanying table provides the accessible
+        // equivalent of the canvas visualization.
+        canvas.setAttribute("aria-hidden", "true");
+
+        frame.appendChild(canvas);
+
+        container.replaceChildren(frame);
+
+        const labels = rows.map(
+            (row) => isTrend ? row.date : row.label
         );
 
-        const axisMaximum = Math.ceil(
-            maximum / step
-        ) * step;
+        const values = rows.map(
+            (row) => row.count
+        );
 
-        const svg = createSvgElement("svg", {
-            viewBox: `0 0 ${width} ${height}`,
-            "aria-hidden": "true",
-            focusable: "false",
-        });
+        const categoryScale = {
+            grid: {
+                display: false,
+            },
 
-        function xPosition(index) {
+            ticks: {
+                color: palette.muted,
+                autoSkip: isTrend,
+                maxRotation: 0,
 
-            if (rows.length === 1) {
-                return left + plotWidth / 2;
-            }
+                callback(value) {
 
-            return left
-                + (index / (rows.length - 1))
-                * plotWidth;
+                    const label = String(
+                        this.getLabelForValue(value)
+                    );
+
+                    if (isTrend) {
+                        return label.slice(5);
+                    }
+
+                    // Keep long service names from
+                    // consuming the entire plotting area.
+                    return label.length > 24
+                        ? `${label.slice(0, 23)}…`
+                        : label;
+                },
+            },
+        };
+
+        if (isTrend) {
+            categoryScale.ticks.maxTicksLimit = 6;
         }
 
-        function yPosition(count) {
+        const valueScale = {
+            beginAtZero: true,
 
-            return baseline
-                - (count / axisMaximum)
-                * plotHeight;
-        }
+            grid: {
+                color: palette.grid,
+            },
 
-        // Draw horizontal gridlines and count labels.
-        for (
-            let value = 0;
-            value <= axisMaximum;
-            value += step
-        ) {
+            ticks: {
+                color: palette.muted,
+                precision: 0,
+            },
+        };
 
-            const y = yPosition(value);
+        if (format === "currency") {
 
-            svg.appendChild(
-                createSvgElement("line", {
-                    x1: left,
-                    x2: width - right,
-                    y1: y,
-                    y2: y,
-                    class: "ba-chart-gridline",
-                })
-            );
+            // Monetary axes must support fractional values.
+            delete valueScale.ticks.precision;
 
-            const label = createSvgElement("text", {
-                x: left - 8,
-                y: y + 4,
-                "text-anchor": "end",
-                class: "ba-chart-axis-label",
-            });
-
-            label.textContent = new Intl.NumberFormat(
-                "en",
-                { notation: "compact" }
-            ).format(value);
-
-            svg.appendChild(label);
-        }
-
-        // Draw a limited number of date labels to
-        // avoid overlapping text on smaller screens.
-        const labelIndexes = new Set([
-            0,
-            Math.floor((rows.length - 1) / 2),
-            rows.length - 1,
-        ]);
-
-        labelIndexes.forEach((index) => {
-
-            const label = createSvgElement("text", {
-                x: xPosition(index),
-                y: height - 10,
-                "text-anchor": "middle",
-                class: "ba-chart-axis-label",
-            });
-
-            label.textContent = rows[index].date.slice(5);
-
-            svg.appendChild(label);
-        });
-
-        const points = rows.map((row, index) => ({
-            x: xPosition(index),
-            y: yPosition(row.count),
-        }));
-
-        const lineCoordinates = points.map(
-            (point) => `${point.x},${point.y}`
-        ).join(" ");
-
-        // Add a subtle area beneath multi-day trends.
-        if (points.length > 1) {
-
-            const first = points[0];
-
-            const last = points[points.length - 1];
-
-            svg.appendChild(
-                createSvgElement("polygon", {
-                    points:
-                        `${first.x},${baseline} `
-                        + lineCoordinates
-                        + ` ${last.x},${baseline}`,
-                    class: "ba-chart-area",
-                })
-            );
-
-            svg.appendChild(
-                createSvgElement("polyline", {
-                    points: lineCoordinates,
-                    class: "ba-chart-line",
-                })
+            valueScale.ticks.callback = (value) => (
+                formatCurrency(value)
             );
         }
 
-        // Highlight recorded activity with visible points.
-        points.forEach((point, index) => {
+                if (format === "rating") {
 
-            if (
-                rows[index].count === 0
-                && rows.length > 1
-            ) {
-                return;
-            }
+            // All service ratings use the same
+            // five-point scale for fair comparisons.
+            valueScale.min = 0;
+            valueScale.max = 5;
+            valueScale.ticks.stepSize = 1;
+        }
 
-            const marker = createSvgElement("circle", {
-                cx: point.x,
-                cy: point.y,
-                r: 3.5,
-                class: "ba-chart-point",
+        const dataset = {
+            data: values,
+
+            borderColor: palette.primary,
+
+            backgroundColor: isTrend
+                ? palette.primary
+                : values.map(
+                    (_, index) => index % 2 === 0
+                        ? palette.primary
+                        : palette.secondary
+                ),
+
+            borderWidth: isTrend ? 2 : 0,
+        };
+
+        if (isTrend) {
+
+            Object.assign(dataset, {
+                tension: 0,
+                fill: false,
+                pointRadius: rows.length > 60 ? 0 : 3,
+                pointHoverRadius: 5,
             });
 
-            const tooltip = createSvgElement("title");
+        } else {
 
-            tooltip.textContent =
-                `${rows[index].date}: ${rows[index].count}`;
+            Object.assign(dataset, {
+                borderRadius: 5,
+                maxBarThickness: 26,
+            });
+        }
 
-            marker.appendChild(tooltip);
+        try {
 
-            svg.appendChild(marker);
-        });
+            new window.Chart(canvas, {
+                type,
 
-        container.replaceChildren(svg);
+                data: {
+                    labels,
+                    datasets: [dataset],
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+
+                    indexAxis: isTrend ? "x" : "y",
+
+                    color: palette.text,
+
+                    interaction: {
+                        mode: "nearest",
+                        intersect: false,
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: false,
+                        },
+
+                        tooltip: {
+                            backgroundColor: palette.surface,
+                            titleColor: palette.text,
+                            bodyColor: palette.text,
+                            borderColor: palette.grid,
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+
+                            callbacks: {
+                                label(context) {
+
+                                    if (format === "currency") {
+                                        return formatCurrency(
+                                            context.raw
+                                        );
+                                    }
+
+                                    if (format === "rating") {
+                                        return (
+                                            Number(context.raw)
+                                                .toFixed(2)
+                                            + " / 5"
+                                        );
+                                    }
+
+                                    return String(context.raw);
+                                },
+                            },
+                        },
+                    },
+
+                    scales: isTrend
+                        ? {
+                            x: categoryScale,
+                            y: valueScale,
+                        }
+                        : {
+                            x: valueScale,
+                            y: categoryScale,
+                        },
+                },
+            });
+
+        } catch (error) {
+
+            destroyChart(container);
+
+            renderEmptyChart(
+                container,
+                "Chart unavailable. See the data table."
+            );
+
+            console.error(
+                "Unable to initialize analytics chart.",
+                error
+            );
+        }
     }
 
 
     /**
-     * Update accessible chart data tables.
-     *
-     * Use textContent instead of HTML injection.
+     * Render a horizontal count or rating distribution.
      */
-    function updateTable(selector, rows, emptyMessage) {
+    function renderBarChart(
+        selector,
+        rows,
+        emptyMessage,
+        format = "count"
+    ) {
+
+        renderChart(
+            selector,
+            rows,
+            emptyMessage,
+            "bar",
+            format
+        );
+    }
+
+
+    /**
+     * Render a daily activity or monetary trend.
+     */
+    function renderTrendChart(
+        selector,
+        rows,
+        emptyMessage,
+        format = "count"
+    ) {
+
+        renderChart(
+            selector,
+            rows,
+            emptyMessage,
+            "line",
+            format
+        );
+    }
+
+
+    /**
+     * Update accessible report tables safely.
+     *
+     * The first column identifies the row. Additional
+     * numerical columns are selected by valueKeys.
+     * Text is inserted without HTML interpretation.
+     */
+    function updateTable(
+        selector,
+        rows,
+        emptyMessage,
+        valueKeys = ["count"]
+    ) {
 
         const body = dashboard.querySelector(selector);
 
@@ -486,7 +541,7 @@
 
             const cell = document.createElement("td");
 
-            cell.colSpan = 2;
+            cell.colSpan = valueKeys.length + 1;
 
             cell.textContent = emptyMessage;
 
@@ -506,11 +561,16 @@
 
                 label.textContent = item.label;
 
-                const value = document.createElement("td");
+                row.appendChild(label);
 
-                value.textContent = String(item.count);
+                valueKeys.forEach((key) => {
 
-                row.append(label, value);
+                    const value = document.createElement("td");
+
+                    value.textContent = String(item[key]);
+
+                    row.appendChild(value);
+                });
 
                 fragment.appendChild(row);
             });
@@ -591,7 +651,12 @@
 
         const popular = data.engagement.popular_services;
 
-        const labelledRows = [distribution, popular];
+        const labelledRows = [
+            distribution,
+            popular,
+            data.orders.best_selling_items,
+            data.engagement.most_viewed_categories,
+        ];
 
         if (!labelledRows.every((rows) =>
 
@@ -607,6 +672,28 @@
             return false;
         }
 
+        // Validate the top-rated service ranking before
+        // rendering any statistics or visualizations.
+        const highestRated = data.ratings.highest_rated_items;
+
+        if (
+            !Array.isArray(highestRated)
+            || highestRated.length > 5
+            || !highestRated.every((row) =>
+
+                row
+                && typeof row.label === "string"
+                && Number.isFinite(row.average_rating)
+                && row.average_rating >= 1
+                && row.average_rating <= 5
+                && isValidCount(row.rating_count)
+                && row.rating_count > 0
+
+            )
+        ) {
+            return false;
+        }
+
         const ratingRows = data.ratings.rating_distribution;
 
         if (
@@ -617,6 +704,39 @@
                 row
                 && row.score === index + 1
                 && isValidCount(row.count)
+
+            )
+        ) {
+            return false;
+        }
+
+        // Verify the prescribed top-five order ranking.
+        if (
+            data.orders.best_selling_items.length > 5
+            || !data.orders.best_selling_items.every(
+                (row) => row.count > 0
+            )
+        ) {
+            return false;
+        }
+
+        // Revenue values remain decimal strings in the
+        // JSON response to preserve monetary precision.
+        const revenueRows = data.orders.daily_revenue;
+
+        if (
+            !Array.isArray(revenueRows)
+            || revenueRows.length !== filters.reporting_days
+            || !revenueRows.every((row, index) =>
+
+                row
+                && typeof row.date === "string"
+                && datePattern.test(row.date)
+                && row.date ===
+                    data.orders.daily_orders?.[index]?.date
+                && typeof row.amount === "string"
+                && /^\d+\.\d{2}$/.test(row.amount)
+                && Number.isFinite(Number(row.amount))
 
             )
         ) {
@@ -654,11 +774,21 @@
 
         const orders = data.orders.daily_orders;
 
+        const revenue = data.orders.daily_revenue;
+
+        const bestSelling = data.orders.best_selling_items;
+
         const engagement =
             data.engagement.daily_engagement;
 
         const popular =
             data.engagement.popular_services;
+
+        const viewedCategories =
+            data.engagement.most_viewed_categories;
+
+        const highestRated =
+            data.ratings.highest_rated_items;
 
         const ratings =
             data.ratings.rating_distribution.map(
@@ -683,6 +813,22 @@
         );
 
         renderTrendChart(
+            "#daily-revenue-chart",
+            revenue.map((row) => ({
+                date: row.date,
+                count: Number(row.amount),
+            })),
+            "No simulated revenue during this period.",
+            "currency"
+        );
+
+        renderBarChart(
+            "#best-selling-items-chart",
+            bestSelling,
+            "No qualifying orders during this period."
+        );
+
+        renderTrendChart(
             "#daily-engagement-chart",
             engagement,
             "No recorded interactions during this period."
@@ -695,9 +841,25 @@
         );
 
         renderBarChart(
+            "#most-viewed-categories-chart",
+            viewedCategories.slice(0, 10),
+            "No recorded category views."
+        );
+
+        renderBarChart(
             "#rating-distribution-chart",
             ratings,
             "No ratings were updated during this period."
+        );
+
+        renderBarChart(
+            "#highest-rated-items-chart",
+            highestRated.map((row) => ({
+                label: row.label,
+                count: row.average_rating,
+            })),
+            "No rated services during this period.",
+            "rating"
         );
 
         updateTable(
@@ -713,6 +875,21 @@
                 count: row.count,
             })),
             "No order activity."
+        );
+
+        updateTable(
+            "#daily-revenue-rows",
+            revenue.map((row) => ({
+                label: row.date,
+                count: `€${row.amount}`,
+            })),
+            "No revenue data."
+        );
+
+        updateTable(
+            "#best-selling-items-rows",
+            bestSelling,
+            "No qualifying orders."
         );
 
         updateTable(
@@ -734,6 +911,26 @@
             "#rating-distribution-rows",
             ratings,
             "No ratings recorded."
+        );
+
+        updateTable(
+            "#most-viewed-categories-rows",
+            viewedCategories,
+            "No recorded category views."
+        );
+
+        updateTable(
+            "#highest-rated-items-rows",
+            highestRated.map((row) => ({
+                label: row.label,
+                average: (
+                    row.average_rating.toFixed(2)
+                    + "/5"
+                ),
+                ratingCount: row.rating_count,
+            })),
+            "No rated services during this period.",
+            ["average", "ratingCount"]
         );
 
         // Synchronize the effective dates and category.
@@ -998,6 +1195,45 @@
             loadReport(true);
         }
     });
+
+
+    // Canvas colours must be refreshed when the
+    // application changes between light and dark themes.
+    const themeObserver = new MutationObserver(() => {
+
+        if (report.hidden) {
+            return;
+        }
+
+        chartSpecifications.forEach(
+            (specification, selector) => {
+
+                renderChart(
+                    selector,
+                    specification.rows,
+                    specification.emptyMessage,
+                    specification.type,
+                    specification.format
+                );
+            }
+        );
+    });
+
+    themeObserver.observe(
+        document.documentElement,
+        {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+        }
+    );
+
+    themeObserver.observe(
+        document.body,
+        {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+        }
+    );
 
     // Load the authorized report and initialize charts.
     loadReport();

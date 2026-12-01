@@ -716,10 +716,7 @@
 
 
 /* ==========================================================
-   09. CHART FOUNDATION
-
-   These rules also support the forthcoming JavaScript
-   chart components without requiring inline styles.
+   09. CHART.JS VISUALIZATIONS
    ========================================================== */
 
 .tf-business-analytics .ba-chart {
@@ -732,13 +729,21 @@
     display: none;
 }
 
-.tf-business-analytics .ba-chart svg {
-    display: block;
+.tf-business-analytics .ba-chart-frame {
+    position: relative;
 
     width: 100%;
-    height: auto;
+    min-width: 0;
+    height: 250px;
+}
 
-    overflow: visible;
+.tf-business-analytics .ba-chart-frame-tall {
+    height: 360px;
+}
+
+.tf-business-analytics .ba-chart-frame canvas {
+    display: block;
+    max-width: 100%;
 }
 
 .tf-business-analytics .ba-chart-empty {
@@ -761,90 +766,15 @@
     text-align: center;
 }
 
+@media (max-width: 575.98px) {
 
-/* Horizontal distribution chart components. */
+    .tf-business-analytics .ba-chart-frame {
+        height: 220px;
+    }
 
-.tf-business-analytics .ba-chart-bars {
-    display: grid;
-    gap: 0.85rem;
-}
-
-.tf-business-analytics .ba-chart-row {
-    display: grid;
-    gap: 0.35rem;
-}
-
-.tf-business-analytics .ba-chart-label {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-
-    color: var(--ba-text);
-
-    font-size: 0.83rem;
-}
-
-.tf-business-analytics .ba-chart-label span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.tf-business-analytics .ba-chart-label strong {
-    flex-shrink: 0;
-    font-variant-numeric: tabular-nums;
-}
-
-.tf-business-analytics .ba-chart-track {
-    fill: var(--ba-chart-track);
-}
-
-.tf-business-analytics .ba-chart-fill {
-    fill: var(--ba-chart-primary);
-}
-
-.tf-business-analytics .ba-chart-row:nth-child(even)
-.ba-chart-fill {
-    fill: var(--ba-chart-secondary);
-}
-
-
-/* Daily trend chart components. */
-
-.tf-business-analytics .ba-chart-gridline {
-    stroke: var(--ba-chart-grid);
-    stroke-width: 1;
-}
-
-.tf-business-analytics .ba-chart-axis-label {
-    fill: var(--ba-muted);
-
-    font-family: inherit;
-    font-size: 12px;
-}
-
-.tf-business-analytics .ba-chart-line {
-    fill: none;
-
-    stroke: var(--ba-chart-primary);
-    stroke-width: 2.5;
-
-    stroke-linecap: round;
-    stroke-linejoin: round;
-
-    vector-effect: non-scaling-stroke;
-}
-
-.tf-business-analytics .ba-chart-area {
-    fill: var(--ba-chart-primary);
-    opacity: 0.1;
-}
-
-.tf-business-analytics .ba-chart-point {
-    fill: var(--ba-chart-primary);
-
-    stroke: var(--ba-surface);
-    stroke-width: 1.5;
+    .tf-business-analytics .ba-chart-frame-tall {
+        height: 320px;
+    }
 }
 
 
@@ -1157,14 +1087,6 @@
         border: 1px solid CanvasText;
     }
 
-    .tf-business-analytics .ba-chart-fill,
-    .tf-business-analytics .ba-chart-point {
-        fill: Highlight;
-    }
-
-    .tf-business-analytics .ba-chart-line {
-        stroke: Highlight;
-    }
 }
 
 
@@ -1238,11 +1160,6 @@
 .tf-business-analytics .ba-report-meta {
     flex-wrap: wrap;
     margin-bottom: 1.25rem;
-}
-
-.tf-business-analytics .ba-chart-row svg {
-    height: 12px;
-    border-radius: 4px;
 }
 
 .tf-business-analytics #daily-orders-chart,
