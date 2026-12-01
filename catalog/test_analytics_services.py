@@ -574,6 +574,232 @@ class AnalyticsServiceTests(TestCase):
             ],
         )
 
+    def test_daily_revenue_respects_reporting_boundaries(self):
+        """
+        Aggregate historical order values by local date.
+
+        Cancelled orders and orders outside the reporting
+        period must not contribute to simulated revenue.
+        """
+
+        orders = self.report()["orders"]
+
+        self.assertEqual(
+            orders["daily_revenue"],
+            [
+                {
+                    "date": "2026-11-10",
+                    "amount": "40.40",
+                },
+                {
+                    "date": "2026-11-11",
+                    "amount": "0.00",
+                },
+                {
+                    "date": "2026-11-12",
+                    "amount": "0.30",
+                },
+            ],
+        )
+
+        daily_total = sum(
+            (
+                Decimal(row["amount"])
+                for row in orders["daily_revenue"]
+            ),
+            Decimal("0.00"),
+        )
+
+        self.assertEqual(
+            daily_total,
+            Decimal(orders["simulated_order_value"]),
+        )
+
+    def test_daily_revenue_respects_category_scope(self):
+        """
+        Mixed-category orders must contribute only
+        the monetary value of matching order lines.
+        """
+
+        workshops = self.report(
+            self.parent.slug
+        )["orders"]["daily_revenue"]
+
+        employers = self.report(
+            self.other.slug
+        )["orders"]["daily_revenue"]
+
+        self.assertEqual(
+            [row["amount"] for row in workshops],
+            ["20.40", "0.00", "0.30"],
+        )
+
+        self.assertEqual(
+            [row["amount"] for row in employers],
+            ["20.00", "0.00", "0.00"],
+        )
+
+    def test_best_selling_items_are_ranked_by_units(self):
+        """
+        Rank services by ordered quantity rather than
+        catalogue price or simulated monetary value.
+        """
+
+        orders = self.report()["orders"]
+
+        self.assertEqual(
+            orders["best_selling_items"],
+            [
+                {
+                    "item_id": self.item_a.pk,
+                    "label": self.item_a.name,
+                    "count": 5,
+                },
+                {
+                    "item_id": self.item_b.pk,
+                    "label": self.item_b.name,
+                    "count": 1,
+                },
+                {
+                    "item_id": self.item_c.pk,
+                    "label": self.item_c.name,
+                    "count": 1,
+                },
+            ],
+        )
+
+    def test_best_selling_items_respect_category_scope(self):
+        """Rank only services inside the selected category."""
+
+        workshops = self.report(
+            self.parent.slug
+        )["orders"]["best_selling_items"]
+
+        employers = self.report(
+            self.other.slug
+        )["orders"]["best_selling_items"]
+
+        self.assertEqual(
+            [
+                (row["item_id"], row["count"])
+                for row in workshops
+            ],
+            [
+                (self.item_a.pk, 5),
+                (self.item_b.pk, 1),
+            ],
+        )
+
+        self.assertEqual(
+            employers,
+            [
+                {
+                    "item_id": self.item_c.pk,
+                    "label": self.item_c.name,
+                    "count": 1,
+                },
+            ],
+        )
+
+    def test_best_selling_items_limit_and_tie_breaking(self):
+        """
+        Return at most five services with deterministic
+        ordering when ordered quantities are equal.
+        """
+
+        order = Order.objects.create(
+            user=self.student_a,
+            status=Order.OrderStatus.CONFIRMED,
+            total_amount=Decimal("10.00"),
+        )
+
+        Order.objects.filter(
+            pk=order.pk
+        ).update(
+            created_at=self.timestamp(11)
+        )
+
+        additional_items = []
+
+        # Create tied quantities in reverse alphabetical
+        # order to verify that ranking is deterministic.
+        for index in reversed(range(5)):
+
+            item = CatalogItem.objects.create(
+                name=f"Ranking Service {index}",
+                slug=f"ranking-service-{index}",
+                description="Ranking test service.",
+                category=self.child,
+                image="catalog/items/test.jpg",
+                price=Decimal("1.00"),
+                is_active=True,
+                is_available=True,
+            )
+
+            OrderItem.objects.create(
+                order=order,
+                catalog_item=item,
+                item_name=item.name,
+                quantity=2,
+                unit_price=Decimal("1.00"),
+            )
+
+            additional_items.append(item)
+
+        ranked_items = self.report()[
+            "orders"
+        ]["best_selling_items"]
+
+        self.assertEqual(len(ranked_items), 5)
+
+        expected_items = sorted(
+            additional_items,
+            key=lambda item: item.name,
+        )[:4]
+
+        self.assertEqual(
+            [row["item_id"] for row in ranked_items],
+            [self.item_a.pk] + [
+                item.pk for item in expected_items
+            ],
+        )
+
+        self.assertEqual(
+            [row["count"] for row in ranked_items],
+            [5, 2, 2, 2, 2],
+        )
+
+    def test_empty_period_returns_zero_revenue_and_no_rankings(self):
+        """Empty reporting periods must return safe defaults."""
+
+        orders = self.report(
+            start_date=date(2025, 1, 1),
+            end_date=date(2025, 1, 3),
+        )["orders"]
+
+        self.assertEqual(
+            orders["daily_revenue"],
+            [
+                {
+                    "date": "2025-01-01",
+                    "amount": "0.00",
+                },
+                {
+                    "date": "2025-01-02",
+                    "amount": "0.00",
+                },
+                {
+                    "date": "2025-01-03",
+                    "amount": "0.00",
+                },
+            ],
+        )
+
+        self.assertEqual(
+            orders["best_selling_items"],
+            [],
+        )
+
     # ==================================================
     # ENGAGEMENT ACCURACY
     # ==================================================
@@ -635,6 +861,152 @@ class AnalyticsServiceTests(TestCase):
             ],
         )
 
+    def test_most_viewed_categories_are_ranked_correctly(self):
+        """
+        Aggregate valid item views by category.
+
+        Search signals, missing items and out-of-period
+        activity must not contribute to view counts.
+        """
+
+        engagement = self.report()["engagement"]
+
+        self.assertEqual(
+            engagement["most_viewed_categories"],
+            [
+                {
+                    "category_id": self.child.pk,
+                    "label": self.child.name,
+                    "count": 2,
+                },
+                {
+                    "category_id": self.other.pk,
+                    "label": self.other.name,
+                    "count": 1,
+                },
+            ],
+        )
+
+        self.assertEqual(
+            sum(
+                row["count"]
+                for row in engagement[
+                    "most_viewed_categories"
+                ]
+            ),
+            engagement["item_views"],
+        )
+
+    def test_most_viewed_categories_respect_category_scope(self):
+        """
+        Category filters must restrict engagement
+        statistics to the selected category subtree.
+        """
+
+        workshops = self.report(
+            self.parent.slug
+        )["engagement"]["most_viewed_categories"]
+
+        employers = self.report(
+            self.other.slug
+        )["engagement"]["most_viewed_categories"]
+
+        self.assertEqual(
+            workshops,
+            [
+                {
+                    "category_id": self.child.pk,
+                    "label": self.child.name,
+                    "count": 2,
+                },
+            ],
+        )
+
+        self.assertEqual(
+            employers,
+            [
+                {
+                    "category_id": self.other.pk,
+                    "label": self.other.name,
+                    "count": 1,
+                },
+            ],
+        )
+
+    def test_most_viewed_categories_include_nested_categories(self):
+        """
+        Nested categories must remain individually
+        reportable without duplicating parent totals.
+        """
+
+        activity = CatalogActivity.objects.create(
+            user=self.student_a,
+            activity_type=CatalogActivity.ActivityType.VIEW,
+            item=self.item_b,
+        )
+
+        CatalogActivity.objects.filter(
+            pk=activity.pk
+        ).update(
+            created_at=self.timestamp(11),
+        )
+
+        engagement = self.report(
+            self.parent.slug
+        )["engagement"]
+
+        self.assertEqual(
+            engagement["most_viewed_categories"],
+            [
+                {
+                    "category_id": self.child.pk,
+                    "label": self.child.name,
+                    "count": 2,
+                },
+                {
+                    "category_id": self.grandchild.pk,
+                    "label": self.grandchild.name,
+                    "count": 1,
+                },
+            ],
+        )
+
+        self.assertEqual(
+            engagement["item_views"],
+            3,
+        )
+
+        nested_categories = self.report(
+            self.grandchild.slug
+        )["engagement"]["most_viewed_categories"]
+
+        self.assertEqual(
+            nested_categories,
+            [
+                {
+                    "category_id": self.grandchild.pk,
+                    "label": self.grandchild.name,
+                    "count": 1,
+                },
+            ],
+        )
+
+    def test_most_viewed_categories_empty_reporting_period(self):
+        """
+        Empty periods must not produce misleading
+        category rankings with fabricated view counts.
+        """
+
+        engagement = self.report(
+            start_date=date(2025, 1, 1),
+            end_date=date(2025, 1, 3),
+        )["engagement"]
+
+        self.assertEqual(
+            engagement["most_viewed_categories"],
+            [],
+        )
+
     # ==================================================
     # RATING ACCURACY
     # ==================================================
@@ -668,6 +1040,534 @@ class AnalyticsServiceTests(TestCase):
         self.assertEqual(ratings["total_ratings"], 2)
         self.assertEqual(ratings["average_rating"], 4.0)
         self.assertEqual(ratings["positive_percentage"], 50.0)
+
+    def test_highest_rated_items_are_ranked_correctly(self):
+        """
+        Rank services by average rating, using rating
+        count to resolve equal averages.
+        """
+
+        ratings = self.report()["ratings"]
+
+        self.assertEqual(
+            ratings["highest_rated_items"],
+            [
+                {
+                    "item_id": self.item_a.pk,
+                    "label": self.item_a.name,
+                    "average_rating": 4.0,
+                    "rating_count": 2,
+                },
+                {
+                    "item_id": self.item_c.pk,
+                    "label": self.item_c.name,
+                    "average_rating": 4.0,
+                    "rating_count": 1,
+                },
+            ],
+        )
+
+    def test_highest_rated_items_respect_category_scope(self):
+        """
+        Rankings must include only services within
+        the selected category and its descendants.
+        """
+
+        workshops = self.report(
+            self.parent.slug
+        )["ratings"]["highest_rated_items"]
+
+        employers = self.report(
+            self.other.slug
+        )["ratings"]["highest_rated_items"]
+
+        self.assertEqual(
+            workshops,
+            [
+                {
+                    "item_id": self.item_a.pk,
+                    "label": self.item_a.name,
+                    "average_rating": 4.0,
+                    "rating_count": 2,
+                },
+            ],
+        )
+
+        self.assertEqual(
+            employers,
+            [
+                {
+                    "item_id": self.item_c.pk,
+                    "label": self.item_c.name,
+                    "average_rating": 4.0,
+                    "rating_count": 1,
+                },
+            ],
+        )
+
+    def test_highest_rated_items_limit_and_tie_breaking(self):
+        """
+        Return at most five services, prioritizing
+        average score before rating count or name.
+        """
+
+        additional_items = []
+
+        # Six equally rated services exceed the
+        # maximum ranking size of five.
+        for index in reversed(range(6)):
+
+            item = CatalogItem.objects.create(
+                name=f"Rated Service {index}",
+                slug=f"rated-service-{index}",
+                description="Rating ranking test service.",
+                category=self.child,
+                image="catalog/items/test.jpg",
+                price=Decimal("0.00"),
+                is_active=True,
+                is_available=True,
+            )
+
+            rating = CatalogRating.objects.create(
+                user=self.student_a,
+                item=item,
+                score=5,
+            )
+
+            CatalogRating.objects.filter(
+                pk=rating.pk
+            ).update(
+                created_at=self.timestamp(11),
+                updated_at=self.timestamp(11),
+            )
+
+            additional_items.append(item)
+
+        ranked_items = self.report()[
+            "ratings"
+        ]["highest_rated_items"]
+
+        expected_items = sorted(
+            additional_items,
+            key=lambda item: item.name,
+        )[:5]
+
+        self.assertEqual(len(ranked_items), 5)
+
+        self.assertEqual(
+            [row["item_id"] for row in ranked_items],
+            [item.pk for item in expected_items],
+        )
+
+        self.assertEqual(
+            [
+                row["average_rating"]
+                for row in ranked_items
+            ],
+            [5.0] * 5,
+        )
+
+        self.assertEqual(
+            [
+                row["rating_count"]
+                for row in ranked_items
+            ],
+            [1] * 5,
+        )
+
+    def test_highest_rated_items_empty_reporting_period(self):
+        """
+        Periods without ratings must return an empty
+        ranking instead of misleading zero-rated items.
+        """
+
+        ratings = self.report(
+            start_date=date(2025, 1, 1),
+            end_date=date(2025, 1, 3),
+        )["ratings"]
+
+        self.assertEqual(
+            ratings["highest_rated_items"],
+            [],
+        )
+
+    def test_items_without_views_are_identified(self):
+        """
+        Identify services with no valid recorded views
+        during the selected reporting period.
+        """
+
+        statistics = self.report()["underperforming"]
+
+        self.assertEqual(
+            statistics["no_view_count"],
+            3,
+        )
+
+        self.assertEqual(
+            statistics["no_view_items"],
+            [
+                {
+                    "item_id": self.item_b.pk,
+                    "label": self.item_b.name,
+                },
+                {
+                    "item_id": self.hidden_item.pk,
+                    "label": self.hidden_item.name,
+                },
+                {
+                    "item_id": self.unavailable_item.pk,
+                    "label": self.unavailable_item.name,
+                },
+            ],
+        )
+
+    def test_items_without_sales_are_identified(self):
+        """
+        Services with qualifying orders must not appear
+        in the list of services without sales.
+        """
+
+        statistics = self.report()["underperforming"]
+
+        self.assertEqual(
+            statistics["no_sale_count"],
+            2,
+        )
+
+        self.assertEqual(
+            statistics["no_sale_items"],
+            [
+                {
+                    "item_id": self.hidden_item.pk,
+                    "label": self.hidden_item.name,
+                },
+                {
+                    "item_id": self.unavailable_item.pk,
+                    "label": self.unavailable_item.name,
+                },
+            ],
+        )
+
+    def test_underperforming_items_respect_category_scope(self):
+        """
+        Performance opportunities must remain restricted
+        to the selected category and its descendants.
+        """
+
+        statistics = self.report(
+            self.child.slug
+        )["underperforming"]
+
+        self.assertEqual(
+            statistics["no_view_count"],
+            2,
+        )
+
+        self.assertEqual(
+            statistics["no_sale_count"],
+            1,
+        )
+
+        self.assertEqual(
+            [
+                row["item_id"]
+                for row in statistics["no_view_items"]
+            ],
+            [
+                self.item_b.pk,
+                self.unavailable_item.pk,
+            ],
+        )
+
+        self.assertEqual(
+            [
+                row["item_id"]
+                for row in statistics["no_sale_items"]
+            ],
+            [
+                self.unavailable_item.pk,
+            ],
+        )
+
+        employers = self.report(
+            self.other.slug
+        )["underperforming"]
+
+        self.assertEqual(
+            employers["no_view_count"],
+            0,
+        )
+
+        self.assertEqual(
+            employers["no_sale_count"],
+            0,
+        )
+
+    def test_cancelled_orders_and_searches_do_not_count(self):
+        """
+        Cancelled orders and search signals must not
+        incorrectly remove underperforming services.
+        """
+
+        OrderItem.objects.create(
+            order=self.cancelled_order,
+            catalog_item=self.unavailable_item,
+            item_name=self.unavailable_item.name,
+            quantity=1,
+            unit_price=Decimal("15.00"),
+        )
+
+        activity = CatalogActivity.objects.create(
+            user=self.student_a,
+            item=self.unavailable_item,
+            activity_type=CatalogActivity.ActivityType.SEARCH,
+            search_query=(
+                f"{SEARCH_CATEGORY_PREFIX}{self.child.pk}"
+            ),
+        )
+
+        CatalogActivity.objects.filter(
+            pk=activity.pk
+        ).update(
+            created_at=self.timestamp(11),
+        )
+
+        statistics = self.report()["underperforming"]
+
+        self.assertIn(
+            self.unavailable_item.pk,
+            [
+                row["item_id"]
+                for row in statistics["no_view_items"]
+            ],
+        )
+
+        self.assertIn(
+            self.unavailable_item.pk,
+            [
+                row["item_id"]
+                for row in statistics["no_sale_items"]
+            ],
+        )
+
+    def test_items_created_after_period_are_excluded(self):
+        """
+        Services that did not yet exist must not be
+        classified as underperforming.
+        """
+
+        statistics = self.report(
+            start_date=date(2025, 1, 1),
+            end_date=date(2025, 1, 3),
+        )["underperforming"]
+
+        self.assertEqual(
+            statistics["no_view_count"],
+            0,
+        )
+
+        self.assertEqual(
+            statistics["no_sale_count"],
+            0,
+        )
+
+        self.assertEqual(
+            statistics["no_view_items"],
+            [],
+        )
+
+        self.assertEqual(
+            statistics["no_sale_items"],
+            [],
+        )
+
+    def test_daily_registrations_respect_date_boundaries(self):
+        """
+        Account registrations must be grouped by
+        local calendar date within the selected period.
+        """
+
+        User = get_user_model()
+
+        User.objects.filter(
+            pk=self.student_a.pk
+        ).update(
+            date_joined=self.timestamp(10, 0, 0),
+        )
+
+        User.objects.filter(
+            pk=self.student_b.pk
+        ).update(
+            date_joined=self.timestamp(12, 23, 59),
+        )
+
+        # Accounts outside either reporting boundary
+        # must not contribute to registration totals.
+        User.objects.create_user(
+            username="registration_before_period",
+            date_joined=self.timestamp(9, 23, 59),
+        )
+
+        User.objects.create_user(
+            username="registration_after_period",
+            date_joined=self.timestamp(13, 0, 0),
+        )
+
+        registrations = self.report()["registrations"]
+
+        self.assertEqual(
+            registrations["total_registrations"],
+            2,
+        )
+
+        self.assertEqual(
+            registrations["daily_registrations"],
+            [
+                {
+                    "date": "2026-11-10",
+                    "count": 1,
+                },
+                {
+                    "date": "2026-11-11",
+                    "count": 0,
+                },
+                {
+                    "date": "2026-11-12",
+                    "count": 1,
+                },
+            ],
+        )
+
+    def test_registrations_include_inactive_accounts(self):
+        """
+        Deactivation must not remove an existing
+        account from registration statistics.
+        """
+
+        User = get_user_model()
+
+        User.objects.filter(
+            pk=self.student_a.pk
+        ).update(
+            date_joined=self.timestamp(11),
+            is_active=False,
+        )
+
+        User.objects.filter(
+            pk=self.student_b.pk
+        ).update(
+            date_joined=self.timestamp(11),
+        )
+
+        registrations = self.report()["registrations"]
+
+        self.assertEqual(
+            registrations["total_registrations"],
+            2,
+        )
+
+        self.assertEqual(
+            [
+                row["count"]
+                for row in registrations[
+                    "daily_registrations"
+                ]
+            ],
+            [0, 2, 0],
+        )
+
+    def test_registrations_are_category_independent(self):
+        """
+        Catalogue filters must not alter account
+        registration statistics.
+        """
+
+        User = get_user_model()
+
+        User.objects.filter(
+            pk=self.student_a.pk
+        ).update(
+            date_joined=self.timestamp(10),
+        )
+
+        User.objects.filter(
+            pk=self.student_b.pk
+        ).update(
+            date_joined=self.timestamp(12),
+        )
+
+        all_categories = self.report()[
+            "registrations"
+        ]
+
+        workshops = self.report(
+            self.parent.slug
+        )["registrations"]
+
+        employers = self.report(
+            self.other.slug
+        )["registrations"]
+
+        self.assertEqual(
+            all_categories["total_registrations"],
+            2,
+        )
+
+        self.assertEqual(
+            workshops,
+            all_categories,
+        )
+
+        self.assertEqual(
+            employers,
+            all_categories,
+        )
+
+    def test_registrations_empty_reporting_period(self):
+        """
+        A period without account creations must return
+        a continuous series containing zero counts.
+        """
+
+        User = get_user_model()
+
+        User.objects.filter(
+            pk__in=[
+                self.student_a.pk,
+                self.student_b.pk,
+            ]
+        ).update(
+            date_joined=self.timestamp(11),
+        )
+
+        registrations = self.report(
+            start_date=date(2025, 1, 1),
+            end_date=date(2025, 1, 3),
+        )["registrations"]
+
+        self.assertEqual(
+            registrations["total_registrations"],
+            0,
+        )
+
+        self.assertEqual(
+            registrations["daily_registrations"],
+            [
+                {
+                    "date": "2025-01-01",
+                    "count": 0,
+                },
+                {
+                    "date": "2025-01-02",
+                    "count": 0,
+                },
+                {
+                    "date": "2025-01-03",
+                    "count": 0,
+                },
+            ],
+        )
 
     # ==================================================
     # EMPTY REPORTING PERIODS

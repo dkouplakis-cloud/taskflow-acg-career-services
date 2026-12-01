@@ -12,21 +12,22 @@ and validate reporting filters before invoking this service.
 from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
-
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import (
     Avg,
     Count,
     DecimalField,
+    Exists,
     ExpressionWrapper,
     F,
+    OuterRef,
     Q,
     Sum,
 )
 from django.db.models.functions import TruncDate
 from django.utils import timezone
-
 from .activity import SEARCH_CATEGORY_PREFIX
 from .analytics_forms import MAX_REPORTING_DAYS
 from .models import (
@@ -41,7 +42,7 @@ from .visibility import get_visible_category_ids
 
 
 POPULAR_SERVICE_LIMIT = 10
-
+TOP_ITEMS_LIMIT = 5
 POSITIVE_RATING_THRESHOLD = 4
 
 ACTIVE_ORDER_STATUSES = (
@@ -173,6 +174,85 @@ def _date_series(start_date, end_date, daily_counts):
         )
     ]
 
+def _get_underperforming_items(
+    items,
+    start_date,
+    end_date,
+):
+    """
+    Identify catalogue services without recorded views
+    or non-cancelled orders during the reporting period.
+
+    Only services created by the end of the reporting
+    period are eligible for this analysis.
+    """
+
+    eligible_items = items.filter(
+        created_at__date__lte=end_date,
+    )
+
+    # Check whether each service received at least
+    # one recorded view within the reporting period.
+    matching_views = CatalogActivity.objects.filter(
+        item_id=OuterRef("pk"),
+        activity_type=CatalogActivity.ActivityType.VIEW,
+        created_at__date__range=(
+            start_date,
+            end_date,
+        ),
+    )
+
+    # Check whether each service appeared in a valid
+    # non-cancelled order during the reporting period.
+    matching_sales = OrderItem.objects.filter(
+        catalog_item_id=OuterRef("pk"),
+        order__status__in=ACTIVE_ORDER_STATUSES,
+        order__created_at__date__range=(
+            start_date,
+            end_date,
+        ),
+    )
+
+    # Perform existence checks in the database
+    # rather than querying each service individually.
+    no_view_rows = (
+        eligible_items.filter(
+            ~Exists(matching_views)
+        )
+        .values("pk", "name")
+        .order_by("name", "pk")
+    )
+
+    no_sale_rows = (
+        eligible_items.filter(
+            ~Exists(matching_sales)
+        )
+        .values("pk", "name")
+        .order_by("name", "pk")
+    )
+
+    no_view_items = [
+        {
+            "item_id": row["pk"],
+            "label": row["name"],
+        }
+        for row in no_view_rows
+    ]
+
+    no_sale_items = [
+        {
+            "item_id": row["pk"],
+            "label": row["name"],
+        }
+        for row in no_sale_rows
+    ]
+
+    return {
+        "no_view_count": len(no_view_items),
+        "no_sale_count": len(no_sale_items),
+        "no_view_items": no_view_items,
+        "no_sale_items": no_sale_items,
+    }
 
 def _get_catalogue_statistics(
     items,
@@ -345,6 +425,8 @@ def _get_order_statistics(
         ),
     )
 
+    # Aggregate daily order counts and simulated revenue
+    # directly in the database.
     daily_rows = (
         active_lines.order_by()
         .annotate(
@@ -358,7 +440,11 @@ def _get_order_statistics(
             count=Count(
                 "order_id",
                 distinct=True,
-            )
+            ),
+            revenue=Sum(
+                line_value,
+                default=Decimal("0.00"),
+            ),
         )
         .order_by("day")
     )
@@ -367,6 +453,61 @@ def _get_order_statistics(
         row["day"]: row["count"]
         for row in daily_rows
     }
+
+    # Convert database aggregates into a continuous
+    # reporting series, including days without orders.
+    daily_revenue_amounts = {
+        row["day"]: row["revenue"]
+        for row in daily_rows
+    }
+
+    reporting_days = (
+        end_date - start_date
+    ).days + 1
+
+    daily_revenue = [
+        {
+            "date": day.isoformat(),
+            "amount": _money_string(
+                daily_revenue_amounts.get(
+                    day,
+                    Decimal("0.00"),
+                )
+            ),
+        }
+        for day in (
+            start_date + timedelta(days=offset)
+            for offset in range(reporting_days)
+        )
+    ]
+
+
+    # Rank services by their total ordered quantity.
+    # Cancelled orders are excluded.
+    best_selling_rows = (
+        active_lines.order_by()
+        .values(
+            "catalog_item_id",
+            "catalog_item__name",
+        )
+        .annotate(
+            ordered_units=Sum("quantity"),
+        )
+        .order_by(
+            "-ordered_units",
+            "catalog_item__name",
+            "catalog_item_id",
+        )[:TOP_ITEMS_LIMIT]
+    )
+
+    best_selling_items = [
+        {
+            "item_id": row["catalog_item_id"],
+            "label": row["catalog_item__name"],
+            "count": row["ordered_units"],
+        }
+        for row in best_selling_rows
+    ]
 
     return {
         **order_statistics,
@@ -388,6 +529,10 @@ def _get_order_statistics(
             end_date,
             daily_counts,
         ),
+
+        "daily_revenue": daily_revenue,
+
+        "best_selling_items": best_selling_items,
     }
 
 
@@ -495,6 +640,36 @@ def _get_engagement_statistics(
         for row in popular_rows
     ]
 
+    # Aggregate recorded service views by catalogue category.
+    # Search signals are excluded from category view counts.
+    category_view_rows = (
+        activities.filter(
+            activity_type=CatalogActivity.ActivityType.VIEW
+        )
+        .order_by()
+        .values(
+            "item__category_id",
+            "item__category__name",
+        )
+        .annotate(
+            count=Count("pk"),
+        )
+        .order_by(
+            "-count",
+            "item__category__name",
+            "item__category_id",
+        )
+    )
+
+    most_viewed_categories = [
+        {
+            "category_id": row["item__category_id"],
+            "label": row["item__category__name"],
+            "count": row["count"],
+        }
+        for row in category_view_rows
+    ]
+
     return {
         **statistics,
 
@@ -505,6 +680,7 @@ def _get_engagement_statistics(
         ),
 
         "popular_services": popular_services,
+        "most_viewed_categories": most_viewed_categories,
     }
 
 
@@ -560,6 +736,37 @@ def _get_rating_statistics(
         .values_list("score", "count")
     )
 
+    # Rank services using database-level aggregation.
+    # Only ratings within the selected reporting scope
+    # contribute to the average and rating count.
+    highest_rated_rows = (
+        ratings.order_by()
+        .values(
+            "item_id",
+            "item__name",
+        )
+        .annotate(
+            average=Avg("score"),
+            rating_count=Count("pk"),
+        )
+        .order_by(
+            "-average",
+            "-rating_count",
+            "item__name",
+            "item_id",
+        )[:TOP_ITEMS_LIMIT]
+    )
+
+    highest_rated_items = [
+        {
+            "item_id": row["item_id"],
+            "label": row["item__name"],
+            "average_rating": round(row["average"], 2),
+            "rating_count": row["rating_count"],
+        }
+        for row in highest_rated_rows
+    ]
+
     return {
         "total_ratings": total_ratings,
 
@@ -575,6 +782,8 @@ def _get_rating_statistics(
 
         "positive_percentage": positive_percentage,
 
+        "highest_rated_items": highest_rated_items,
+
         "rating_distribution": [
             {
                 "score": score,
@@ -584,6 +793,57 @@ def _get_rating_statistics(
         ],
     }
 
+
+def _get_registration_statistics(
+    start_date,
+    end_date,
+):
+    """
+    Calculate newly registered accounts over time.
+
+    Registration statistics are category-independent.
+    """
+
+    User = get_user_model()
+
+    registered_accounts = User.objects.filter(
+        date_joined__date__range=(
+            start_date,
+            end_date,
+        ),
+    )
+
+    daily_rows = (
+        registered_accounts.order_by()
+        .annotate(
+            day=TruncDate(
+                "date_joined",
+                tzinfo=timezone.get_current_timezone(),
+            )
+        )
+        .values("day")
+        .annotate(
+            count=Count("pk"),
+        )
+        .order_by("day")
+    )
+
+    daily_counts = {
+        row["day"]: row["count"]
+        for row in daily_rows
+    }
+
+    return {
+        "total_registrations": sum(
+            daily_counts.values()
+        ),
+
+        "daily_registrations": _date_series(
+            start_date,
+            end_date,
+            daily_counts,
+        ),
+    }
 
 @transaction.atomic
 def get_analytics_data(
@@ -667,6 +927,17 @@ def get_analytics_data(
 
         "ratings": _get_rating_statistics(
             items,
+            start_date,
+            end_date,
+        ),
+
+        "underperforming": _get_underperforming_items(
+            items,
+            start_date,
+            end_date,
+        ),
+
+        "registrations": _get_registration_statistics(
             start_date,
             end_date,
         ),
