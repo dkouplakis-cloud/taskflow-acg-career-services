@@ -1229,3 +1229,95 @@
         margin-bottom: 0.85rem;
     }
 }
+
+/* ==========================================================
+   CATALOGUE PERFORMANCE OPPORTUNITIES
+   ========================================================== */
+
+.tf-business-analytics .ba-opportunities .ba-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tf-business-analytics .ba-opportunities .ba-panel h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.08rem;
+}
+
+.tf-business-analytics .ba-opportunities .ba-metrics {
+    align-items: center;
+    gap: 0.75rem;
+
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+
+    background: var(--ba-surface-subtle);
+    border: 1px solid var(--ba-border);
+    border-radius: 8px;
+}
+
+.tf-business-analytics .ba-opportunities .ba-metrics dt {
+    padding: 0;
+
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.tf-business-analytics .ba-opportunities .ba-metrics dd {
+    max-width: none;
+    padding: 0;
+
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+
+    color: var(--ba-heading);
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-business-analytics .ba-opportunities .ba-table-wrapper {
+    max-height: 20rem;
+    min-width: 0;
+
+    overflow: auto;
+}
+
+.tf-business-analytics .ba-opportunities .ba-table-wrapper:focus-visible {
+    outline: 2px solid var(--ba-heading);
+    outline-offset: 3px;
+}
+
+.tf-business-analytics .ba-opportunities .ba-table {
+    width: 100%;
+    min-width: 0;
+}
+
+.tf-business-analytics .ba-opportunities .ba-table th,
+.tf-business-analytics .ba-opportunities .ba-table td {
+    padding: 0.6rem 0.85rem;
+
+    text-align: left;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.tf-business-analytics .ba-opportunities .ba-table tbody th {
+    font-weight: 500;
+    font-variant-numeric: normal;
+}
+
+.tf-business-analytics .ba-opportunities .ba-table thead th {
+    font-weight: 700;
+}
+
+.tf-business-analytics .ba-opportunities .ba-panel-note {
+    margin-top: 1rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 991.98px) {
+
+    .tf-business-analytics .ba-opportunities .ba-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
