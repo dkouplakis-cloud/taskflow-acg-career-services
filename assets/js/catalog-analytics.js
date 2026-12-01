@@ -694,6 +694,48 @@
             return false;
         }
 
+        // Validate catalogue performance opportunities.
+        const opportunities = data.underperforming;
+
+        if (!opportunities) {
+            return false;
+        }
+
+        const opportunityGroups = [
+            [
+                opportunities.no_view_count,
+                opportunities.no_view_items,
+            ],
+            [
+                opportunities.no_sale_count,
+                opportunities.no_sale_items,
+            ],
+        ];
+
+        const validOpportunities = opportunityGroups.every(
+            ([count, rows]) =>
+
+                isValidCount(count)
+                && Array.isArray(rows)
+                && rows.length === count
+                && rows.every((row) =>
+
+                    row
+                    && Number.isSafeInteger(row.item_id)
+                    && row.item_id > 0
+                    && typeof row.label === "string"
+                    && row.label.trim().length > 0
+
+                )
+                && new Set(
+                    rows.map((row) => row.item_id)
+                ).size === rows.length
+        );
+
+        if (!validOpportunities) {
+            return false;
+        }
+
         const ratingRows = data.ratings.rating_distribution;
 
         if (
@@ -931,6 +973,20 @@
             })),
             "No rated services during this period.",
             ["average", "ratingCount"]
+        );
+
+        updateTable(
+            "#no-view-items-rows",
+            data.underperforming.no_view_items,
+            "No services without views were identified.",
+            []
+        );
+
+        updateTable(
+            "#no-sale-items-rows",
+            data.underperforming.no_sale_items,
+            "No services without sales were identified.",
+            []
         );
 
         // Synchronize the effective dates and category.

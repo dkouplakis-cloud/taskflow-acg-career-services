@@ -796,7 +796,7 @@ class AnalyticsDashboardTests(TestCase):
         )
 
     def test_server_rendered_tables_are_available_without_javascript(self):
-        """All nine charts have equivalent server-rendered data tables."""
+        """All nine charts and two opportunity reports have data tables."""
 
         response = self.client.get(self.dashboard_url)
 
@@ -812,6 +812,8 @@ class AnalyticsDashboardTests(TestCase):
             "rating-distribution-rows",
             "highest-rated-items-rows",
             "most-viewed-categories-rows",
+            "no-view-items-rows",
+            "no-sale-items-rows",
         ]
 
         for table_id in table_ids:
@@ -1457,6 +1459,252 @@ class AnalyticsDashboardTests(TestCase):
                 '<tr>'
                 '<td colspan="2">'
                 'No recorded category views.'
+                '</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+    def test_services_without_views_render_counts_and_filters(self):
+        """Render services without views and respect category scope."""
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            '<dd data-metric="underperforming.no_view_count">1</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="no-view-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.consultation.name}</th>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        filtered_response = self.client.get(
+            self.dashboard_url,
+            {"category": self.advising.slug},
+        )
+
+        self.assertEqual(filtered_response.status_code, 200)
+
+        self.assertContains(
+            filtered_response,
+            (
+                '<tbody id="no-view-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.consultation.name}</th>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        parent_response = self.client.get(
+            self.dashboard_url,
+            {"category": self.workshops.slug},
+        )
+
+        self.assertEqual(parent_response.status_code, 200)
+
+        self.assertContains(
+            parent_response,
+            '<dd data-metric="underperforming.no_view_count">0</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            parent_response,
+            (
+                '<tbody id="no-view-items-rows">'
+                '<tr>'
+                '<td colspan="1">'
+                'No services without views were identified.'
+                '</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+    def test_services_without_sales_render_counts_and_filters(self):
+        """Render unsold services and exclude qualifying order items."""
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            '<dd data-metric="underperforming.no_sale_count">2</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="no-sale-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.consultation.name}</th>'
+                '</tr>'
+                '<tr>'
+                f'<th scope="row">{self.workshop.name}</th>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        order = Order.objects.create(
+            user=self.regular_user,
+            status=Order.OrderStatus.CONFIRMED,
+            total_amount=Decimal("15.00"),
+        )
+
+        OrderItem.objects.create(
+            order=order,
+            catalog_item=self.consultation,
+            item_name=self.consultation.name,
+            quantity=1,
+            unit_price=Decimal("15.00"),
+        )
+
+        updated_response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(updated_response.status_code, 200)
+
+        self.assertContains(
+            updated_response,
+            '<dd data-metric="underperforming.no_sale_count">1</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            updated_response,
+            (
+                '<tbody id="no-sale-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.workshop.name}</th>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+        filtered_response = self.client.get(
+            self.dashboard_url,
+            {"category": self.workshops.slug},
+        )
+
+        self.assertEqual(filtered_response.status_code, 200)
+
+        self.assertContains(
+            filtered_response,
+            (
+                '<tbody id="no-sale-items-rows">'
+                '<tr>'
+                f'<th scope="row">{self.workshop.name}</th>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+    def test_empty_services_without_views_are_server_rendered(self):
+        """Render a zero count when all eligible services have views."""
+
+        CatalogActivity.objects.create(
+            user=self.regular_user,
+            item=self.consultation,
+            activity_type=CatalogActivity.ActivityType.VIEW,
+        )
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.context["report"]["underperforming"][
+                "no_view_items"
+            ],
+            [],
+        )
+
+        self.assertContains(
+            response,
+            '<dd data-metric="underperforming.no_view_count">0</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="no-view-items-rows">'
+                '<tr>'
+                '<td colspan="1">'
+                'No services without views were identified.'
+                '</td>'
+                '</tr>'
+                '</tbody>'
+            ),
+            html=True,
+        )
+
+    def test_empty_services_without_sales_are_server_rendered(self):
+        """Render a zero count when all eligible services have sales."""
+
+        order = Order.objects.create(
+            user=self.regular_user,
+            status=Order.OrderStatus.CONFIRMED,
+            total_amount=Decimal("15.00"),
+        )
+
+        for item, price in (
+            (self.consultation, Decimal("15.00")),
+            (self.workshop, Decimal("0.00")),
+        ):
+            OrderItem.objects.create(
+                order=order,
+                catalog_item=item,
+                item_name=item.name,
+                quantity=1,
+                unit_price=price,
+            )
+
+        response = self.client.get(self.dashboard_url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.context["report"]["underperforming"][
+                "no_sale_items"
+            ],
+            [],
+        )
+
+        self.assertContains(
+            response,
+            '<dd data-metric="underperforming.no_sale_count">0</dd>',
+            html=True,
+        )
+
+        self.assertContains(
+            response,
+            (
+                '<tbody id="no-sale-items-rows">'
+                '<tr>'
+                '<td colspan="1">'
+                'No services without sales were identified.'
                 '</td>'
                 '</tr>'
                 '</tbody>'

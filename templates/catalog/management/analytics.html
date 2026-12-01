@@ -1064,6 +1064,171 @@
             </section>
 
 
+            <!-- CATALOGUE PERFORMANCE OPPORTUNITIES -->
+
+            <section
+                class="ba-section"
+                aria-labelledby="performance-opportunities-heading"
+            >
+
+                <div class="ba-section-heading">
+
+                    <p class="ba-eyebrow">PERFORMANCE OPPORTUNITIES</p>
+
+                    <h2 id="performance-opportunities-heading">
+                        Catalogue Performance Opportunities
+                    </h2>
+
+                    <p>
+                        Identify catalogue services without recorded views
+                        or qualifying sales during the selected period.
+                    </p>
+
+                </div>
+
+                <div class="ba-detail-grid">
+
+                    <article class="ba-panel">
+
+                        <h3>Services Without Views</h3>
+
+                        <dl class="ba-metrics">
+
+                            <dt>Services without recorded views</dt>
+
+                            <dd data-metric="underperforming.no_view_count">
+                                {{ report.underperforming.no_view_count }}
+                            </dd>
+
+                        </dl>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Services with no recorded views
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Service</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="no-view-items-rows">
+
+                                    {% for row in report.underperforming.no_view_items %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.label }}
+                                            </th>
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="1">
+                                                No services without views were identified.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="ba-panel-note">
+                            Search activity does not count as a
+                            recorded service view.
+                        </p>
+
+                    </article>
+
+                    <article class="ba-panel">
+
+                        <h3>Services Without Sales</h3>
+
+                        <dl class="ba-metrics">
+
+                            <dt>Services without qualifying sales</dt>
+
+                            <dd data-metric="underperforming.no_sale_count">
+                                {{ report.underperforming.no_sale_count }}
+                            </dd>
+
+                        </dl>
+
+                        <div class="ba-table-wrapper">
+
+                            <table class="ba-table">
+
+                                <caption>
+                                    Services with no qualifying sales
+                                </caption>
+
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Service</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="no-sale-items-rows">
+
+                                    {% for row in report.underperforming.no_sale_items %}
+
+                                        <tr>
+                                            <th scope="row">
+                                                {{ row.label }}
+                                            </th>
+                                        </tr>
+
+                                    {% empty %}
+
+                                        <tr>
+                                            <td colspan="1">
+                                                No services without sales were identified.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="ba-panel-note">
+                            Cancelled orders are excluded from
+                            qualifying sales.
+                        </p>
+
+                    </article>
+
+                    <article class="ba-panel ba-panel-wide">
+
+                        <h3>Interpreting Performance Opportunities</h3>
+
+                        <p class="ba-panel-note">
+                            These reports include catalogue services
+                            created by the end of the selected reporting
+                            period, including hidden and unavailable services.
+                            A lack of views or sales does not necessarily
+                            indicate poor service quality.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
             <!-- REPORTING METHODOLOGY -->
 
             <aside
