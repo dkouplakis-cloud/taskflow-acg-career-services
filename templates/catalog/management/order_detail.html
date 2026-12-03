@@ -1,0 +1,298 @@
+{% extends "catalog/management/order_base.html" %}
+
+{% block order_breadcrumb %}
+    <a href="{% url 'catalog_management:order_list' %}">Orders</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">Order #{{ order.pk }}</span>
+{% endblock %}
+
+{% block order_content %}
+
+<header class="ao-hero">
+    <div>
+        <p class="ao-eyebrow">COMMERCE / ORDER DETAILS</p>
+        <h1>Manage Order #{{ order.pk }}</h1>
+        <p>
+            Placed on
+            <time datetime="{{ order.created_at|date:'c' }}">
+                {{ order.created_at|date:"F j, Y, H:i" }}
+            </time>
+        </p>
+    </div>
+
+    <a class="ao-button ao-button-secondary"
+       href="{% url 'catalog_management:order_list' %}">
+        Back to Orders
+    </a>
+</header>
+
+{% if error_message %}
+    <div class="ao-error" role="alert">
+        {{ error_message }}
+    </div>
+{% endif %}
+
+<div class="ao-detail-grid">
+
+    <div class="ao-detail-main">
+
+        <section class="ao-panel"
+                 aria-labelledby="order-overview-heading">
+
+            <div class="ao-panel-heading">
+                <div>
+                    <h2 id="order-overview-heading">Order Overview</h2>
+                    <p>Current recorded payment and delivery information.</p>
+                </div>
+
+                <strong class="ao-total">
+                    &euro;{{ order.total_amount|floatformat:2 }}
+                </strong>
+            </div>
+
+            <dl class="ao-metadata">
+
+                <div>
+                    <dt>Order Status</dt>
+                    <dd>
+                        <span class="ao-status"
+                              data-state="{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Payment Method</dt>
+                    <dd>{{ order.get_payment_method_display }}</dd>
+                </div>
+
+                <div>
+                    <dt>Payment Status</dt>
+                    <dd>
+                        <span class="ao-status"
+                              data-state="{{ order.payment_status }}">
+                            {{ order.get_payment_status_display }}
+                        </span>
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Delivery Method</dt>
+                    <dd>{{ order.get_delivery_method_display }}</dd>
+                </div>
+
+                <div>
+                    <dt>Delivery Status</dt>
+                    <dd>
+                        <span class="ao-status"
+                              data-state="{{ order.delivery_status }}">
+                            {{ order.get_delivery_status_display }}
+                        </span>
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Last Updated</dt>
+                    <dd>
+                        <time datetime="{{ order.updated_at|date:'c' }}">
+                            {{ order.updated_at|date:"M j, Y, H:i" }}
+                        </time>
+                    </dd>
+                </div>
+
+            </dl>
+
+        </section>
+
+        <section class="ao-panel"
+                 aria-labelledby="ordered-services-heading">
+
+            <div class="ao-panel-heading">
+                <div>
+                    <h2 id="ordered-services-heading">Ordered Services</h2>
+                    <p>Original service details and prices captured at checkout.</p>
+                </div>
+            </div>
+
+            <div class="ao-table-region"
+                 role="region"
+                 aria-label="Ordered services"
+                 tabindex="0">
+
+                <table class="ao-table">
+                    <caption class="visually-hidden">
+                        Original order items
+                    </caption>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Service</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Unit Price</th>
+                            <th scope="col">Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for line in order_items %}
+                            <tr>
+                                <th scope="row">
+                                    {{ line.item_name }}
+                                    <span class="ao-secondary">
+                                        {{ line.get_delivery_method_display }}
+                                    </span>
+                                </th>
+
+                                <td>{{ line.quantity }}</td>
+                                <td class="ao-money">
+                                    &euro;{{ line.unit_price|floatformat:2 }}
+                                </td>
+                                <td class="ao-money">
+                                    &euro;{{ line.subtotal|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">
+                                    No recorded order items.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <section class="ao-panel"
+                 aria-labelledby="audit-heading">
+
+            <div class="ao-panel-heading">
+                <div>
+                    <h2 id="audit-heading">Administrative Activity</h2>
+                    <p>Up to 50 most recent recorded changes.</p>
+                </div>
+            </div>
+
+            <ol class="ao-audit-list">
+                {% for entry in audit_entries %}
+                    <li>
+                        <strong>{{ entry.get_change_message }}</strong>
+
+                        <span class="ao-secondary">
+                            {{ entry.user.username }}
+                            &middot;
+                            <time datetime="{{ entry.action_time|date:'c' }}">
+                                {{ entry.action_time|date:"M j, Y, H:i" }}
+                            </time>
+                        </span>
+                    </li>
+                {% empty %}
+                    <li>No administrative changes recorded yet.</li>
+                {% endfor %}
+            </ol>
+
+        </section>
+
+    </div>
+
+    <div class="ao-detail-sidebar">
+
+        <section class="ao-panel"
+                 aria-labelledby="customer-heading">
+
+            <div class="ao-panel-heading">
+                <h2 id="customer-heading">Customer</h2>
+            </div>
+
+            <dl class="ao-customer">
+                <dt>Full Name</dt>
+                <dd>{{ order.user.get_full_name|default:"Not provided" }}</dd>
+
+                <dt>Username</dt>
+                <dd>{{ order.user.username }}</dd>
+
+                <dt>Email Address</dt>
+                <dd>{{ order.user.email|default:"Not provided" }}</dd>
+            </dl>
+
+        </section>
+
+        <section class="ao-panel"
+                 aria-labelledby="order-actions-heading">
+
+            <div class="ao-panel-heading">
+                <div>
+                    <h2 id="order-actions-heading">Manage Order</h2>
+                    <p>Select an available lifecycle action.</p>
+                </div>
+            </div>
+
+            {% if available_actions %}
+
+                <form method="post"
+                      action="{% url 'catalog_management:order_action' order.pk %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="expected_version"
+                           value="{{ expected_version }}">
+
+                    <div class="ao-field">
+                        <label for="order-action">
+                            Available Action
+                        </label>
+
+                        <select name="action"
+                                id="order-action"
+                                class="form-select"
+                                required
+                                aria-describedby="order-action-note">
+
+                            <option value="">
+                                Select an action
+                            </option>
+
+                            {% for action in available_actions %}
+                                <option value="{{ action.value }}">
+                                    {{ action.label }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div id="order-action-note"
+                         class="ao-action-note">
+                        Review your selection before applying it.
+                        Cancellation is final and does not
+                        create a refund.
+                    </div>
+
+                    <button type="submit"
+                            class="ao-button ao-button-primary ao-full-width">
+                        Apply Selected Action
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="ao-action-note">
+                    No lifecycle actions are available.
+                    Historical, completed, cancelled or
+                    inconsistent orders are read-only.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

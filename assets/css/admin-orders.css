@@ -1,0 +1,516 @@
+/* TaskFlow administrator order management. */
+
+.tf-admin-orders {
+    --ao-surface: #ffffff;
+    --ao-soft: #f8fafc;
+    --ao-heading: #17233c;
+    --ao-muted: #526176;
+    --ao-border: #dce3ed;
+    --ao-accent: #1d4ed8;
+    --ao-green: #166534;
+    --ao-green-bg: #dcfce7;
+    --ao-amber: #92400e;
+    --ao-amber-bg: #fef3c7;
+    --ao-red: #991b1b;
+    --ao-red-bg: #fee2e2;
+    --ao-blue: #1e40af;
+    --ao-blue-bg: #dbeafe;
+    padding-top: 30px;
+    padding-bottom: 56px;
+    color: var(--ao-heading);
+}
+
+[data-theme="dark"] .tf-admin-orders {
+    --ao-surface: #172033;
+    --ao-soft: #1e293b;
+    --ao-heading: #f1f5f9;
+    --ao-muted: #b7c4d6;
+    --ao-border: #35445a;
+    --ao-accent: #93c5fd;
+    --ao-green: #bbf7d0;
+    --ao-green-bg: #14532d;
+    --ao-amber: #fde68a;
+    --ao-amber-bg: #78350f;
+    --ao-red: #fecaca;
+    --ao-red-bg: #7f1d1d;
+    --ao-blue: #bfdbfe;
+    --ao-blue-bg: #1e3a8a;
+}
+
+.tf-admin-orders .ao-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+    color: var(--ao-muted);
+    font-size: .86rem;
+}
+
+.tf-admin-orders .ao-breadcrumb a,
+.tf-admin-orders .ao-order-link {
+    color: var(--ao-accent);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tf-admin-orders .ao-breadcrumb a:hover,
+.tf-admin-orders .ao-order-link:hover {
+    text-decoration: underline;
+}
+
+.tf-admin-orders .ao-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 32px;
+    padding: 32px;
+    border: 1px solid var(--ao-border);
+    border-radius: 18px;
+    background: var(--ao-surface);
+}
+
+.tf-admin-orders .ao-eyebrow {
+    margin: 0 0 12px;
+    color: var(--ao-accent);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.tf-admin-orders .ao-hero h1 {
+    margin: 0;
+    color: var(--ao-heading);
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-hero p:not(.ao-eyebrow) {
+    max-width: 700px;
+    margin: 14px 0 0;
+    color: var(--ao-muted);
+    line-height: 1.7;
+}
+
+.tf-admin-orders .ao-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.tf-admin-orders .ao-panel {
+    min-width: 0;
+    margin-bottom: 24px;
+    padding: 26px;
+    border: 1px solid var(--ao-border);
+    border-radius: 15px;
+    background: var(--ao-surface);
+    box-shadow: 0 5px 18px rgb(15 23 42 / 4%);
+}
+
+.tf-admin-orders .ao-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.tf-admin-orders .ao-panel-heading h2 {
+    margin: 0;
+    color: var(--ao-heading);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.tf-admin-orders .ao-panel-heading p {
+    margin: 8px 0 0;
+    color: var(--ao-muted);
+    font-size: .88rem;
+    line-height: 1.6;
+}
+
+.tf-admin-orders .ao-filter-grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.tf-admin-orders .ao-field {
+    min-width: 0;
+}
+
+.tf-admin-orders .ao-field label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--ao-heading);
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+.tf-admin-orders .ao-field input,
+.tf-admin-orders .ao-field select {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid var(--ao-border);
+    border-radius: 9px;
+    background-color: var(--ao-surface);
+    color: var(--ao-heading);
+    font-size: .86rem;
+}
+
+[data-theme="dark"] .tf-admin-orders .ao-field select {
+    color-scheme: dark;
+}
+
+.tf-admin-orders .ao-field input::placeholder {
+    color: var(--ao-muted);
+    opacity: 1;
+}
+
+.tf-admin-orders .ao-form-actions,
+.tf-admin-orders .ao-pagination-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tf-admin-orders .ao-form-actions {
+    margin-top: 20px;
+}
+
+.tf-admin-orders .ao-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 11px 17px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: .84rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tf-admin-orders .ao-button-primary {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}
+
+.tf-admin-orders .ao-button-primary:hover {
+    background: #1e40af;
+    color: #ffffff;
+}
+
+.tf-admin-orders .ao-button-secondary {
+    background: var(--ao-soft);
+    border-color: var(--ao-border);
+    color: var(--ao-heading);
+}
+
+.tf-admin-orders .ao-button-secondary:hover {
+    border-color: var(--ao-accent);
+    color: var(--ao-heading);
+    text-decoration: underline;
+}
+
+.tf-admin-orders :is(a, button, input, select, [tabindex]):focus-visible {
+    outline: 3px solid var(--ao-accent);
+    outline-offset: 3px;
+}
+
+.tf-admin-orders .ao-table-region {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--ao-border);
+    border-radius: 11px;
+}
+
+.tf-admin-orders .ao-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--ao-heading);
+    font-size: .87rem;
+}
+
+.tf-admin-orders .ao-table thead {
+    background: var(--ao-soft);
+}
+
+.tf-admin-orders .ao-table :is(th, td) {
+    padding: 16px;
+    border-bottom: 1px solid var(--ao-border);
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-table thead th {
+    font-size: .76rem;
+    font-weight: 750;
+}
+
+.tf-admin-orders .ao-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.tf-admin-orders .ao-table tbody tr:hover {
+    background: var(--ao-soft);
+}
+
+.tf-admin-orders .ao-table th[scope="row"] {
+    font-weight: 700;
+}
+
+.tf-admin-orders .ao-secondary {
+    display: block;
+    margin-top: 6px;
+    color: var(--ao-muted);
+    font-size: .77rem;
+    font-weight: 400;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-money {
+    white-space: nowrap;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-admin-orders .ao-status {
+    display: inline-block;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--ao-soft);
+    color: var(--ao-muted);
+    font-size: .75rem;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.tf-admin-orders .ao-status:is(
+    [data-state="placed"],
+    [data-state="confirmed"],
+    [data-state="paid"],
+    [data-state="completed"]
+) {
+    background: var(--ao-green-bg);
+    color: var(--ao-green);
+}
+
+.tf-admin-orders .ao-status[data-state="pending"] {
+    background: var(--ao-amber-bg);
+    color: var(--ao-amber);
+}
+
+.tf-admin-orders .ao-status:is(
+    [data-state="cancelled"],
+    [data-state="failed"]
+) {
+    background: var(--ao-red-bg);
+    color: var(--ao-red);
+}
+
+.tf-admin-orders .ao-status:is(
+    [data-state="scheduled"],
+    [data-state="in_progress"]
+) {
+    background: var(--ao-blue-bg);
+    color: var(--ao-blue);
+}
+
+.tf-admin-orders .ao-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+    color: var(--ao-muted);
+    font-size: .83rem;
+}
+
+.tf-admin-orders .ao-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 24px;
+}
+
+.tf-admin-orders .ao-detail-main,
+.tf-admin-orders .ao-detail-sidebar {
+    min-width: 0;
+}
+
+.tf-admin-orders .ao-total {
+    color: var(--ao-heading);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-metadata {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+}
+
+.tf-admin-orders :is(.ao-metadata, .ao-customer) dt {
+    margin-bottom: 8px;
+    color: var(--ao-muted);
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.tf-admin-orders :is(.ao-metadata, .ao-customer) dd {
+    margin: 0;
+    color: var(--ao-heading);
+    font-size: .9rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-customer {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.tf-admin-orders .ao-customer dt {
+    margin: 0;
+}
+
+.tf-admin-orders .ao-customer dd:not(:last-child) {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ao-border);
+}
+
+.tf-admin-orders .ao-action-note,
+.tf-admin-orders .ao-notice {
+    padding: 16px;
+    border: 1px solid var(--ao-border);
+    border-radius: 10px;
+    background: var(--ao-soft);
+    color: var(--ao-muted);
+    font-size: .83rem;
+    line-height: 1.7;
+}
+
+.tf-admin-orders .ao-action-note {
+    margin: 16px 0;
+}
+
+.tf-admin-orders .ao-full-width {
+    width: 100%;
+}
+
+.tf-admin-orders .ao-audit-list {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.tf-admin-orders .ao-audit-list li {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--ao-border);
+    font-size: .87rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-audit-list li:last-child {
+    border-bottom: 0;
+}
+
+.tf-admin-orders .ao-error {
+    margin-bottom: 22px;
+    padding: 15px 18px;
+    border: 1px solid var(--ao-red);
+    border-radius: 9px;
+    background: var(--ao-red-bg);
+    color: var(--ao-red);
+    font-size: .9rem;
+}
+
+.tf-admin-orders .ao-empty {
+    padding: 30px 16px;
+    text-align: center;
+    color: var(--ao-muted);
+}
+
+.tf-admin-orders .ao-empty h3 {
+    color: var(--ao-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.tf-admin-orders .ao-notice {
+    margin-top: 8px;
+}
+
+.tf-admin-orders .ao-notice strong {
+    color: var(--ao-heading);
+}
+
+.tf-admin-orders .ao-notice p {
+    margin: 6px 0 0;
+}
+
+@media (max-width: 1199.98px) {
+    .tf-admin-orders .ao-filter-grid,
+    .tf-admin-orders .ao-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .tf-admin-orders .ao-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .tf-admin-orders .ao-metadata {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tf-admin-orders .ao-hero,
+    .tf-admin-orders .ao-panel {
+        padding: 22px;
+    }
+
+    .tf-admin-orders .ao-table {
+        min-width: 620px;
+    }
+}
+
+@media (max-width: 479.98px) {
+    .tf-admin-orders .ao-filter-grid,
+    .tf-admin-orders .ao-stat-grid,
+    .tf-admin-orders .ao-metadata {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-admin-orders .ao-hero,
+    .tf-admin-orders .ao-panel {
+        padding: 17px;
+    }
+
+    .tf-admin-orders .ao-form-actions > .ao-button {
+        flex: 1 1 100%;
+    }
+}

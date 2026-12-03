@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | TaskFlow{% endblock %}
+
+{% block page_class %}catalog-management-page{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet"
+          href="{% static 'css/admin-dashboard.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'css/admin-orders.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container tf-admin-dashboard tf-admin-orders">
+
+    <nav class="ao-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'catalog_management:dashboard' %}">
+            Administration
+        </a>
+        <span aria-hidden="true">/</span>
+        {% block order_breadcrumb %}{% endblock %}
+    </nav>
+
+    {% block order_content %}{% endblock %}
+
+    <aside class="ao-notice">
+        <strong>Authorized administration workspace</strong>
+        <p>
+            All payments are simulated.
+            No real funds are collected or transferred.
+            Order management actions are recorded for
+            administrative accountability.
+        </p>
+    </aside>
+
+</div>
+{% endblock %}

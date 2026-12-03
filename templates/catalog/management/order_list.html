@@ -1,0 +1,269 @@
+{% extends "catalog/management/order_base.html" %}
+
+{% block order_breadcrumb %}
+    <span aria-current="page">Orders</span>
+{% endblock %}
+
+{% block order_content %}
+
+<header class="ao-hero">
+    <div>
+        <p class="ao-eyebrow">COMMERCE / ORDER OPERATIONS</p>
+        <h1>Order Management</h1>
+        <p>
+            Monitor customer orders, simulated payments
+            and career service delivery from one workspace.
+        </p>
+    </div>
+
+    <a class="ao-button ao-button-secondary"
+       href="{% url 'catalog_management:dashboard' %}">
+        Administration Overview
+    </a>
+</header>
+
+<section class="ao-stat-grid" aria-label="Order statistics">
+
+    <article class="ad-stat-card">
+        <span class="ad-stat-label">Total Orders</span>
+        <strong class="ad-stat-value">
+            {{ statistics.total_orders }}
+        </strong>
+        <span class="ad-stat-description">
+            All recorded customer orders
+        </span>
+    </article>
+
+    <article class="ad-stat-card ad-stat-success">
+        <span class="ad-stat-label">Simulated Paid Revenue</span>
+        <strong class="ad-stat-value">
+            &euro;{{ statistics.paid_revenue|floatformat:2 }}
+        </strong>
+        <span class="ad-stat-description">
+            Non-cancelled paid orders
+        </span>
+    </article>
+
+    <article class="ad-stat-card ad-stat-attention">
+        <span class="ad-stat-label">Pending Deliveries</span>
+        <strong class="ad-stat-value">
+            {{ statistics.pending_deliveries }}
+        </strong>
+        <span class="ad-stat-description">
+            Awaiting delivery scheduling
+        </span>
+    </article>
+
+    <article class="ad-stat-card ad-stat-success">
+        <span class="ad-stat-label">Completed Deliveries</span>
+        <strong class="ad-stat-value">
+            {{ statistics.completed_deliveries }}
+        </strong>
+        <span class="ad-stat-description">
+            Successfully delivered orders
+        </span>
+    </article>
+
+</section>
+
+<section class="ao-panel" aria-labelledby="order-filters-heading">
+
+    <div class="ao-panel-heading">
+        <div>
+            <h2 id="order-filters-heading">Find customer orders</h2>
+            <p>Search and refine the order records below.</p>
+        </div>
+    </div>
+
+    {% if filter_error %}
+        <div class="ao-error" role="alert">
+            {{ filter_error }}
+        </div>
+    {% endif %}
+
+    <form method="get"
+          action="{% url 'catalog_management:order_list' %}">
+
+        <div class="ao-filter-grid">
+            {% for field in filter_form.visible_fields %}
+                <div class="ao-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="ao-form-actions">
+            <button type="submit"
+                    class="ao-button ao-button-primary">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'catalog_management:order_list' %}"
+               class="ao-button ao-button-secondary">
+                Reset Filters
+            </a>
+        </div>
+
+    </form>
+
+</section>
+
+<section class="ao-panel" aria-labelledby="customer-orders-heading">
+
+    <div class="ao-panel-heading">
+        <div>
+            <h2 id="customer-orders-heading">Customer Orders</h2>
+
+            {% if not filter_error %}
+                <p>
+                    {{ page_obj.paginator.count }}
+                    matching order{{ page_obj.paginator.count|pluralize }}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if filter_error %}
+
+        <div class="ao-empty">
+            Review the filters to display order records.
+        </div>
+
+    {% elif page_obj.object_list %}
+
+        <div class="ao-table-region"
+             role="region"
+             aria-label="Customer order results"
+             tabindex="0">
+
+            <table class="ao-table">
+                <caption class="visually-hidden">
+                    Customer order management results
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Total</th>
+                        <th scope="col">Order Status</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col">Delivery</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in page_obj %}
+                        <tr>
+                            <th scope="row">
+                                <a class="ao-order-link"
+                                   href="{% url 'catalog_management:order_detail' order.pk %}">
+                                    #{{ order.pk }}
+                                </a>
+                                <time class="ao-secondary"
+                                      datetime="{{ order.created_at|date:'c' }}">
+                                    {{ order.created_at|date:"M j, Y" }}
+                                </time>
+                            </th>
+
+                            <td>
+                                <strong>
+                                    {{ order.user.get_full_name|default:order.user.username }}
+                                </strong>
+                                <span class="ao-secondary">
+                                    {{ order.user.username }}
+                                </span>
+                            </td>
+
+                            <td class="ao-money">
+                                &euro;{{ order.total_amount|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                <span class="ao-status"
+                                      data-state="{{ order.status }}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="ao-status"
+                                      data-state="{{ order.payment_status }}">
+                                    {{ order.get_payment_status_display }}
+                                </span>
+                                <span class="ao-secondary">
+                                    {{ order.get_payment_method_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="ao-status"
+                                      data-state="{{ order.delivery_status }}">
+                                    {{ order.get_delivery_status_display }}
+                                </span>
+                                <span class="ao-secondary">
+                                    {{ order.get_delivery_method_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="ao-button ao-button-secondary"
+                                   href="{% url 'catalog_management:order_detail' order.pk %}"
+                                   aria-label="Manage order {{ order.pk }}">
+                                    Manage
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <nav class="ao-pagination" aria-label="Order results pages">
+
+            <span>
+                Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }}
+            </span>
+
+            <div class="ao-pagination-links">
+
+                {% if previous_url %}
+                    <a class="ao-button ao-button-secondary"
+                       href="{{ previous_url }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span>
+                    Page {{ page_obj.number }}
+                    of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if next_url %}
+                    <a class="ao-button ao-button-secondary"
+                       href="{{ next_url }}">
+                        Next
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </nav>
+
+    {% else %}
+
+        <div class="ao-empty">
+            <h3>No matching orders</h3>
+            <p>Try changing or clearing the search filters.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -25,9 +25,30 @@ from .analytics_views import (
 )
 
 
+from .order_management_views import (
+    order_list,
+    order_detail,
+    order_action,
+)
+
+
 app_name = "catalog_management"
 
 urlpatterns = [
+
+    # Administrator-only order management.
+    path("orders/", order_list, name="order_list"),
+    path(
+        "orders/<int:pk>/",
+        order_detail,
+        name="order_detail",
+    ),
+    path(
+        "orders/<int:pk>/action/",
+        order_action,
+        name="order_action",
+    ),
+
     path(
         "",
         management_dashboard,
