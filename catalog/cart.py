@@ -11,6 +11,7 @@ import re
 
 
 CART_SESSION_KEY = "catalog_cart"
+CHECKOUT_ATTEMPT_SESSION_KEY = "catalog_checkout_attempt"
 MAX_QUANTITY_PER_ITEM = 10
 MAX_DISTINCT_CHECKOUT_ITEMS = 100
 MAX_ITEM_ID = 9223372036854775807
@@ -74,6 +75,14 @@ def save_cart(request, cart):
     """
     Save cart contents into the Django session.
     """
+
+    previous_cart = load_cart(request)
+
+    if previous_cart != cart:
+        request.session.pop(
+            CHECKOUT_ATTEMPT_SESSION_KEY,
+            None,
+        )
 
     request.session[CART_SESSION_KEY] = cart
 

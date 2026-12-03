@@ -152,18 +152,64 @@ def get_checkout_quote(cart, *, lock_items=False):
     }
 
 
+def _persist_order(
+    user,
+    quote,
+    *,
+    delivery_methods=None,
+    **order_fields,
+):
+    """
+    Persist an order and its historical line snapshots.
+
+    The caller must execute this function inside an atomic
+    database transaction after validating the checkout.
+    """
+
+    order = Order.objects.create(
+        user=user,
+        total_amount=quote["total_amount"],
+        status=Order.OrderStatus.PLACED,
+        **order_fields,
+    )
+
+    order_items = []
+
+    for line in quote["lines"]:
+
+        item = line["item"]
+
+        delivery_method = (
+            delivery_methods[str(item.pk)]
+            if delivery_methods is not None
+            else Order.DeliveryMethod.NOT_RECORDED
+        )
+
+        order_items.append(
+            OrderItem(
+                order=order,
+                catalog_item=item,
+                item_name=item.name,
+                quantity=line["quantity"],
+                unit_price=item.price,
+                delivery_method=delivery_method,
+            )
+        )
+
+    OrderItem.objects.bulk_create(order_items)
+
+    return order
+
+
 def create_order_from_cart(user, cart):
     """
-    Create an order using current database prices.
+    Legacy simulated checkout entry point.
 
-    The cart must contain validated item IDs and
-    quantities, as returned by load_cart().
-
-    Order creation is atomic: either the order and
-    every order item are saved, or none are saved.
+    Retained temporarily during migration to the dedicated
+    checkout transaction workflow.
     """
 
-    if not user.is_authenticated:
+    if not user.is_authenticated or not user.is_active:
         raise CheckoutError(
             "You must be signed in to place an order."
         )
@@ -180,32 +226,4 @@ def create_order_from_cart(user, cart):
             lock_items=True,
         )
 
-        items = [
-            line["item"]
-            for line in quote["lines"]
-        ]
-
-        total_amount = quote["total_amount"]
-
-        # Create the order.
-        order = Order.objects.create(
-            user=user,
-            total_amount=total_amount,
-            status=Order.OrderStatus.PLACED,
-        )
-
-        # Store historical names, quantities, and prices.
-        order_items = [
-            OrderItem(
-                order=order,
-                catalog_item=item,
-                item_name=item.name,
-                quantity=cart[str(item.pk)],
-                unit_price=item.price,
-            )
-            for item in items
-        ]
-
-        OrderItem.objects.bulk_create(order_items)
-
-    return order
+        return _persist_order(user, quote)
