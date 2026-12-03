@@ -457,4 +457,3 @@ class CartEndpointSecurityTests(TestCase):
             response,
             'aria-describedby="cart-checkout-warning"',
         )
-
