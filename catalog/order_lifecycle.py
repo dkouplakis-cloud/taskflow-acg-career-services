@@ -241,3 +241,133 @@ def plan_order_transition(order, action):
     raise OrderLifecycleError(
         "Unsupported order lifecycle action."
     )
+
+
+# Customer-facing delivery progress.
+# These stages describe persisted order states, not
+# estimated dates or calculated completion percentages.
+
+ORDER_PROGRESS_STAGES = (
+    (
+        "placed",
+        "Order placed",
+        "Your order has been placed",
+        "Awaiting confirmation from Career Services.",
+    ),
+    (
+        "confirmed",
+        "Order confirmed",
+        "Your order has been confirmed",
+        "Career Services is preparing your service delivery.",
+    ),
+    (
+        "scheduled",
+        "Delivery scheduled",
+        "Your delivery has been scheduled",
+        "Your service delivery has been marked as scheduled.",
+    ),
+    (
+        "in_progress",
+        "In progress",
+        "Your service delivery is in progress",
+        "Career Services has started delivering your service.",
+    ),
+    (
+        "completed",
+        "Completed",
+        "Your service delivery is complete",
+        "All delivery activities for this order have been marked complete.",
+    ),
+)
+
+
+def get_order_progress(order):
+    """
+    Return read-only presentation data for customer tracking.
+
+    Uses the existing lifecycle consistency rules.
+    Does not perform database queries or modify the order.
+    """
+
+    if not _has_consistent_state(order):
+
+        return {
+            "state": "untracked",
+            "current_stage": None,
+            "heading": "Delivery tracking unavailable",
+            "description": (
+                "Reliable delivery progress is not available "
+                "for this order."
+            ),
+            "steps": (),
+        }
+
+    if order.status == Order.OrderStatus.CANCELLED:
+
+        return {
+            "state": "cancelled",
+            "current_stage": None,
+            "heading": "Your order has been cancelled",
+            "description": (
+                "Delivery will not proceed. "
+                "Any previously recorded payment status "
+                "remains visible in your order information."
+            ),
+            "steps": (),
+        }
+
+    if order.status == Order.OrderStatus.PLACED:
+
+        current_index = 0
+
+    else:
+
+        current_index = {
+            Order.DeliveryStatus.PENDING: 1,
+            Order.DeliveryStatus.SCHEDULED: 2,
+            Order.DeliveryStatus.IN_PROGRESS: 3,
+            Order.DeliveryStatus.COMPLETED: 4,
+        }[order.delivery_status]
+
+    completed = (
+        order.delivery_status
+        == Order.DeliveryStatus.COMPLETED
+    )
+
+    steps = []
+
+    for index, stage in enumerate(ORDER_PROGRESS_STAGES):
+
+        key, label, _, _ = stage
+
+        if completed or index < current_index:
+
+            step_state = "complete"
+
+        elif index == current_index:
+
+            step_state = "current"
+
+        else:
+
+            step_state = "upcoming"
+
+        steps.append({
+            "key": key,
+            "label": label,
+            "number": index + 1,
+            "state": step_state,
+            "is_current": index == current_index,
+        })
+
+    key, _, heading, description = (
+        ORDER_PROGRESS_STAGES[current_index]
+    )
+
+    return {
+        "state": "completed" if completed else "active",
+        "current_stage": key,
+        "heading": heading,
+        "description": description,
+        "steps": tuple(steps),
+    }

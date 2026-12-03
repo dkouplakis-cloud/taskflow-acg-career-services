@@ -1,0 +1,116 @@
+{% load catalog_order_progress %}
+
+{% with progress=order|order_progress %}
+
+<section class="tf-tracking{% if compact %} tf-tracking--compact{% endif %}"
+         data-progress-state="{{ progress.state }}"
+         aria-labelledby="delivery-progress-{{ order.pk }}">
+
+    <header class="tf-tracking__header">
+
+        <div>
+
+            <span class="tf-order__section-label">
+                SERVICE FULFILMENT
+            </span>
+
+            {% if compact %}
+
+                <h4 id="delivery-progress-{{ order.pk }}">
+                    Delivery Progress
+                </h4>
+
+            {% else %}
+
+                <h2 id="delivery-progress-{{ order.pk }}">
+                    Delivery Progress
+                </h2>
+
+            {% endif %}
+
+        </div>
+
+        <span class="tf-tracking__icon" aria-hidden="true">
+
+            <svg width="26" height="26"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="4" y="3" width="16" height="18" rx="3"/>
+                <path d="M8 8h8M8 12h8M8 16h4"/>
+
+            </svg>
+
+        </span>
+
+    </header>
+
+    <div class="tf-tracking__message">
+
+        <strong>{{ progress.heading }}</strong>
+
+        <p>{{ progress.description }}</p>
+
+    </div>
+
+    {% if progress.steps %}
+
+        <ol class="tf-tracking__steps"
+            aria-label="Delivery stages"
+            role="list">
+
+            {% for step in progress.steps %}
+
+                <li class="tf-tracking__step tf-tracking__step--{{ step.state }}"
+                    data-stage="{{ step.key }}"
+                    {% if step.is_current %}aria-current="step"{% endif %}>
+
+                    <span class="tf-tracking__marker"
+                          aria-hidden="true">
+
+                        {% if step.state == "complete" %}
+                            &#10003;
+                        {% else %}
+                            {{ step.number }}
+                        {% endif %}
+
+                    </span>
+
+                    <div class="tf-tracking__step-text">
+
+                        <strong>{{ step.label }}</strong>
+
+                        <span class="tf-tracking__step-status">
+
+                            {% if step.state == "complete" %}
+                                Complete
+                            {% elif step.state == "current" %}
+                                Current stage
+                            {% else %}
+                                Upcoming
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </li>
+
+            {% endfor %}
+
+        </ol>
+
+        <p class="tf-tracking__note">
+            Progress is updated by authorized Career Services
+            administrators.
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endwith %}
