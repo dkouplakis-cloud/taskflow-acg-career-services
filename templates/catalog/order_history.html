@@ -1,29 +1,24 @@
-
 {% extends "layout.html" %}
 {% load static %}
 
-{% block page_class %}tf-public-catalog tf-order-page{% endblock %}
+{% block page_class %}tf-public-catalog tf-order-page tf-order-history-page{% endblock %}
 
 {% block extra_css %}
     {{ block.super }}
-    <link
-        rel="stylesheet"
-        href="{% static 'css/catalog-public.css' %}"
-    >
-    <link
-        rel="stylesheet"
-        href="{% static 'css/catalog-orders.css' %}"
-    >
+    <link rel="stylesheet"
+          href="{% static 'css/catalog-public.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'css/catalog-orders.css' %}">
 {% endblock %}
 
 {% block content %}
 
 <section class="tf-order" aria-labelledby="order-history-title">
-
     <div class="container">
 
-        <!-- Breadcrumb navigation. -->
-        <nav class="tf-order__breadcrumb" aria-label="Breadcrumb">
+        <nav class="tf-order__breadcrumb"
+             aria-label="Breadcrumb">
+
             <a href="{% url 'catalog:list' %}">
                 Career Services
             </a>
@@ -31,205 +26,242 @@
             <span aria-hidden="true">/</span>
 
             <span aria-current="page">My Orders</span>
+
         </nav>
 
-        <!-- Order history introduction. -->
-        <header class="tf-order__header">
+        <header class="tf-history__header">
 
-            <span class="tf-order__eyebrow">
-                ACG CAREER SERVICES
-            </span>
+            <div class="tf-history__introduction">
 
-            <h1 id="order-history-title" class="tf-order__title">
-                My Orders
-            </h1>
+                <span class="tf-order__eyebrow">
+                    ACG CAREER SERVICES
+                </span>
 
-            <p class="tf-order__subtitle">
-                Review your previous career service selections,
-                payment information and current delivery statuses.
-            </p>
+                <h1 id="order-history-title"
+                    class="tf-order__title">
+                    My Orders
+                </h1>
+
+                <p>
+                    Review your career service orders,
+                    payment information and delivery progress.
+                </p>
+
+            </div>
+
+            <a href="{% url 'catalog:list' %}"
+               class="tf-history__browse">
+                Explore Career Services
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+
+        </header>
+
+        <div class="tf-history__toolbar">
+
+            <h2>Your order history</h2>
 
             <span class="tf-order__reference">
                 {{ orders|length }}
                 order{{ orders|length|pluralize }} recorded
             </span>
 
-        </header>
+        </div>
 
-        <!-- Orders belong exclusively to the signed-in user. -->
-        <div class="tf-order__main">
+        <div class="tf-history__orders">
 
             {% for order in orders %}
 
-                <article
-                    class="tf-order__card"
-                    aria-labelledby="order-heading-{{ order.pk }}"
-                >
+                <article class="tf-order__card tf-history__card"
+                         aria-labelledby="order-heading-{{ order.pk }}">
 
-                    <div class="tf-order__card-header">
+                    <header class="tf-history__card-header">
 
-                        <span class="tf-order__section-label">
-                            ORDER RECORD
-                        </span>
+                        <div class="tf-history__identity">
 
-                        <h2 id="order-heading-{{ order.pk }}">
-                            Order #{{ order.pk }}
-                        </h2>
-
-                    </div>
-
-                    <!-- Order metadata and recorded total. -->
-                    <div class="tf-order__details-grid">
-
-                        <div class="tf-order__detail">
-
-                            <span class="tf-order__detail-label">
-                                Order Date
+                            <span class="tf-order__section-label">
+                                ORDER REFERENCE
                             </span>
 
-                            <strong>
+                            <h3 id="order-heading-{{ order.pk }}">
+                                Order #{{ order.pk }}
+                            </h3>
+
+                            <time datetime="{{ order.created_at|date:'c' }}">
                                 {{ order.created_at|date:"F j, Y" }}
-                            </strong>
+                            </time>
 
                         </div>
 
-                        <div class="tf-order__detail">
-
-                            <span class="tf-order__detail-label">
-                                Status
-                            </span>
-
-                            <strong class="tf-order__state{% if order.status == 'cancelled' %} tf-order__state--danger{% else %} tf-order__state--success{% endif %}">
-                                {{ order.get_status_display }}
-                            </strong>
-
-                        </div>
-
-                        <div class="tf-order__detail">
+                        <div class="tf-history__financial">
 
                             <span class="tf-order__detail-label">
                                 Order Total
                             </span>
 
-                            <strong>
+                            <strong class="tf-history__total">
                                 {% if order.total_amount == 0 %}
                                     Free
                                 {% else %}
-                                    €{{ order.total_amount|floatformat:2 }}
+                                    &euro;{{ order.total_amount|floatformat:2 }}
                                 {% endif %}
                             </strong>
 
+                            <div class="tf-order__detail">
+
+                                <strong class="tf-order__state{% if order.status == 'cancelled' %} tf-order__state--danger{% else %} tf-order__state--success{% endif %}">
+
+                                    <span class="visually-hidden">
+                                        Order status:
+                                    </span>
+
+                                    {{ order.get_status_display }}
+
+                                </strong>
+
+                            </div>
+
                         </div>
 
-                        <div class="tf-order__detail">
+                    </header>
 
-                            <span class="tf-order__detail-label">
-                                Services
-                            </span>
-
-                            <strong>
-                                {{ order.items.all|length }}
-                                item{{ order.items.all|length|pluralize }}
-                            </strong>
-
-                        </div>
+                    <div class="tf-order__details-grid tf-history__metadata">
 
                         {% include "catalog/_order_payment_delivery.html" with order=order only %}
 
                     </div>
 
-                    <!-- Historical item names and quantities. -->
-                    <div class="tf-order__items">
+                    <details class="tf-history__services">
 
-                        {% for line in order.items.all %}
+                        <summary class="tf-history__services-summary">
 
-                            <div class="tf-order__item">
+                            <span class="tf-history__services-icon"
+                                  aria-hidden="true">
 
-                                <div class="tf-order__item-info">
+                                <svg width="22" height="22"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
 
-                                    <h3 class="tf-order__item-name">
-                                        {{ line.item_name }}
-                                    </h3>
+                                    <rect x="4" y="3"
+                                          width="16" height="18"
+                                          rx="2"/>
 
-                                    <p class="tf-order__item-quantity">
-                                        Quantity:
-                                        <strong>{{ line.quantity }}</strong>
-                                    </p>
+                                    <path d="M8 8h8M8 12h8M8 16h5"/>
 
-                                    <p class="tf-order__item-delivery">
-                                        Delivery:
-                                        <strong>
-                                            {{ line.get_delivery_method_display }}
+                                </svg>
+
+                            </span>
+
+                            <span class="tf-history__services-label">
+
+                                <strong>Ordered Services</strong>
+
+                                <span>
+                                    {{ order.items.all|length }}
+                                    item{{ order.items.all|length|pluralize }}
+                                </span>
+
+                            </span>
+
+                            <span class="tf-history__chevron"
+                                  aria-hidden="true"></span>
+
+                        </summary>
+
+                        <div class="tf-order__items">
+
+                            {% for line in order.items.all %}
+
+                                <div class="tf-order__item">
+
+                                    <div class="tf-order__item-info">
+
+                                        <h4 class="tf-order__item-name">
+                                            {{ line.item_name }}
+                                        </h4>
+
+                                        <p class="tf-order__item-quantity">
+                                            Quantity:
+                                            <strong>{{ line.quantity }}</strong>
+                                        </p>
+
+                                        <p class="tf-order__item-delivery">
+                                            Delivery:
+                                            <strong>
+                                                {{ line.get_delivery_method_display }}
+                                            </strong>
+                                        </p>
+
+                                    </div>
+
+                                    <div class="tf-order__item-pricing">
+
+                                        <strong class="tf-order__subtotal">
+                                            {% if line.subtotal == 0 %}
+                                                Free
+                                            {% else %}
+                                                &euro;{{ line.subtotal|floatformat:2 }}
+                                            {% endif %}
                                         </strong>
-                                    </p>
+
+                                    </div>
 
                                 </div>
 
-                                <div class="tf-order__item-pricing">
+                            {% empty %}
 
-                                    <strong class="tf-order__subtotal">
-                                        {% if line.subtotal == 0 %}
-                                            Free
-                                        {% else %}
-                                            €{{ line.subtotal|floatformat:2 }}
-                                        {% endif %}
-                                    </strong>
+                                <p class="tf-order__no-items">
+                                    No order items are available.
+                                </p>
 
-                                </div>
+                            {% endfor %}
 
-                            </div>
+                        </div>
 
-                        {% endfor %}
+                    </details>
 
-                    </div>
+                    <footer class="tf-history__card-footer">
 
-                    <!-- Existing order confirmation doubles as details. -->
-                    <div class="tf-order__card-header">
+                        <span class="tf-history__simulation">
+                            Simulated transaction
+                        </span>
 
-                        <a
-                            href="{% url 'catalog:order_confirmation' order.pk %}"
-                            class="btn btn-primary"
-                            aria-label="View details for order {{ order.pk }}"
-                        >
+                        <a href="{% url 'catalog:order_confirmation' order.pk %}"
+                           class="btn btn-primary tf-history__details-link"
+                           aria-label="View details for order {{ order.pk }}">
+
                             View Order Details
+                            <span aria-hidden="true">&rarr;</span>
+
                         </a>
 
-                    </div>
+                    </footer>
 
                 </article>
 
             {% empty %}
 
-                <!-- Helpful empty state for new student accounts. -->
-                <section
-                    class="tf-order__card"
-                    aria-labelledby="empty-orders-title"
-                >
+                <section class="tf-order__card tf-history__empty"
+                         aria-labelledby="empty-orders-title">
 
-                    <div class="tf-order__card-header">
+                    <h3 id="empty-orders-title">
+                        No orders yet
+                    </h3>
 
-                        <span class="tf-order__section-label">
-                            YOUR ORDER HISTORY
-                        </span>
+                    <p>
+                        Once you complete a simulated checkout,
+                        your career service selections will
+                        appear here.
+                    </p>
 
-                        <h2 id="empty-orders-title">
-                            No orders yet
-                        </h2>
-
-                        <p>
-                            Once you complete a simulated checkout,
-                            your career service selections will
-                            appear here.
-                        </p>
-
-                        <a
-                            href="{% url 'catalog:list' %}"
-                            class="btn btn-primary"
-                        >
-                            Explore Career Services
-                        </a>
-
-                    </div>
+                    <a href="{% url 'catalog:list' %}"
+                       class="btn btn-primary">
+                        Explore Career Services
+                    </a>
 
                 </section>
 
@@ -237,7 +269,6 @@
 
         </div>
 
-        <!-- Clearly identify the academic checkout simulation. -->
         <div class="tf-order__notice">
 
             <strong>Simulated transactions</strong>
@@ -251,7 +282,6 @@
         </div>
 
     </div>
-
 </section>
 
 {% endblock %}

@@ -687,3 +687,309 @@
     color: var(--order-heading);
     text-decoration: underline;
 }
+
+
+/* ==========================================================
+   CUSTOMER ORDER HISTORY DASHBOARD
+   ========================================================== */
+
+.tf-order-history-page .tf-history__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 42px;
+}
+
+.tf-order-history-page .tf-history__introduction {
+    flex: 1 1 400px;
+    min-width: 0;
+}
+
+.tf-order-history-page .tf-history__introduction p {
+    max-width: 650px;
+    margin: 15px 0 0;
+    color: var(--order-muted);
+    font-size: 0.96rem;
+    line-height: 1.8;
+}
+
+.tf-order-history-page .tf-history__browse {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid var(--order-border);
+    border-radius: 10px;
+    background: var(--order-surface);
+    color: var(--order-heading);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tf-order-history-page .tf-history__browse:hover {
+    border-color: var(--order-accent);
+    color: var(--order-heading);
+    text-decoration: underline;
+}
+
+.tf-order-history-page .tf-history__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.tf-order-history-page .tf-history__toolbar h2 {
+    margin: 0;
+    color: var(--order-heading);
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.tf-order-history-page .tf-history__orders {
+    display: grid;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.tf-order-history-page .tf-history__card {
+    min-width: 0;
+    margin: 0;
+}
+
+.tf-order-history-page .tf-history__card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 26px 30px;
+    border-bottom: 1px solid var(--order-border);
+    background: var(--order-soft);
+}
+
+.tf-order-history-page .tf-history__identity {
+    min-width: 0;
+}
+
+.tf-order-history-page .tf-history__identity h3 {
+    margin: 0 0 10px;
+    color: var(--order-heading);
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+}
+
+.tf-order-history-page .tf-history__identity time {
+    color: var(--order-muted);
+    font-size: 0.88rem;
+}
+
+.tf-order-history-page .tf-history__financial {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+}
+
+.tf-order-history-page .tf-history__total {
+    color: var(--order-heading);
+    font-size: clamp(1.6rem, 3vw, 2rem);
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.tf-order-history-page .tf-history__metadata {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    padding: 30px;
+}
+
+.tf-order-history-page .tf-history__services {
+    margin: 0 30px 24px;
+    border: 1px solid var(--order-border);
+    border-radius: 13px;
+    background: var(--order-soft);
+}
+
+.tf-order-history-page .tf-history__services-summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 76px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    color: var(--order-heading);
+    cursor: pointer;
+    list-style: none;
+}
+
+.tf-order-history-page .tf-history__services-summary::-webkit-details-marker {
+    display: none;
+}
+
+.tf-order-history-page .tf-history__services-summary:hover {
+    background: var(--order-surface);
+}
+
+.tf-order-history-page .tf-history__services-summary:focus-visible {
+    outline: 3px solid var(--order-accent);
+    outline-offset: -4px;
+}
+
+.tf-order-history-page .tf-history__services-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border: 1px solid var(--order-border);
+    border-radius: 10px;
+    background: var(--order-surface);
+    color: var(--order-heading);
+}
+
+.tf-order-history-page .tf-history__services-label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.tf-order-history-page .tf-history__services-label strong {
+    color: var(--order-heading);
+    font-size: 0.95rem;
+    font-weight: 750;
+}
+
+.tf-order-history-page .tf-history__services-label > span {
+    color: var(--order-muted);
+    font-size: 0.83rem;
+}
+
+.tf-order-history-page .tf-history__chevron {
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.tf-order-history-page .tf-history__services[open]
+.tf-history__chevron {
+    transform: rotate(225deg);
+}
+
+.tf-order-history-page .tf-history__services[open]
+.tf-order__items {
+    border-top: 1px solid var(--order-border);
+}
+
+.tf-order-history-page .tf-history__services
+.tf-order__items {
+    padding: 0 20px;
+}
+
+.tf-order-history-page .tf-history__card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 30px;
+    border-top: 1px solid var(--order-border);
+}
+
+.tf-order-history-page .tf-history__simulation {
+    color: var(--order-muted);
+    font-size: 0.82rem;
+}
+
+.tf-order-history-page .tf-history__details-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 750;
+}
+
+.tf-order-history-page .tf-history__empty {
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.tf-order-history-page .tf-history__empty h3 {
+    color: var(--order-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.tf-order-history-page .tf-history__empty p {
+    max-width: 450px;
+    margin: 14px auto 24px;
+    color: var(--order-muted);
+    line-height: 1.8;
+}
+
+@media (max-width: 991.98px) {
+    .tf-order-history-page .tf-history__metadata {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .tf-order-history-page .tf-history__header {
+        margin-bottom: 30px;
+    }
+
+    .tf-order-history-page .tf-history__card-header,
+    .tf-order-history-page .tf-history__metadata,
+    .tf-order-history-page .tf-history__card-footer {
+        padding: 22px;
+    }
+
+    .tf-order-history-page .tf-history__services {
+        margin: 0 22px 22px;
+    }
+
+    .tf-order-history-page .tf-history__card-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tf-order-history-page .tf-history__details-link {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .tf-order-history-page .tf-history__metadata {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-order-history-page .tf-history__financial {
+        align-items: flex-start;
+    }
+
+    .tf-order-history-page .tf-history__services-summary {
+        padding: 14px;
+    }
+}
