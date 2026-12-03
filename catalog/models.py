@@ -438,3 +438,52 @@ class OrderItem(models.Model):
             f'{self.quantity} x {self.item_name} '
             f'(Order #{self.order_id})'
         )
+
+class CartState(models.Model):
+    """
+    Authoritative session-scoped shopping cart state.
+
+    Store catalogue item identifiers, quantities and
+    server-issued checkout metadata independently of
+    Django's ordinary authentication session payload.
+
+    Payment credentials must never be stored here.
+    """
+
+    session = models.OneToOneField(
+        "sessions.Session",
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="catalog_cart_state",
+        editable=False,
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="catalog_cart_states",
+        editable=False,
+    )
+
+    cart = models.JSONField(
+        default=dict,
+        blank=True,
+    )
+
+    checkout_attempt = models.JSONField(
+        default=dict,
+        blank=True,
+    )
+
+    revision = models.PositiveBigIntegerField(
+        default=0,
+        editable=False,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        verbose_name = "cart state"
+        verbose_name_plural = "cart states"

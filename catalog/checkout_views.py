@@ -21,12 +21,13 @@ from .cart import (
     load_cart,
 )
 from .checkout_attempt import (
+    _parse_reference,
     invalidate_checkout_attempt,
     issue_checkout_attempt,
     validate_attempt_quote,
     validate_checkout_attempt,
 )
-from .checkout_forms import CheckoutForm
+from .checkout_forms import CARD_FIELD_NAMES, CheckoutForm
 from .checkout_service import (
     CheckoutError,
     get_checkout_quote,
@@ -100,11 +101,78 @@ def place_order(request):
     Submit a reviewed checkout using the secure transaction service.
     """
 
-    cart = load_cart(request)
-
     submitted_reference = request.POST.get(
         "checkout_reference"
     )
+
+    # Reject ambiguous reference submissions before lookup.
+    if len(
+        request.POST.getlist("checkout_reference")
+    ) != 1:
+        return redirect("catalog:cart")
+
+    reference = _parse_reference(submitted_reference)
+
+    # Recover an already committed order before requiring
+    # a current checkout attempt or an available catalogue.
+    #
+    # The reference is not an authentication credential.
+    # Ownership is enforced directly by the database query.
+
+    if reference is not None and request.user.is_active:
+
+        existing_order = Order.objects.filter(
+            checkout_reference=reference,
+            user=request.user,
+        ).first()
+
+        if existing_order is not None:
+
+            # Accept only recognized checkout fields.
+            # Historical order items define permitted
+            # delivery fields, not the customer's new cart.
+
+            allowed_fields = {
+                "checkout_reference",
+                "csrfmiddlewaretoken",
+                "payment_method",
+                *CARD_FIELD_NAMES,
+            }
+
+            allowed_fields.update(
+                f"delivery_{item_id}"
+                for item_id in existing_order.items.values_list(
+                    "catalog_item_id",
+                    flat=True,
+                )
+            )
+
+            if (
+                request.GET
+                or request.FILES
+                or set(request.POST.keys()) - allowed_fields
+                or any(
+                    len(request.POST.getlist(field)) != 1
+                    for field in request.POST
+                )
+            ):
+                return redirect("catalog:cart")
+
+            # A replay must not create another order,
+            # process payment again, or clear a newer cart.
+            #
+            # Return the original persisted confirmation.
+            # Do not modify session data in this recovery path.
+
+            return redirect(
+                "catalog:order_confirmation",
+                order_id=existing_order.pk,
+            )
+
+    # No completed order was recovered.
+    # Continue with the existing new-checkout validation.
+
+    cart = load_cart(request)
 
     try:
 
