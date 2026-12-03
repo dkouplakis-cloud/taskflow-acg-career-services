@@ -1,0 +1,327 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block page_class %}tf-public-catalog tf-cart-page tf-checkout-page{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/catalog-public.css' %}">
+    <link rel="stylesheet" href="{% static 'css/catalog-cart.css' %}">
+    <link rel="stylesheet" href="{% static 'css/catalog-checkout.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="tf-cart tf-checkout" aria-labelledby="checkout-title">
+    <div class="container">
+
+        <nav class="tf-cart__breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'catalog:list' %}">Career Services</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'catalog:cart' %}">My Cart</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Checkout</span>
+        </nav>
+
+        <header class="tf-cart__header">
+            <div class="tf-cart__eyebrow">ACG CAREER SERVICES</div>
+            <h1 id="checkout-title" class="tf-cart__title">Checkout</h1>
+            <p class="tf-cart__subtitle">
+                Review your services, choose your payment method
+                and confirm how you would like to receive them.
+            </p>
+        </header>
+
+        <ol
+            class="tf-checkout__progress"
+            aria-label="Checkout progress"
+        >
+            <li class="tf-checkout__step tf-checkout__step--complete">
+                <span
+                    class="tf-checkout__step-number"
+                    aria-hidden="true"
+                >
+                    &#10003;
+                </span>
+                <span class="tf-checkout__step-label">
+                    Cart reviewed
+                </span>
+            </li>
+
+            <li
+                class="tf-checkout__step"
+                aria-current="step"
+            >
+                <span
+                    class="tf-checkout__step-number"
+                    aria-hidden="true"
+                >
+                    2
+                </span>
+                <span class="tf-checkout__step-label">
+                    Checkout
+                </span>
+            </li>
+
+            <li class="tf-checkout__step">
+                <span
+                    class="tf-checkout__step-number"
+                    aria-hidden="true"
+                >
+                    3
+                </span>
+                <span class="tf-checkout__step-label">
+                    Confirmation
+                </span>
+            </li>
+        </ol>
+
+        <form
+            method="post"
+            action="{% url 'catalog:place_order' %}"
+            class="tf-cart__layout tf-checkout__form"
+        >
+            {% csrf_token %}
+
+            {{ form.checkout_reference }}
+
+            <div class="tf-cart__items tf-checkout__main">
+
+                {% if form.errors %}
+                    <section
+                        class="tf-cart__checkout-warning"
+                        aria-labelledby="checkout-errors-title"
+                        role="alert"
+                    >
+                        <h2 id="checkout-errors-title">
+                            Please review your checkout information
+                        </h2>
+                        {{ form.non_field_errors }}
+                        {{ form.checkout_reference.errors }}
+                        <p>
+                            Correct the highlighted fields before
+                            submitting your order again.
+                        </p>
+                    </section>
+                {% endif %}
+
+                <section
+                    class="tf-checkout__card"
+                    aria-labelledby="checkout-customer-title"
+                >
+                    <h2 id="checkout-customer-title">Customer details</h2>
+
+                    <p class="tf-checkout__customer-name">
+                        {{ user.get_full_name|default:user.username }}
+                    </p>
+
+                    <p class="tf-checkout__muted">
+                        Your order will be associated with your
+                        signed-in account.
+                    </p>
+                </section>
+
+                <section
+                    class="tf-checkout__card"
+                    aria-labelledby="checkout-payment-title"
+                >
+                    <h2 id="checkout-payment-title">Payment</h2>
+
+                    <fieldset class="tf-checkout__fieldset">
+                        <legend>Payment method</legend>
+                        {{ form.payment_method.errors }}
+                        {{ form.payment_method }}
+                    </fieldset>
+
+                    {% if quote.total_amount != 0 %}
+
+                        <fieldset
+                            class="tf-checkout__fieldset tf-checkout__card-entry"
+                            aria-describedby="test-card-instructions"
+                        >
+
+                            <legend>
+                                Credit or debit card details
+                            </legend>
+
+                            <p
+                                id="test-card-instructions"
+                                class="tf-checkout__muted"
+                            >
+                                Complete these fields only when
+                                paying by card. Use demonstration
+                                credentials exclusively. Leave every
+                                field empty when paying by cash.
+                            </p>
+
+                            <div class="tf-checkout__demo-credentials">
+
+                                <strong>Demonstration card credentials</strong>
+
+                                <dl>
+                                    <dt>Cardholder</dt>
+                                    <dd>TEST CUSTOMER</dd>
+
+                                    <dt>Approved test card</dt>
+                                    <dd>4242 4242 4242 4242</dd>
+
+                                    <dt>Declined test card</dt>
+                                    <dd>4000 0000 0000 0002</dd>
+
+                                    <dt>Example expiry</dt>
+                                    <dd>12/29</dd>
+
+                                    <dt>Security code</dt>
+                                    <dd>123</dd>
+                                </dl>
+
+                            </div>
+
+                            <div class="tf-checkout__card-fields">
+
+                                {% for field in form.card_fields %}
+
+                                    <div class="tf-checkout__field tf-checkout__field--{{ field.name }}">
+
+                                        {{ field.label_tag }}
+                                        {{ field.errors }}
+                                        {{ field }}
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </fieldset>
+
+                    {% else %}
+
+                        {% for field in form.card_fields %}
+                            {{ field.errors }}
+                        {% endfor %}
+
+                    {% endif %}
+
+                    <div class="tf-cart__summary-note">
+                        <strong>Payment simulation</strong>
+                        <p>
+                            No real payments are processed.
+                            Do not enter real card numbers,
+                            security codes or banking credentials.
+                        </p>
+                    </div>
+                </section>
+
+                <section
+                    class="tf-checkout__card"
+                    aria-labelledby="checkout-delivery-title"
+                >
+                    <h2 id="checkout-delivery-title">
+                        Service delivery
+                    </h2>
+
+                    <p class="tf-checkout__muted">
+                        Confirm a supported delivery method
+                        for every service in your order.
+                    </p>
+
+                    {% for field in form.delivery_fields %}
+                        <div class="tf-checkout__field">
+                            {{ field.label_tag }}
+                            {{ field.errors }}
+                            {{ field }}
+                        </div>
+                    {% endfor %}
+                </section>
+
+            </div>
+
+            <aside
+                class="tf-cart__summary tf-checkout__summary"
+                aria-labelledby="checkout-summary-title"
+            >
+                <div class="tf-cart__summary-card">
+
+                    <div class="tf-cart__summary-header">
+                        <span class="tf-cart__summary-eyebrow">
+                            YOUR SELECTION
+                        </span>
+                        <h2 id="checkout-summary-title">
+                            Order Summary
+                        </h2>
+                        <p>Review your order before confirming.</p>
+                    </div>
+
+                    <div class="tf-cart__summary-body">
+
+                        {% for line in quote.lines %}
+                            <div class="tf-cart__summary-row tf-checkout__line">
+                                <div>
+                                    <strong>{{ line.item.name }}</strong>
+                                    <p class="tf-checkout__muted">
+                                        {{ line.quantity }} &times;
+                                        &euro;{{ line.item.price|floatformat:2 }}
+                                    </p>
+                                </div>
+                                <strong>
+                                    &euro;{{ line.subtotal|floatformat:2 }}
+                                </strong>
+                            </div>
+                        {% endfor %}
+
+                        <div class="tf-cart__summary-row">
+                            <span>Total items</span>
+                            <strong>{{ quote.total_quantity }}</strong>
+                        </div>
+
+                        <div class="tf-cart__summary-row tf-cart__summary-total">
+                            <span>Total</span>
+                            <strong>
+                                {% if quote.total_amount == 0 %}
+                                    Free
+                                {% else %}
+                                    &euro;{{ quote.total_amount|floatformat:2 }}
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary tf-cart__checkout-button"
+                            data-checkout-total="&euro;{{ quote.total_amount|floatformat:2 }}"
+                        >
+                            Place Order
+                        </button>
+
+                        <a
+                            href="{% url 'catalog:cart' %}"
+                            class="tf-cart__continue-link"
+                        >
+                            Return to My Cart
+                        </a>
+
+                        <p class="tf-cart__summary-note">
+                            Your selection and current prices
+                            will be verified again before the
+                            order is recorded.
+                        </p>
+
+                    </div>
+                </div>
+            </aside>
+
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+    <script
+        type="module"
+        src="{% static 'js/catalog-checkout.js' %}"
+    ></script>
+{% endblock %}

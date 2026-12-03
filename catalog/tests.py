@@ -2722,9 +2722,19 @@ class CheckoutViewTests(TestCase):
             {str(item.pk): 1}
         )
 
-        # Submit the simulated checkout.
+        # Review checkout before authorizing the order.
+        review = self.client.get(reverse("catalog:checkout"))
+        self.assertEqual(review.status_code, 200)
+
+        reference = review.context["form"].initial["checkout_reference"]
+
         response = self.client.post(
-            reverse("catalog:place_order")
+            reverse("catalog:place_order"),
+            data={
+                "checkout_reference": reference,
+                "payment_method": "cash",
+                f"delivery_{item.pk}": item.delivery_format,
+            },
         )
 
         self.assertEqual(response.status_code, 302)
@@ -2891,13 +2901,23 @@ class CheckoutViewTests(TestCase):
             expected_cart
         )
 
+        review = self.client.get(reverse("catalog:checkout"))
+        self.assertEqual(review.status_code, 200)
+
+        reference = review.context["form"].initial["checkout_reference"]
+
         # Simulate an administrator disabling the service.
         item.is_available = False
         item.save(update_fields=["is_available"])
 
-        # Attempt checkout.
+        # Attempt checkout using the previously reviewed quote.
         response = self.client.post(
-            reverse("catalog:place_order")
+            reverse("catalog:place_order"),
+            data={
+                "checkout_reference": reference,
+                "payment_method": "cash",
+                f"delivery_{item.pk}": item.delivery_format,
+            },
         )
 
         # Checkout should redirect to My Cart.
@@ -3518,10 +3538,21 @@ class CategoryHierarchyVisibilityTests(TestCase):
         from .models import Order, OrderItem
 
         self.add_item_to_cart()
+
+        review = self.client.get(reverse("catalog:checkout"))
+        self.assertEqual(review.status_code, 200)
+
+        reference = review.context["form"].initial["checkout_reference"]
+
         self.deactivate_category(self.root)
 
         response = self.client.post(
-            reverse("catalog:place_order")
+            reverse("catalog:place_order"),
+            data={
+                "checkout_reference": reference,
+                "payment_method": "cash",
+                f"delivery_{self.item.pk}": self.item.delivery_format,
+            },
         )
 
         self.assertRedirects(

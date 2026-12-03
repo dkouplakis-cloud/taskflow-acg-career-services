@@ -325,3 +325,51 @@
     width: 17px;
     height: 17px;
 }
+
+
+/* ==========================================================
+   AUTHENTICATED SHOPPING CART NAVIGATION
+   ========================================================== */
+
+.main-navigation a.nav-cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.main-navigation .nav-cart-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.main-navigation .nav-cart-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 24px;
+    min-height: 24px;
+    padding: 3px 7px;
+
+    border-radius: 999px;
+    background-color: #e2e8f0;
+    color: #14243d;
+
+    font-size: 0.73rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.main-navigation a.nav-cart-link[aria-current="page"]
+.nav-cart-count {
+    background-color: #ffffff;
+    color: #1e3a8a;
+}
+
+.main-navigation a.nav-cart-link:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}

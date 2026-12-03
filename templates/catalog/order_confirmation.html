@@ -41,8 +41,15 @@
         <!-- Confirmation heading -->
         <header class="tf-order__header">
 
-            <div class="tf-order__success-icon" aria-hidden="true">
-                ✓
+            <div
+                class="tf-order__success-icon{% if order.status == 'cancelled' %} tf-order__success-icon--neutral{% endif %}"
+                aria-hidden="true"
+            >
+                {% if order.status == "cancelled" %}
+                    &times;
+                {% else %}
+                    &#10003;
+                {% endif %}
             </div>
 
             <span class="tf-order__eyebrow">
@@ -50,7 +57,9 @@
             </span>
 
             <h1 id="order-title" class="tf-order__title">
-                {% if order.status == "placed" %}
+                {% if order.status == "placed" and order.payment_method == "card" and order.payment_status == "paid" %}
+                    Payment accepted!
+                {% elif order.status == "placed" %}
                     Your order has been placed!
                 {% else %}
                     Order Details
@@ -58,7 +67,11 @@
             </h1>
 
             <p class="tf-order__subtitle">
-                {% if order.status == "placed" %}
+                {% if order.status == "placed" and order.payment_method == "card" and order.payment_status == "paid" %}
+                    Your simulated payment has been accepted
+                    and your order has been placed successfully.
+                    No real money has been charged.
+                {% elif order.status == "placed" %}
                     Your career opportunities have been
                     successfully recorded in TaskFlow.
                 {% else %}
@@ -129,7 +142,7 @@
                                 Order Status
                             </span>
 
-                            <strong class="tf-order__status">
+                            <strong class="tf-order__state{% if order.status == 'cancelled' %} tf-order__state--danger{% else %} tf-order__state--success{% endif %}">
                                 {{ order.get_status_display }}
                             </strong>
 
@@ -146,6 +159,8 @@
                             </strong>
 
                         </div>
+
+                        {% include "catalog/_order_payment_delivery.html" with order=order only %}
 
                     </div>
 
@@ -188,6 +203,13 @@
                                     <p class="tf-order__item-quantity">
                                         Quantity:
                                         <strong>{{ line.quantity }}</strong>
+                                    </p>
+
+                                    <p class="tf-order__item-delivery">
+                                        Delivery:
+                                        <strong>
+                                            {{ line.get_delivery_method_display }}
+                                        </strong>
                                     </p>
 
                                 </div>
@@ -322,6 +344,13 @@
                             class="btn btn-primary tf-order__continue-button"
                         >
                             Explore More Services
+                        </a>
+
+                        <a
+                            href="{% url 'catalog:order_history' %}"
+                            class="tf-order__history-link"
+                        >
+                            View My Orders
                         </a>
 
                     </div>

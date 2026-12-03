@@ -1,0 +1,591 @@
+/* ==========================================================
+   TASKFLOW | ACG CAREER SERVICES
+   DEDICATED CHECKOUT
+
+   Responsive, accessible payment and fulfilment interface.
+   ========================================================== */
+
+
+/* 1. CHECKOUT DESIGN TOKENS */
+
+.tf-checkout-page {
+    --checkout-surface: var(--cart-surface);
+    --checkout-soft: var(--cart-soft);
+    --checkout-border: var(--cart-border);
+    --checkout-heading: var(--cart-heading);
+    --checkout-muted: var(--cart-muted);
+    --checkout-accent: var(--cart-accent);
+    --checkout-focus: #2563eb;
+    --checkout-success: #166534;
+    --checkout-success-bg: #dcfce7;
+    --checkout-error: #991b1b;
+    --checkout-error-border: #b91c1c;
+    --checkout-shadow: var(--cart-shadow);
+}
+
+[data-theme="dark"] .tf-checkout-page {
+    --checkout-focus: #93c5fd;
+    --checkout-success: #bbf7d0;
+    --checkout-success-bg: rgba(34, 197, 94, 0.14);
+    --checkout-error: #fecaca;
+    --checkout-error-border: #f87171;
+}
+
+
+/* 2. CHECKOUT PROGRESS */
+
+.tf-checkout-page .tf-checkout__progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+
+    max-width: 720px;
+    margin: 0 0 36px;
+    padding: 0;
+
+    list-style: none;
+}
+
+.tf-checkout-page .tf-checkout__step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 15px 16px;
+
+    border: 1px solid var(--checkout-border);
+    border-radius: 12px;
+    background: var(--checkout-surface);
+
+    color: var(--checkout-muted);
+}
+
+.tf-checkout-page .tf-checkout__step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+
+    width: 32px;
+    height: 32px;
+
+    border-radius: 50%;
+    background: var(--checkout-soft);
+
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.tf-checkout-page .tf-checkout__step-label {
+    font-size: 0.88rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.tf-checkout-page .tf-checkout__step--complete
+.tf-checkout__step-number {
+    background: var(--checkout-success-bg);
+    color: var(--checkout-success);
+}
+
+.tf-checkout-page .tf-checkout__step[aria-current="step"] {
+    border-color: var(--checkout-focus);
+    color: var(--checkout-heading);
+}
+
+.tf-checkout-page .tf-checkout__step[aria-current="step"]
+.tf-checkout__step-number {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+
+/* 3. CHECKOUT LAYOUT */
+
+.tf-checkout-page .tf-checkout__form {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 390px);
+    gap: clamp(24px, 3vw, 42px);
+}
+
+.tf-checkout-page .tf-checkout__main {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+}
+
+.tf-checkout-page .tf-checkout__card {
+    min-width: 0;
+    padding: clamp(20px, 3vw, 30px);
+
+    border: 1px solid var(--checkout-border);
+    border-radius: 18px;
+    background: var(--checkout-surface);
+    box-shadow: var(--checkout-shadow);
+}
+
+.tf-checkout-page .tf-checkout__card h2 {
+    margin: 0 0 18px;
+
+    color: var(--checkout-heading);
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+.tf-checkout-page .tf-checkout__muted {
+    margin: 6px 0 0;
+
+    color: var(--checkout-muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.tf-checkout-page .tf-checkout__customer-name {
+    margin: 0;
+    padding: 15px 18px;
+
+    border: 1px solid var(--checkout-border);
+    border-radius: 10px;
+    background: var(--checkout-soft);
+
+    color: var(--checkout-heading);
+    font-size: 1.05rem;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+
+/* 4. PAYMENT CONTROLS */
+
+.tf-checkout-page .tf-checkout__fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tf-checkout-page .tf-checkout__fieldset legend {
+    float: none;
+    width: auto;
+    margin: 0 0 14px;
+
+    color: var(--checkout-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.tf-checkout-page .tf-checkout__payment-options {
+    display: grid;
+    gap: 12px;
+}
+
+.tf-checkout-page .tf-checkout__payment-options label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 62px;
+    padding: 16px 18px;
+
+    border: 1px solid var(--checkout-border);
+    border-radius: 12px;
+    background: var(--checkout-soft);
+
+    color: var(--checkout-heading);
+    font-size: 0.94rem;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.tf-checkout-page .tf-checkout__payment-options label:hover {
+    border-color: var(--checkout-focus);
+}
+
+.tf-checkout-page .tf-checkout__payment-options
+label:has(input:checked) {
+    border-color: var(--checkout-focus);
+    box-shadow: 0 0 0 1px var(--checkout-focus);
+}
+
+.tf-checkout-page input[type="radio"] {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+
+/* 5. DELIVERY AND CARD SIMULATION FIELDS */
+
+.tf-checkout-page .tf-checkout__field {
+    min-width: 0;
+    margin-top: 20px;
+}
+
+.tf-checkout-page .tf-checkout__field label {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--checkout-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.tf-checkout-page .tf-checkout__select {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+
+    border: 1px solid var(--checkout-border);
+    border-radius: 10px;
+    background-color: var(--checkout-soft);
+
+    color: var(--checkout-heading);
+    font-family: inherit;
+    font-size: 0.92rem;
+
+    color-scheme: light;
+    cursor: pointer;
+}
+
+[data-theme="dark"] .tf-checkout-page
+.tf-checkout__select {
+    color-scheme: dark;
+}
+
+.tf-checkout-page .tf-checkout__select:hover {
+    border-color: var(--checkout-focus);
+}
+
+.tf-checkout-page .tf-checkout__card
+.tf-cart__summary-note {
+    margin-top: 22px;
+    padding: 18px;
+}
+
+.tf-checkout-page .tf-cart__summary-note strong {
+    color: var(--checkout-heading);
+}
+
+.tf-checkout-page .tf-cart__summary-note p {
+    margin: 6px 0 0;
+}
+
+
+/* 6. ORDER SUMMARY */
+
+.tf-checkout-page .tf-checkout__summary {
+    min-width: 0;
+}
+
+.tf-checkout-page .tf-checkout__line {
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 0;
+
+    border-bottom: 1px solid var(--checkout-border);
+}
+
+.tf-checkout-page .tf-checkout__line > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tf-checkout-page .tf-checkout__line > strong {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.tf-checkout-page .tf-checkout__summary
+.tf-cart__summary-total {
+    margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tf-checkout-page .tf-checkout__summary
+.tf-cart__continue-link {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+}
+
+
+/* 7. VALIDATION AND ACCESSIBILITY */
+
+.tf-checkout-page .tf-cart__checkout-warning {
+    margin: 0;
+    padding: 20px;
+}
+
+.tf-checkout-page .tf-cart__checkout-warning h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: inherit;
+}
+
+.tf-checkout-page .tf-cart__checkout-warning p {
+    margin: 8px 0 0;
+}
+
+.tf-checkout-page .errorlist {
+    margin: 8px 0 12px;
+    padding-left: 20px;
+
+    color: var(--checkout-error);
+    font-size: 0.85rem;
+    font-weight: 650;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.tf-checkout-page
+.tf-checkout__select[aria-invalid="true"] {
+    border: 2px solid var(--checkout-error-border);
+}
+
+.tf-checkout-page .tf-checkout a:focus-visible,
+.tf-checkout-page .tf-checkout button:focus-visible,
+.tf-checkout-page .tf-checkout input:focus-visible,
+.tf-checkout-page .tf-checkout select:focus-visible {
+    outline: 3px solid var(--checkout-focus);
+    outline-offset: 3px;
+}
+
+
+/* 8. RESPONSIVE CHECKOUT */
+
+@media (max-width: 991.98px) {
+    .tf-checkout-page .tf-checkout__form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-checkout-page .tf-checkout__summary {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .tf-checkout-page .tf-checkout__progress {
+        gap: 7px;
+        margin-bottom: 24px;
+    }
+
+    .tf-checkout-page .tf-checkout__step {
+        flex-direction: column;
+        justify-content: center;
+        gap: 7px;
+        padding: 12px 6px;
+        text-align: center;
+    }
+
+    .tf-checkout-page .tf-checkout__step-label {
+        font-size: 0.74rem;
+    }
+
+    .tf-checkout-page .tf-checkout__main {
+        gap: 16px;
+    }
+
+    .tf-checkout-page .tf-checkout__card {
+        padding: 20px;
+    }
+
+    .tf-checkout-page .tf-checkout__payment-options label {
+        padding: 14px;
+    }
+
+    .tf-checkout-page .tf-checkout__line {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* 9. REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .tf-checkout-page .tf-checkout *,
+    .tf-checkout-page .tf-checkout *::before,
+    .tf-checkout-page .tf-checkout *::after {
+        transition: none;
+        animation: none;
+        scroll-behavior: auto;
+    }
+}
+
+
+/* ==========================================================
+   DEMONSTRATION CARD PAYMENT
+   ========================================================== */
+
+.tf-checkout-page .tf-checkout__card-entry {
+    min-width: 0;
+    margin-top: 26px;
+    padding: 22px;
+
+    border: 1px solid var(--checkout-border);
+    border-radius: 14px;
+    background: var(--checkout-soft);
+}
+
+.tf-checkout-page .tf-checkout__card-entry[hidden] {
+    display: none;
+}
+
+.tf-checkout-page .tf-checkout__card-entry legend {
+    float: left;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 12px;
+    padding: 0;
+
+    color: var(--checkout-heading);
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.5;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.tf-checkout-page .tf-checkout__card-entry > p {
+    clear: both;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.tf-checkout-page .tf-checkout__demo-credentials {
+    min-width: 0;
+    margin-top: 18px;
+    padding: 18px;
+
+    border: 1px solid var(--checkout-border);
+    border-left: 3px solid var(--checkout-focus);
+    border-radius: 10px;
+    background: var(--checkout-surface);
+
+    color: var(--checkout-heading);
+}
+
+.tf-checkout-page .tf-checkout__demo-credentials > strong {
+    display: block;
+    margin-bottom: 14px;
+
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+.tf-checkout-page .tf-checkout__demo-credentials dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 12px 16px;
+    margin: 0;
+}
+
+.tf-checkout-page .tf-checkout__demo-credentials dt {
+    color: var(--checkout-muted);
+    font-size: 0.79rem;
+    font-weight: 600;
+}
+
+.tf-checkout-page .tf-checkout__demo-credentials dd {
+    min-width: 0;
+    margin: 0;
+
+    color: var(--checkout-heading);
+    font-size: 0.84rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.tf-checkout-page .tf-checkout__card-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.tf-checkout-page .tf-checkout__card-fields
+.tf-checkout__field {
+    min-width: 0;
+    margin: 0;
+}
+
+.tf-checkout-page .tf-checkout__field--cardholder_name,
+.tf-checkout-page .tf-checkout__field--card_number {
+    grid-column: 1 / -1;
+}
+
+.tf-checkout-page .tf-checkout__card-input {
+    min-height: 52px;
+    background: var(--checkout-surface);
+    cursor: text;
+}
+
+.tf-checkout-page .tf-checkout__card-input::placeholder {
+    color: var(--checkout-muted);
+    opacity: 1;
+}
+
+.tf-checkout-page .tf-checkout__field--card_number input,
+.tf-checkout-page .tf-checkout__field--expiry_date input,
+.tf-checkout-page .tf-checkout__field--security_code input {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.025em;
+}
+
+.tf-checkout-page .tf-checkout__card-input:focus {
+    border-color: var(--checkout-focus);
+}
+
+.tf-checkout-page .tf-checkout__card-input[aria-invalid="true"] {
+    border: 2px solid var(--checkout-error-border);
+}
+
+@media (max-width: 600px) {
+    .tf-checkout-page .tf-checkout__card-entry {
+        padding: 16px;
+    }
+
+    .tf-checkout-page .tf-checkout__demo-credentials {
+        padding: 14px;
+    }
+
+    .tf-checkout-page .tf-checkout__demo-credentials dl {
+        gap: 8px 10px;
+    }
+
+    .tf-checkout-page .tf-checkout__card-fields {
+        gap: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .tf-checkout-page .tf-checkout__demo-credentials dl {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+    }
+
+    .tf-checkout-page .tf-checkout__demo-credentials dd {
+        margin-bottom: 10px;
+        text-align: left;
+    }
+
+    .tf-checkout-page .tf-checkout__card-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

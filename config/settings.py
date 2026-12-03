@@ -138,6 +138,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
 
                 'core.context_processors.workspace_navigation',
+                'catalog.context_processors.cart_navigation',
 
                 # Display success, warning, and error messages.
                 'django.contrib.messages.context_processors.messages',

@@ -46,7 +46,7 @@
 
             <p class="tf-order__subtitle">
                 Review your previous career service selections,
-                order details, and current order statuses.
+                payment information and current delivery statuses.
             </p>
 
             <span class="tf-order__reference">
@@ -99,7 +99,7 @@
                                 Status
                             </span>
 
-                            <strong class="tf-order__status">
+                            <strong class="tf-order__state{% if order.status == 'cancelled' %} tf-order__state--danger{% else %} tf-order__state--success{% endif %}">
                                 {{ order.get_status_display }}
                             </strong>
 
@@ -134,6 +134,8 @@
 
                         </div>
 
+                        {% include "catalog/_order_payment_delivery.html" with order=order only %}
+
                     </div>
 
                     <!-- Historical item names and quantities. -->
@@ -152,6 +154,13 @@
                                     <p class="tf-order__item-quantity">
                                         Quantity:
                                         <strong>{{ line.quantity }}</strong>
+                                    </p>
+
+                                    <p class="tf-order__item-delivery">
+                                        Delivery:
+                                        <strong>
+                                            {{ line.get_delivery_method_display }}
+                                        </strong>
                                     </p>
 
                                 </div>

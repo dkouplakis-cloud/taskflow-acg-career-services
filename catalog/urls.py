@@ -18,6 +18,7 @@ from .cart_views import (
 )
 
 from .checkout_views import (
+    checkout,
     order_confirmation,
     order_history,
     place_order,
@@ -50,9 +51,16 @@ urlpatterns = [
         name="remove_missing_cart_item"
     ),
 
-    # Submit a simulated checkout.
+    # Review payment and delivery before submitting an order.
     path(
         "checkout/",
+        checkout,
+        name="checkout"
+    ),
+
+    # Submit the reviewed checkout using POST only.
+    path(
+        "checkout/place-order/",
         place_order,
         name="place_order"
     ),

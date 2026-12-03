@@ -1,0 +1,49 @@
+<!-- Persisted payment and delivery information. -->
+
+<div class="tf-order__detail">
+
+    <span class="tf-order__detail-label">
+        Payment Method
+    </span>
+
+    <strong>
+        {{ order.get_payment_method_display }}
+    </strong>
+
+</div>
+
+<div class="tf-order__detail">
+
+    <span class="tf-order__detail-label">
+        Payment Status
+    </span>
+
+    <strong class="tf-order__state{% if order.payment_status == 'paid' %} tf-order__state--success{% elif order.payment_status == 'pending' %} tf-order__state--pending{% elif order.payment_status == 'failed' %} tf-order__state--danger{% endif %}">
+        {{ order.get_payment_status_display }}
+    </strong>
+
+</div>
+
+<div class="tf-order__detail">
+
+    <span class="tf-order__detail-label">
+        Delivery Method
+    </span>
+
+    <strong>
+        {{ order.get_delivery_method_display }}
+    </strong>
+
+</div>
+
+<div class="tf-order__detail">
+
+    <span class="tf-order__detail-label">
+        Delivery Status
+    </span>
+
+    <strong class="tf-order__state{% if order.delivery_status == 'completed' %} tf-order__state--success{% elif order.delivery_status == 'cancelled' %} tf-order__state--danger{% elif order.delivery_status == 'pending' %} tf-order__state--pending{% elif order.delivery_status == 'scheduled' or order.delivery_status == 'in_progress' %} tf-order__state--active{% endif %}">
+        {{ order.get_delivery_status_display }}
+    </strong>
+
+</div>

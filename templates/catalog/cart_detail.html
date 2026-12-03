@@ -345,7 +345,7 @@
                                 processed.
                             </p>
 
-                            <!-- Simulated checkout -->
+                            <!-- Navigate to dedicated checkout -->
 
                             {% if checkout_blocked %}
 
@@ -372,11 +372,10 @@
                             {% endif %}
 
                             <form
-                                method="post"
-                                action="{% url 'catalog:place_order' %}"
+                                method="get"
+                                action="{% url 'catalog:checkout' %}"
                                 class="tf-cart__checkout-form"
                             >
-                                {% csrf_token %}
 
                                 <button
                                     type="submit"
@@ -389,7 +388,7 @@
                                     {% if checkout_blocked %}
                                         Checkout Unavailable
                                     {% else %}
-                                        Place Order
+                                        Continue to Checkout
                                     {% endif %}
                                 </button>
 

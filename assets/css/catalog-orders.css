@@ -582,3 +582,108 @@
         scroll-behavior: auto;
     }
 }
+
+
+/* ==========================================================
+   PAYMENT AND DELIVERY STATES
+   ========================================================== */
+
+.tf-order-page {
+    --order-pending: #92400e;
+    --order-pending-soft: #fef3c7;
+    --order-danger: #991b1b;
+    --order-danger-soft: #fee2e2;
+    --order-active: #1e40af;
+    --order-active-soft: #dbeafe;
+}
+
+[data-theme="dark"] .tf-order-page {
+    --order-pending: #fde68a;
+    --order-pending-soft: rgba(245, 158, 11, 0.14);
+    --order-danger: #fecaca;
+    --order-danger-soft: rgba(239, 68, 68, 0.14);
+    --order-active: #bfdbfe;
+    --order-active-soft: rgba(59, 130, 246, 0.16);
+}
+
+.tf-order-page .tf-order__detail .tf-order__state {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+
+    max-width: 100%;
+    padding: 7px 12px;
+
+    border-radius: 999px;
+    background: var(--order-soft);
+
+    color: var(--order-muted);
+    font-size: 0.83rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.tf-order-page .tf-order__detail .tf-order__state--success {
+    background: var(--order-success-soft);
+    color: var(--order-success);
+}
+
+.tf-order-page .tf-order__detail .tf-order__state--pending {
+    background: var(--order-pending-soft);
+    color: var(--order-pending);
+}
+
+.tf-order-page .tf-order__detail .tf-order__state--danger {
+    background: var(--order-danger-soft);
+    color: var(--order-danger);
+}
+
+.tf-order-page .tf-order__detail .tf-order__state--active {
+    background: var(--order-active-soft);
+    color: var(--order-active);
+}
+
+.tf-order-page .tf-order__success-icon--neutral {
+    border-color: var(--order-border);
+    background: var(--order-soft);
+    color: var(--order-muted);
+}
+
+.tf-order-page .tf-order__item-delivery {
+    margin: 8px 0 0;
+    color: var(--order-muted);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.tf-order-page .tf-order__item-delivery strong {
+    color: var(--order-heading);
+}
+
+.tf-order-page .tf-order__history-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 46px;
+    margin-top: 12px;
+    padding: 12px 16px;
+
+    border: 1px solid var(--order-border);
+    border-radius: 11px;
+
+    background: var(--order-soft);
+    color: var(--order-heading);
+
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.tf-order-page .tf-order__history-link:hover {
+    border-color: var(--order-accent);
+    color: var(--order-heading);
+    text-decoration: underline;
+}
