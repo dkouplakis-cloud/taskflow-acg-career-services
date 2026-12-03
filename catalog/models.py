@@ -285,6 +285,34 @@ class Order(models.Model):
         CONFIRMED = 'confirmed', 'Confirmed'
         CANCELLED = 'cancelled', 'Cancelled'
 
+    class PaymentMethod(models.TextChoices):
+        CASH = 'cash', 'Cash'
+        CARD = 'card', 'Credit or Debit Card'
+        NOT_REQUIRED = 'not_required', 'Not Required'
+        NOT_RECORDED = 'not_recorded', 'Not Recorded'
+
+    class PaymentStatus(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        PAID = 'paid', 'Paid (Simulated)'
+        FAILED = 'failed', 'Failed'
+        NOT_REQUIRED = 'not_required', 'Not Required'
+        NOT_RECORDED = 'not_recorded', 'Not Recorded'
+
+    class DeliveryMethod(models.TextChoices):
+        IN_PERSON = 'in_person', 'In Person'
+        ONLINE = 'online', 'Online'
+        HYBRID = 'hybrid', 'Hybrid'
+        MIXED = 'mixed', 'Mixed Delivery'
+        NOT_RECORDED = 'not_recorded', 'Not Recorded'
+
+    class DeliveryStatus(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        SCHEDULED = 'scheduled', 'Scheduled'
+        IN_PROGRESS = 'in_progress', 'In Progress'
+        COMPLETED = 'completed', 'Completed'
+        CANCELLED = 'cancelled', 'Cancelled'
+        NOT_RECORDED = 'not_recorded', 'Not Recorded'
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -295,6 +323,37 @@ class Order(models.Model):
         max_length=20,
         choices=OrderStatus.choices,
         default=OrderStatus.PLACED
+    )
+
+    payment_method = models.CharField(
+        max_length=20,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.NOT_RECORDED,
+    )
+
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PaymentStatus.choices,
+        default=PaymentStatus.NOT_RECORDED,
+    )
+
+    delivery_method = models.CharField(
+        max_length=20,
+        choices=DeliveryMethod.choices,
+        default=DeliveryMethod.NOT_RECORDED,
+    )
+
+    delivery_status = models.CharField(
+        max_length=20,
+        choices=DeliveryStatus.choices,
+        default=DeliveryStatus.NOT_RECORDED,
+    )
+
+    checkout_reference = models.UUIDField(
+        unique=True,
+        null=True,
+        blank=True,
+        editable=False,
     )
 
     total_amount = models.DecimalField(
@@ -356,6 +415,15 @@ class OrderItem(models.Model):
         validators=[
             MinValueValidator(Decimal('0.00'))
         ]
+    )
+
+    delivery_method = models.CharField(
+        max_length=20,
+        choices=(
+            CatalogItem.DeliveryFormat.choices
+            + [('not_recorded', 'Not Recorded')]
+        ),
+        default=Order.DeliveryMethod.NOT_RECORDED,
     )
 
     class Meta:
