@@ -347,17 +347,26 @@
 
                             <!-- Simulated checkout -->
 
-                            {% if has_unavailable_items %}
+                            {% if checkout_blocked %}
 
                                 <p
                                     id="cart-checkout-warning"
                                     class="tf-cart__checkout-warning"
                                     role="status"
                                 >
-                                    Checkout is currently unavailable because
-                                    your cart contains an unavailable or missing
-                                    service. Please resolve these selections
-                                    before placing your order.
+                                    {% if has_unavailable_items %}
+                                        Checkout is currently unavailable because
+                                        your cart contains an unavailable or missing
+                                        service. Please resolve these selections
+                                        before placing your order.
+                                    {% endif %}
+
+                                    {% if cart_limit_exceeded %}
+                                        Your cart exceeds the maximum of
+                                        {{ max_distinct_items }} different services.
+                                        Please remove services before continuing
+                                        to checkout.
+                                    {% endif %}
                                 </p>
 
                             {% endif %}
@@ -372,12 +381,12 @@
                                 <button
                                     type="submit"
                                     class="btn btn-primary tf-cart__checkout-button"
-                                    {% if has_unavailable_items %}
+                                    {% if checkout_blocked %}
                                         disabled
                                         aria-describedby="cart-checkout-warning"
                                     {% endif %}
                                 >
-                                    {% if has_unavailable_items %}
+                                    {% if checkout_blocked %}
                                         Checkout Unavailable
                                     {% else %}
                                         Place Order

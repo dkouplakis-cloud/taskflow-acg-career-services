@@ -17,6 +17,7 @@ from django.views.decorators.http import require_safe
 
 
 from .cart import (
+    MAX_DISTINCT_CHECKOUT_ITEMS,
     MAX_QUANTITY_PER_ITEM,
     load_cart,
     save_cart,
@@ -44,6 +45,22 @@ def add_to_cart(request, slug):
 
     cart = load_cart(request)
     item_id = str(item.pk)
+
+    if (
+        item_id not in cart
+        and len(cart) >= MAX_DISTINCT_CHECKOUT_ITEMS
+    ):
+        messages.warning(
+            request,
+            "Your cart has reached the maximum number "
+            "of different services. Please remove a "
+            "service before adding another."
+        )
+
+        return redirect(
+            "catalog:detail",
+            slug=item.slug,
+        )
 
     current_quantity = cart.get(item_id, 0)
 
@@ -144,12 +161,23 @@ def cart_detail(request):
     if missing_item_ids:
         has_unavailable_items = True
 
+    cart_limit_exceeded = (
+        len(cart) > MAX_DISTINCT_CHECKOUT_ITEMS
+    )
+
+    checkout_blocked = (
+        has_unavailable_items or cart_limit_exceeded
+    )
+
     context = {
         "page_title": "My Cart",
         "cart_lines": cart_lines,
         "total_amount": total_amount,
         "total_quantity": total_quantity,
         "has_unavailable_items": has_unavailable_items,
+        "cart_limit_exceeded": cart_limit_exceeded,
+        "checkout_blocked": checkout_blocked,
+        "max_distinct_items": MAX_DISTINCT_CHECKOUT_ITEMS,
         "missing_item_ids": missing_item_ids,
     }
 

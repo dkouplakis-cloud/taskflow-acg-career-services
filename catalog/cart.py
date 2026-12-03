@@ -7,8 +7,31 @@ Product details and prices are always retrieved
 from the database when needed.
 """
 
+import re
+
+
 CART_SESSION_KEY = "catalog_cart"
 MAX_QUANTITY_PER_ITEM = 10
+MAX_DISTINCT_CHECKOUT_ITEMS = 100
+MAX_ITEM_ID = 9223372036854775807
+
+
+def is_valid_cart_item_id(item_id):
+    """
+    Accept canonical positive ASCII integer identifiers
+    within the supported database integer range.
+
+    Validate length and format before integer conversion.
+    """
+
+    return (
+        isinstance(item_id, str)
+        and re.fullmatch(
+            r"[1-9][0-9]{0,18}",
+            item_id,
+        ) is not None
+        and int(item_id) <= MAX_ITEM_ID
+    )
 
 
 def load_cart(request):
@@ -31,11 +54,7 @@ def load_cart(request):
     for item_id, quantity in stored_cart.items():
 
         # Session cart keys must be valid item IDs.
-        if (
-            not isinstance(item_id, str)
-            or not item_id.isdecimal()
-            or int(item_id) <= 0
-        ):
+        if not is_valid_cart_item_id(item_id):
             continue
 
         # Quantities must be integers within limits.
@@ -46,7 +65,7 @@ def load_cart(request):
         if not 1 <= quantity <= MAX_QUANTITY_PER_ITEM:
             continue
 
-        cart[str(int(item_id))] = quantity
+        cart[item_id] = quantity
 
     return cart
 
