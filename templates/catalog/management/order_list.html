@@ -132,7 +132,7 @@
 
     {% elif page_obj.object_list %}
 
-        <div class="ao-table-region"
+        <div class="ao-table-region ao-desktop-orders"
              role="region"
              aria-label="Customer order results"
              tabindex="0">
@@ -169,12 +169,17 @@
                             </th>
 
                             <td>
-                                <strong>
-                                    {{ order.user.get_full_name|default:order.user.username }}
-                                </strong>
-                                <span class="ao-secondary">
-                                    {{ order.user.username }}
-                                </span>
+                                {% with full_name=order.user.get_full_name %}
+                                    <strong>
+                                        {{ full_name|default:order.user.username }}
+                                    </strong>
+
+                                    {% if full_name and full_name != order.user.username %}
+                                        <span class="ao-secondary">
+                                            {{ order.user.username }}
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
                             </td>
 
                             <td class="ao-money">
@@ -220,6 +225,162 @@
                 </tbody>
 
             </table>
+
+        </div>
+
+
+
+        <div class="ao-order-cards">
+
+            {% for order in page_obj %}
+
+                <article
+                    class="ao-order-card"
+                    aria-labelledby="mobile-order-{{ order.pk }}"
+                >
+
+                    <header class="ao-order-card__header">
+
+                        <div class="ao-order-card__identity">
+
+                            <h3 id="mobile-order-{{ order.pk }}">
+                                Order #{{ order.pk }}
+                            </h3>
+
+                            <time
+                                datetime="{{ order.created_at|date:'c' }}"
+                                class="ao-secondary"
+                            >
+                                {{ order.created_at|date:"M j, Y" }}
+                            </time>
+
+                        </div>
+
+                        <div class="ao-order-card__financial">
+
+                            <span class="ao-order-card__label">
+                                Order total
+                            </span>
+
+                            <strong class="ao-order-card__amount">
+                                &euro;{{ order.total_amount|floatformat:2 }}
+                            </strong>
+
+                        </div>
+
+                    </header>
+
+                    <div class="ao-order-card__customer">
+
+                        <span class="ao-order-card__label">
+                            Customer
+                        </span>
+
+                        {% with full_name=order.user.get_full_name %}
+
+                            <strong>
+                                {{ full_name|default:order.user.username }}
+                            </strong>
+
+                            {% if full_name and full_name != order.user.username %}
+
+                                <span class="ao-secondary">
+                                    {{ order.user.username }}
+                                </span>
+
+                            {% endif %}
+
+                        {% endwith %}
+
+                    </div>
+
+                    <dl class="ao-order-card__metadata">
+
+                        <div>
+
+                            <dt>Order status</dt>
+
+                            <dd>
+
+                                <span
+                                    class="ao-status"
+                                    data-state="{{ order.status }}"
+                                >
+                                    {{ order.get_status_display }}
+                                </span>
+
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Payment</dt>
+
+                            <dd>
+
+                                <span
+                                    class="ao-status"
+                                    data-state="{{ order.payment_status }}"
+                                >
+                                    {{ order.get_payment_status_display }}
+                                </span>
+
+                                {% if order.payment_method != "not_recorded" %}
+
+                                    <span class="ao-secondary">
+                                        {{ order.get_payment_method_display }}
+                                    </span>
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Delivery</dt>
+
+                            <dd>
+
+                                <span
+                                    class="ao-status"
+                                    data-state="{{ order.delivery_status }}"
+                                >
+                                    {{ order.get_delivery_status_display }}
+                                </span>
+
+                                {% if order.delivery_method != "not_recorded" %}
+
+                                    <span class="ao-secondary">
+                                        {{ order.get_delivery_method_display }}
+                                    </span>
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                    <footer class="ao-order-card__footer">
+
+                        <a
+                            class="ao-button ao-button-secondary ao-order-card__action"
+                            href="{% url 'catalog_management:order_detail' order.pk %}"
+                            aria-label="View details for order {{ order.pk }}"
+                        >
+                            View Order Details
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+
+                    </footer>
+
+                </article>
+
+            {% endfor %}
 
         </div>
 

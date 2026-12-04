@@ -78,6 +78,7 @@
 
         <form
             method="post"
+            autocomplete="off"
             action="{% url 'catalog:place_order' %}"
             class="tf-cart__layout tf-checkout__form"
         >
@@ -148,10 +149,10 @@
                                 id="test-card-instructions"
                                 class="tf-checkout__muted"
                             >
-                                Complete these fields only when
-                                paying by card. Use demonstration
-                                credentials exclusively. Leave every
-                                field empty when paying by cash.
+                                This is a demonstration payment form.
+                                Never enter real card or banking details.
+                                Use only the test credentials provided below.
+                                Leave these fields empty when paying by cash.
                             </p>
 
                             <div class="tf-checkout__demo-credentials">

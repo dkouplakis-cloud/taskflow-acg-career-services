@@ -26,6 +26,14 @@ if (checkoutForm) {
         ? cardEntry.querySelectorAll("input")
         : [];
 
+    // Payment credentials must not be retained when
+    // the checkout page is left or restored.
+    const clearCardFields = () => {
+        cardInputs.forEach((input) => {
+            input.value = "";
+        });
+    };
+
     // Numeric payment input formatting.
     // These controls improve usability only.
     // Server-side validation remains authoritative.
@@ -206,11 +214,21 @@ if (checkoutForm) {
         });
     });
 
+    clearCardFields();
+
     updatePaymentInterface({
         preserveErrors: true,
     });
 
+    // Clear credentials before the document is discarded
+    // or retained in the browser's back-forward cache.
+    window.addEventListener("pagehide", clearCardFields);
+
+    // Also clear credentials after initial display or
+    // restoration from browser history.
     window.addEventListener("pageshow", () => {
+        clearCardFields();
+
         updatePaymentInterface({
             preserveErrors: true,
         });

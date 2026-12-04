@@ -589,3 +589,19 @@ label:has(input:checked) {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* Narrow mobile payment field alignment */
+@media (max-width: 480px) {
+
+    .tf-checkout-page .tf-checkout__card-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tf-checkout-page .tf-checkout__card-fields
+    .tf-checkout__field {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+}

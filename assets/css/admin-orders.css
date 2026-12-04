@@ -291,6 +291,9 @@
 .tf-admin-orders .ao-status {
     display: inline-block;
     max-width: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+    white-space: normal;
     padding: 6px 10px;
     border-radius: 999px;
     background: var(--ao-soft);
@@ -513,4 +516,175 @@
     .tf-admin-orders .ao-form-actions > .ao-button {
         flex: 1 1 100%;
     }
+}
+
+
+/* Responsive customer order results */
+
+.tf-admin-orders .ao-order-cards {
+    display: none;
+}
+
+.tf-admin-orders .ao-desktop-orders .ao-table {
+    min-width: 840px;
+}
+
+.tf-admin-orders .ao-order-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--ao-border);
+    border-radius: 12px;
+    background: var(--ao-soft);
+    color: var(--ao-heading);
+}
+
+.tf-admin-orders .ao-order-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.tf-admin-orders .ao-order-card__identity,
+.tf-admin-orders .ao-order-card__financial {
+    min-width: 0;
+}
+
+.tf-admin-orders .ao-order-card__identity h3 {
+    margin: 0;
+    color: var(--ao-accent);
+    font-size: 1.08rem;
+    font-weight: 800;
+}
+
+.tf-admin-orders .ao-order-card__financial {
+    text-align: right;
+}
+
+.tf-admin-orders .ao-order-card__label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--ao-muted);
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+.tf-admin-orders .ao-order-card__amount {
+    display: block;
+    color: var(--ao-heading);
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-order-card__customer {
+    min-width: 0;
+    padding: 0 0 16px;
+    overflow-wrap: anywhere;
+}
+
+.tf-admin-orders .ao-order-card__customer strong {
+    color: var(--ao-heading);
+    font-size: .9rem;
+}
+
+.tf-admin-orders .ao-order-card__metadata {
+    margin: 0 0 18px;
+}
+
+.tf-admin-orders .ao-order-card__metadata > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px 0;
+    border-top: 1px solid var(--ao-border);
+}
+
+.tf-admin-orders .ao-order-card__metadata dt {
+    margin: 0;
+    padding-top: 5px;
+    color: var(--ao-muted);
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.tf-admin-orders .ao-order-card__metadata dd {
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    text-align: right;
+}
+
+.tf-admin-orders .ao-order-card__metadata dd .ao-secondary {
+    margin-top: 6px;
+}
+
+.tf-admin-orders .ao-order-card__footer {
+    margin-top: auto;
+}
+
+.tf-admin-orders .ao-order-card__action {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--ao-surface);
+    color: var(--ao-accent);
+}
+
+.tf-admin-orders .ao-order-card__action span {
+    flex-shrink: 0;
+    font-size: 1.05rem;
+}
+
+@media (max-width: 991.98px) {
+
+    .tf-admin-orders .ao-desktop-orders {
+        display: none;
+    }
+
+    .tf-admin-orders .ao-order-cards {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+        gap: 16px;
+    }
+
+}
+
+@media (max-width: 479.98px) {
+
+    .tf-admin-orders .ao-order-cards {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .tf-admin-orders .ao-order-card {
+        padding: 14px;
+    }
+
+}
+
+@media (max-width: 359.98px) {
+
+    .tf-admin-orders .ao-order-card__metadata > div {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .tf-admin-orders .ao-order-card__metadata dt {
+        padding-top: 0;
+    }
+
+    .tf-admin-orders .ao-order-card__metadata dd {
+        text-align: left;
+    }
+
 }
