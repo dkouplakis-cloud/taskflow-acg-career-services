@@ -15,24 +15,21 @@ from django.views.decorators.debug import (
 )
 from django.views.decorators.http import require_GET, require_POST
 
-from .cart import (
-    CART_SESSION_KEY,
-    CHECKOUT_ATTEMPT_SESSION_KEY,
-    load_cart,
+from .cart_http import cart_state_http_errors
+from .cart_state_services import (
+    CartStateAccessError,
+    CartStateBusyError,
+    locked_cart_session,
 )
-from .checkout_attempt import (
-    _parse_reference,
-    invalidate_checkout_attempt,
-    issue_checkout_attempt,
-    validate_attempt_quote,
-    validate_checkout_attempt,
-)
+from .checkout_attempt import _parse_reference
 from .checkout_forms import CARD_FIELD_NAMES, CheckoutForm
-from .checkout_service import (
-    CheckoutError,
-    get_checkout_quote,
+from .checkout_service import CheckoutError
+from .checkout_state import (
+    complete_state_checkout,
+    prepare_checkout,
+    validate_state_checkout,
 )
-from .checkout_transaction import complete_checkout
+from .checkout_transaction import _get_existing_order
 from .models import Order
 
 
@@ -56,26 +53,18 @@ def _render_checkout(request, quote, form, *, status=200):
 @never_cache
 @login_required
 @require_GET
+@cart_state_http_errors
 def checkout(request):
-    """
-    Display checkout without creating any order.
-    """
+    """Review the authoritative cart and its checkout reference."""
 
     try:
+        quote, attempt = prepare_checkout(request)
 
-        quote = get_checkout_quote(
-            load_cart(request)
-        )
-
-        attempt = issue_checkout_attempt(
-            request,
-            quote,
-        )
+    except (CartStateAccessError, CartStateBusyError):
+        raise
 
     except CheckoutError as error:
-
         messages.error(request, str(error))
-
         return redirect("catalog:cart")
 
     form = CheckoutForm(
@@ -96,103 +85,100 @@ def checkout(request):
 @require_POST
 @csrf_protect
 @sensitive_variables()
+@cart_state_http_errors
 def place_order(request):
-    """
-    Submit a reviewed checkout using the secure transaction service.
-    """
+    """Complete an authoritative checkout or recover its order."""
+
+    if (
+        request.GET
+        or len(request.POST.getlist("checkout_reference")) != 1
+    ):
+        messages.error(
+            request,
+            "Your checkout submission is invalid.",
+        )
+        return redirect("catalog:cart")
 
     submitted_reference = request.POST.get(
         "checkout_reference"
     )
 
-    # Reject ambiguous reference submissions before lookup.
-    if len(
-        request.POST.getlist("checkout_reference")
-    ) != 1:
-        return redirect("catalog:cart")
-
     reference = _parse_reference(submitted_reference)
 
-    # Recover an already committed order before requiring
-    # a current checkout attempt or an available catalogue.
-    #
-    # The reference is not an authentication credential.
-    # Ownership is enforced directly by the database query.
-
-    if reference is not None and request.user.is_active:
-
-        existing_order = Order.objects.filter(
-            checkout_reference=reference,
-            user=request.user,
-        ).first()
-
-        if existing_order is not None:
-
-            # Accept only recognized checkout fields.
-            # Historical order items define permitted
-            # delivery fields, not the customer's new cart.
-
-            allowed_fields = {
-                "checkout_reference",
-                "csrfmiddlewaretoken",
-                "payment_method",
-                *CARD_FIELD_NAMES,
-            }
-
-            allowed_fields.update(
-                f"delivery_{item_id}"
-                for item_id in existing_order.items.values_list(
-                    "catalog_item_id",
-                    flat=True,
-                )
-            )
-
-            if (
-                request.GET
-                or request.FILES
-                or set(request.POST.keys()) - allowed_fields
-                or any(
-                    len(request.POST.getlist(field)) != 1
-                    for field in request.POST
-                )
-            ):
-                return redirect("catalog:cart")
-
-            # A replay must not create another order,
-            # process payment again, or clear a newer cart.
-            #
-            # Return the original persisted confirmation.
-            # Do not modify session data in this recovery path.
-
-            return redirect(
-                "catalog:order_confirmation",
-                order_id=existing_order.pk,
-            )
-
-    # No completed order was recovered.
-    # Continue with the existing new-checkout validation.
-
-    cart = load_cart(request)
+    if reference is None:
+        messages.error(
+            request,
+            "Your checkout reference is invalid.",
+        )
+        return redirect("catalog:cart")
 
     try:
+        with locked_cart_session(request) as access:
 
-        attempt = validate_checkout_attempt(
-            request,
-            submitted_reference,
-        )
+            existing = _get_existing_order(
+                request.user,
+                reference,
+            )
 
-        quote = get_checkout_quote(cart)
+            if existing is not None:
 
-        validate_attempt_quote(
-            attempt,
-            quote,
-        )
+                # Validate the replay payload structure using
+                # historical order items, not the current cart.
+
+                allowed_fields = {
+                    "checkout_reference",
+                    "csrfmiddlewaretoken",
+                    "payment_method",
+                    *CARD_FIELD_NAMES,
+                }
+
+                allowed_fields.update(
+                    f"delivery_{item_id}"
+                    for item_id in existing.items.values_list(
+                        "catalog_item_id",
+                        flat=True,
+                    )
+                )
+
+                if (
+                    request.FILES
+                    or set(request.POST) - allowed_fields
+                    or any(
+                        len(request.POST.getlist(name)) != 1
+                        for name in request.POST
+                    )
+                ):
+                    messages.error(
+                        request,
+                        "Your checkout submission is invalid.",
+                    )
+                    return redirect("catalog:cart")
+
+                return redirect(
+                    "catalog:order_confirmation",
+                    order_id=existing.pk,
+                )
+
+            if access.state is None:
+                raise CheckoutError(
+                    "Please review your cart before checkout."
+                )
+
+            quote, attempt = validate_state_checkout(
+                access.state,
+                submitted_reference,
+            )
+
+    except (CartStateAccessError, CartStateBusyError):
+        raise
 
     except CheckoutError as error:
-
         messages.error(request, str(error))
-
         return redirect("catalog:cart")
+
+    # Form validation occurs without holding the write lock.
+    # Final checkout independently revalidates the latest
+    # cart, reference, quote and authenticated session.
 
     form = CheckoutForm(
         request.POST,
@@ -202,7 +188,6 @@ def place_order(request):
     )
 
     if not form.is_valid():
-
         return _render_checkout(
             request,
             quote,
@@ -211,8 +196,7 @@ def place_order(request):
         )
 
     try:
-
-        order, created = complete_checkout(
+        order, created = complete_state_checkout(
             request,
             submitted_reference,
             payment_method=form.cleaned_data["payment_method"],
@@ -220,27 +204,15 @@ def place_order(request):
             card_scenario=form.cleaned_data["card_scenario"],
         )
 
+    except (CartStateAccessError, CartStateBusyError):
+        raise
+
     except CheckoutError as error:
-
         messages.error(request, str(error))
-
         return redirect("catalog:checkout")
 
-    # Clear only the cart associated with the validated attempt.
-    # Do not clear a different cart or a replacement reference
-    # already present in this request's session state.
-    stored_attempt = request.session.get(
-        CHECKOUT_ATTEMPT_SESSION_KEY
-    )
-
-    if (
-        isinstance(stored_attempt, dict)
-        and stored_attempt.get("reference")
-        == submitted_reference
-        and load_cart(request) == cart
-    ):
-        request.session.pop(CART_SESSION_KEY, None)
-        invalidate_checkout_attempt(request)
+    # No session-based cart cleanup is performed here.
+    # Order creation and cart consumption are atomic.
 
     if created:
 
@@ -248,7 +220,6 @@ def place_order(request):
             order.payment_method == Order.PaymentMethod.CARD
             and order.payment_status == Order.PaymentStatus.PAID
         ):
-
             messages.success(
                 request,
                 "Your payment has been accepted successfully "
@@ -257,14 +228,12 @@ def place_order(request):
             )
 
         else:
-
             messages.success(
                 request,
                 "Your order has been placed successfully.",
             )
 
     else:
-
         messages.info(
             request,
             "This checkout has already been completed.",

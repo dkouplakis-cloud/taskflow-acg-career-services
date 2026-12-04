@@ -47,6 +47,17 @@ def load_cart(request):
         {}
     )
 
+    return sanitize_cart(stored_cart)
+
+
+def sanitize_cart(stored_cart):
+    """
+    Return a validated, independent copy of cart data.
+
+    Shared by legacy sessions and authoritative
+    database-backed cart state.
+    """
+
     if not isinstance(stored_cart, dict):
         return {}
 

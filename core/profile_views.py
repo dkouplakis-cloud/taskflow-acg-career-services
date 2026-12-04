@@ -19,6 +19,7 @@ from django.views.decorators.http import (
     require_safe,
     require_http_methods,
 )
+from catalog.cart_http import cart_state_http_errors
 from .dashboard_services import get_dashboard_data
 from .account_identity import AccountIdentityBusyError
 from .models import UserProfile
@@ -252,6 +253,7 @@ def profile_edit(request):
 @never_cache
 @login_required
 @require_safe
+@cart_state_http_errors
 def personal_dashboard(request):
     """
     Display the authenticated user's personalized

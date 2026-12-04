@@ -19,22 +19,28 @@ from django.views.decorators.http import require_safe
 from .cart import (
     MAX_DISTINCT_CHECKOUT_ITEMS,
     MAX_QUANTITY_PER_ITEM,
-    load_cart,
-    save_cart,
 )
+from .cart_http import cart_state_http_errors
+from .cart_state_services import (
+    CART_ADD,
+    CART_UPDATE,
+    CART_REMOVE,
+    CART_REMOVE_MISSING,
+    CartMutationError,
+    mutate_cart,
+    read_cart_snapshot,
+)
+from django.views.decorators.cache import never_cache
 from .models import CatalogItem
 from .visibility import get_visible_category_ids
 
 
 @login_required
 @require_POST
+@cart_state_http_errors
 def add_to_cart(request, slug):
-    """
-    Add one available catalogue item to the
-    authenticated user's session cart.
-    """
+    """Add an available service to the authoritative cart."""
 
-    # Prevent hidden services from being added directly.
     item = get_object_or_404(
         CatalogItem,
         slug=slug,
@@ -43,55 +49,31 @@ def add_to_cart(request, slug):
         category_id__in=get_visible_category_ids(),
     )
 
-    cart = load_cart(request)
-    item_id = str(item.pk)
-
-    if (
-        item_id not in cart
-        and len(cart) >= MAX_DISTINCT_CHECKOUT_ITEMS
-    ):
-        messages.warning(
+    try:
+        mutate_cart(
             request,
-            "Your cart has reached the maximum number "
-            "of different services. Please remove a "
-            "service before adding another."
+            action=CART_ADD,
+            item_id=str(item.pk),
         )
 
-        return redirect(
-            "catalog:detail",
-            slug=item.slug,
-        )
+    except CartMutationError as error:
+        messages.warning(request, str(error))
 
-    current_quantity = cart.get(item_id, 0)
-
-    if current_quantity >= MAX_QUANTITY_PER_ITEM:
-        messages.warning(
+    else:
+        messages.success(
             request,
-            "You have reached the maximum quantity "
-            "allowed for this service."
+            f"{item.name} was added to your cart.",
         )
-
-        return redirect(
-            "catalog:detail",
-            slug=item.slug
-        )
-
-    cart[item_id] = current_quantity + 1
-
-    save_cart(request, cart)
-
-    messages.success(
-        request,
-        f"{item.name} was added to your cart."
-    )
 
     return redirect(
         "catalog:detail",
-        slug=item.slug
+        slug=item.slug,
     )
 
+@never_cache
 @login_required
 @require_safe
+@cart_state_http_errors
 def cart_detail(request):
     """
     Display the authenticated user's shopping cart.
@@ -102,7 +84,7 @@ def cart_detail(request):
     Prices are retrieved from the database.
     """
 
-    cart = load_cart(request)
+    cart = read_cart_snapshot(request)
 
     # Retrieve categories belonging to active hierarchies.
     visible_category_ids = get_visible_category_ids()
@@ -189,15 +171,10 @@ def cart_detail(request):
 
 @login_required
 @require_POST
+@cart_state_http_errors
 def update_cart_quantity(request, slug):
-    """
-    Update the quantity of a service already in the cart.
+    """Update an available service in the authoritative cart."""
 
-    Only quantities between 1 and the configured
-    maximum are accepted.
-    """
-
-    # Prevent quantity updates for hidden services.
     item = get_object_or_404(
         CatalogItem,
         slug=slug,
@@ -206,123 +183,92 @@ def update_cart_quantity(request, slug):
         category_id__in=get_visible_category_ids(),
     )
 
-    cart = load_cart(request)
-    item_id = str(item.pk)
-
-    # Only existing cart items can be updated.
-    if item_id not in cart:
-        messages.warning(
-            request,
-            "This service is not in your cart."
-        )
-        return redirect("catalog:cart")
-
     quantity_text = request.POST.get("quantity", "")
 
-    # Accept only canonical integer values from 1 to 10.
     valid_quantities = {
         str(number)
         for number in range(1, MAX_QUANTITY_PER_ITEM + 1)
     }
 
-    if quantity_text not in valid_quantities:
+    if (
+        len(request.POST.getlist("quantity")) != 1
+        or quantity_text not in valid_quantities
+    ):
         messages.error(
             request,
             "Please choose a quantity between "
-            f"1 and {MAX_QUANTITY_PER_ITEM}."
+            f"1 and {MAX_QUANTITY_PER_ITEM}.",
         )
         return redirect("catalog:cart")
 
-    cart[item_id] = int(quantity_text)
-    save_cart(request, cart)
+    try:
+        mutate_cart(
+            request,
+            action=CART_UPDATE,
+            item_id=str(item.pk),
+            quantity=int(quantity_text),
+        )
 
-    messages.success(
-        request,
-        f"Quantity updated for {item.name}."
-    )
+    except CartMutationError as error:
+        messages.warning(request, str(error))
+
+    else:
+        messages.success(
+            request,
+            f"Quantity updated for {item.name}.",
+        )
 
     return redirect("catalog:cart")
 
 @login_required
 @require_POST
+@cart_state_http_errors
 def remove_from_cart(request, slug):
-    """
-    Remove an existing catalogue item from the
-    authenticated user's session cart.
-
-    Removal is permitted even if the service
-    has become inactive or unavailable.
-    """
+    """Remove a service, including unavailable services."""
 
     item = get_object_or_404(
         CatalogItem,
-        slug=slug
+        slug=slug,
     )
 
-    cart = load_cart(request)
-    item_id = str(item.pk)
-
-    # Check whether the item exists in the cart.
-    if item_id not in cart:
-        messages.warning(
+    try:
+        mutate_cart(
             request,
-            "This service is not in your cart."
+            action=CART_REMOVE,
+            item_id=str(item.pk),
         )
 
-        return redirect("catalog:cart")
+    except CartMutationError as error:
+        messages.warning(request, str(error))
 
-    # Remove the selected item.
-    del cart[item_id]
-
-    # Persist the updated session.
-    save_cart(request, cart)
-
-    messages.success(
-        request,
-        f"{item.name} was removed from your cart."
-    )
+    else:
+        messages.success(
+            request,
+            f"{item.name} was removed from your cart.",
+        )
 
     return redirect("catalog:cart")
 
 @login_required
 @require_POST
+@cart_state_http_errors
 def remove_missing_cart_item(request, item_id):
-    """
-    Remove a cart entry whose catalogue item
-    no longer exists in the database.
+    """Remove an authoritative cart entry for a deleted service."""
 
-    Only entries already present in the user's
-    session cart can be removed.
-    """
-
-    cart = load_cart(request)
-    item_key = str(item_id)
-
-    # The item must exist in this user's cart.
-    if item_key not in cart:
-        messages.warning(
+    try:
+        mutate_cart(
             request,
-            "This item is no longer in your cart."
+            action=CART_REMOVE_MISSING,
+            item_id=str(item_id),
         )
-        return redirect("catalog:cart")
 
-    # This endpoint is only for deleted services.
-    # Existing services use the normal removal view.
-    if CatalogItem.objects.filter(pk=item_id).exists():
-        messages.error(
+    except CartMutationError as error:
+        messages.warning(request, str(error))
+
+    else:
+        messages.success(
             request,
-            "This service still exists. Please use "
-            "its regular Remove from cart button."
+            "The deleted service was removed from your cart.",
         )
-        return redirect("catalog:cart")
-
-    # Remove the missing item from the session.
-    del cart[item_key]
-    save_cart(request, cart)
-
-    messages.success(
-        request,
-        "The deleted service was removed from your cart."
-    )
 
     return redirect("catalog:cart")

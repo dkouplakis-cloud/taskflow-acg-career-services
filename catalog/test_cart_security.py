@@ -186,9 +186,26 @@ class CartEndpointSecurityTests(TestCase):
         session.save()
 
     def get_cart(self):
-        return self.client.session.get(
-            CART_SESSION_KEY,
-            {},
+        from .models import CartState
+
+        state = CartState.objects.filter(
+            session_id=self.client.session.session_key,
+            user=self.user,
+        ).first()
+
+        if state is not None:
+            return state.cart
+
+        # An unsuccessful first mutation can roll back
+        # initialization, leaving only the legacy fixture.
+        return self.client.session.get(CART_SESSION_KEY, {})
+
+    def get_cart_state(self):
+        from .models import CartState
+
+        return CartState.objects.get(
+            session_id=self.client.session.session_key,
+            user=self.user,
         )
 
     def make_cart(self, size):
@@ -460,115 +477,112 @@ class CartEndpointSecurityTests(TestCase):
 
 
     def prepare_reviewed_cart(self, quantity=1):
-        from .checkout_attempt import issue_checkout_attempt
-        from .checkout_service import get_checkout_quote
+        from .checkout_state import prepare_checkout
 
-        cart = {
-            self.item_id: quantity,
-        }
-
-        self.set_cart(cart)
-
-        session = self.client.session
+        self.set_cart({self.item_id: quantity})
 
         request = SimpleNamespace(
             user=self.user,
-            session=session,
+            session=self.client.session,
         )
 
-        attempt = issue_checkout_attempt(
-            request,
-            get_checkout_quote(cart),
-        )
-
-        session.save()
+        _, attempt = prepare_checkout(request)
 
         return attempt
 
     def test_successful_add_invalidates_checkout_attempt(self):
-        from .cart import CHECKOUT_ATTEMPT_SESSION_KEY
-
         self.prepare_reviewed_cart()
+
+        before = self.get_cart_state()
 
         response = self.client.post(self.add_url)
 
         self.assertEqual(response.status_code, 302)
 
-        self.assertEqual(
-            self.get_cart()[self.item_id],
-            2,
-        )
+        after = self.get_cart_state()
 
-        self.assertNotIn(
-            CHECKOUT_ATTEMPT_SESSION_KEY,
-            self.client.session,
-        )
+        self.assertEqual(after.cart[self.item_id], 2)
+        self.assertEqual(after.checkout_attempt, {})
+        self.assertEqual(after.revision, before.revision + 1)
 
     def test_successful_removal_invalidates_checkout_attempt(self):
-        from .cart import CHECKOUT_ATTEMPT_SESSION_KEY
-
         self.prepare_reviewed_cart()
+
+        before = self.get_cart_state()
 
         response = self.client.post(self.remove_url)
 
         self.assertEqual(response.status_code, 302)
 
-        self.assertNotIn(
-            self.item_id,
-            self.get_cart(),
-        )
+        after = self.get_cart_state()
 
-        self.assertNotIn(
-            CHECKOUT_ATTEMPT_SESSION_KEY,
-            self.client.session,
-        )
+        self.assertNotIn(self.item_id, after.cart)
+        self.assertEqual(after.checkout_attempt, {})
+        self.assertEqual(after.revision, before.revision + 1)
 
     def test_rejected_add_preserves_checkout_attempt(self):
-        from .cart import CHECKOUT_ATTEMPT_SESSION_KEY
-
         attempt = self.prepare_reviewed_cart(
             quantity=MAX_QUANTITY_PER_ITEM,
         )
+
+        before = self.get_cart_state()
 
         response = self.client.post(self.add_url)
 
         self.assertEqual(response.status_code, 302)
 
+        after = self.get_cart_state()
+
         self.assertEqual(
-            self.get_cart()[self.item_id],
+            after.cart[self.item_id],
             MAX_QUANTITY_PER_ITEM,
         )
 
         self.assertEqual(
-            self.client.session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ]["reference"],
+            after.checkout_attempt["reference"],
             str(attempt.reference),
         )
 
-    def test_saving_unchanged_cart_preserves_checkout_attempt(self):
-        from .cart import (
-            CHECKOUT_ATTEMPT_SESSION_KEY,
-            save_cart,
+        self.assertEqual(after.cart, before.cart)
+        self.assertEqual(
+            after.checkout_attempt,
+            before.checkout_attempt,
         )
+        self.assertEqual(after.revision, before.revision)
+        self.assertEqual(after.updated_at, before.updated_at)
+
+    def test_saving_unchanged_cart_preserves_checkout_attempt(self):
+        from .cart_state_services import CART_UPDATE, mutate_cart
 
         attempt = self.prepare_reviewed_cart()
 
-        session = self.client.session
+        before = self.get_cart_state()
 
         request = SimpleNamespace(
             user=self.user,
-            session=session,
+            session=self.client.session,
         )
 
-        save_cart(
+        result = mutate_cart(
             request,
-            {self.item_id: 1},
+            action=CART_UPDATE,
+            item_id=self.item_id,
+            quantity=1,
         )
+
+        after = self.get_cart_state()
+
+        self.assertFalse(result.changed)
 
         self.assertEqual(
-            session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ]["reference"],
+            after.checkout_attempt["reference"],
             str(attempt.reference),
         )
+
+        self.assertEqual(after.cart, before.cart)
+        self.assertEqual(
+            after.checkout_attempt,
+            before.checkout_attempt,
+        )
+        self.assertEqual(after.revision, before.revision)
+        self.assertEqual(after.updated_at, before.updated_at)

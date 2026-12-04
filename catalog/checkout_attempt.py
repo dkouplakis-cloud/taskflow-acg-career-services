@@ -106,14 +106,12 @@ def _parse_reference(value):
     return reference
 
 
-def _read_attempt(request, user_id, now):
+def read_attempt_data(stored, user_id, now):
     """
-    Read and validate a server-maintained session attempt.
-    """
+    Validate server-maintained checkout attempt metadata.
 
-    stored = request.session.get(
-        CHECKOUT_ATTEMPT_SESSION_KEY
-    )
+    Shared by legacy sessions and authoritative cart state.
+    """
 
     if not isinstance(stored, dict):
         return None
@@ -151,6 +149,16 @@ def _read_attempt(request, user_id, now):
         user_id=user_id,
         quote_fingerprint=fingerprint,
         issued_at=issued_at,
+    )
+
+
+def _read_attempt(request, user_id, now):
+    """Read and validate a legacy session checkout attempt."""
+
+    return read_attempt_data(
+        request.session.get(CHECKOUT_ATTEMPT_SESSION_KEY),
+        user_id,
+        now,
     )
 
 

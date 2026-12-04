@@ -8,6 +8,8 @@ management and password-based session validation.
 """
 
 from django.contrib.auth import SESSION_KEY, logout
+from django.contrib.sessions.backends.base import UpdateError
+from django.contrib.sessions.exceptions import SessionInterrupted
 
 from .models import UserProfile
 
@@ -32,12 +34,22 @@ class SessionGenerationMiddleware:
         if SESSION_KEY not in request.session:
             return self.get_response(request)
 
+        # Evaluating Django's authenticated user can rotate
+        # a session when a valid fallback authentication hash
+        # is upgraded to the current authentication hash.
+        session_key_before_authentication = (
+            request.session.session_key
+        )
+
         user = request.user
+
+        # Force evaluation of the lazy authenticated user.
+        is_authenticated = user.is_authenticated
 
         # Django may reject the stored authentication session
         # because the account is inactive, deleted or associated
         # with an obsolete authentication backend.
-        if not user.is_authenticated:
+        if not is_authenticated:
 
             logout(request)
 
@@ -76,6 +88,25 @@ class SessionGenerationMiddleware:
         if not session_is_current:
 
             logout(request)
+
+        elif (
+            request.session.session_key
+            != session_key_before_authentication
+        ):
+
+            # Django has already validated authentication
+            # and upgraded the hash in the rotated session.
+            # Persist that authorized state before cart
+            # consumers independently validate the database.
+            try:
+
+                request.session.save()
+
+            except UpdateError as error:
+
+                raise SessionInterrupted(
+                    "The rotated session could not be saved."
+                ) from error
 
         # Django's existing authorization middleware and
         # view decorators continue enforcing access policies.

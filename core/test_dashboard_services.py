@@ -12,11 +12,12 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
-from django.test import RequestFactory, TestCase
+from django.test import Client, RequestFactory, TestCase
 from django.utils import timezone
 
 from catalog.cart import CART_SESSION_KEY
 from catalog.models import (
+    CartState,
     CatalogActivity,
     CatalogItem,
     CatalogRating,
@@ -92,7 +93,13 @@ class DashboardDataTests(TestCase):
 
         return activity
 
-    def dashboard(self, user=None, cart=None):
+    def dashboard(
+        self,
+        user=None,
+        cart=None,
+        *,
+        authoritative_cart=None,
+    ):
         """Build dashboard data for a controlled request."""
 
         request = self.factory.get(
@@ -103,9 +110,34 @@ class DashboardDataTests(TestCase):
             self.user if user is None else user
         )
 
-        request.session = {
-            CART_SESSION_KEY: cart or {}
-        }
+        if (
+            request.user.is_authenticated
+            and request.user.is_active
+        ):
+
+            client = Client()
+            client.force_login(request.user)
+
+            session = client.session
+            session[CART_SESSION_KEY] = cart or {}
+            session.save()
+
+            request.session = session
+
+            if authoritative_cart is not None:
+
+                CartState.objects.create(
+                    session_id=session.session_key,
+                    user=request.user,
+                    cart=authoritative_cart,
+                    revision=3,
+                )
+
+        else:
+
+            # Unauthorized requests must be rejected before
+            # any authoritative cart access takes place.
+            request.session = {}
 
         return get_dashboard_data(request)
 
@@ -359,3 +391,36 @@ class DashboardDataTests(TestCase):
         with self.assertRaises(PermissionDenied):
 
             self.dashboard()
+
+
+    def test_authoritative_cart_overrides_legacy_cart(self):
+
+        item_id = str(self.first_item.pk)
+
+        data = self.dashboard(
+            cart={item_id: 8},
+            authoritative_cart={item_id: 2},
+        )
+
+        self.assertEqual(data["cart_quantity"], 2)
+
+        state = CartState.objects.get(user=self.user)
+
+        self.assertEqual(state.cart, {item_id: 2})
+        self.assertEqual(state.revision, 3)
+        self.assertEqual(state.checkout_attempt, {})
+
+    def test_empty_authoritative_cart_prevents_resurrection(self):
+
+        data = self.dashboard(
+            cart={str(self.first_item.pk): 5},
+            authoritative_cart={},
+        )
+
+        self.assertEqual(data["cart_quantity"], 0)
+
+        state = CartState.objects.get(user=self.user)
+
+        self.assertEqual(state.cart, {})
+        self.assertEqual(state.revision, 3)
+        self.assertEqual(state.checkout_attempt, {})

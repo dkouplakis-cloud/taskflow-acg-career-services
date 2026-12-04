@@ -14,6 +14,7 @@ from django.urls import reverse
 
 from .cart import CART_SESSION_KEY
 from .models import (
+    CartState,
     Category,
     CatalogItem,
     Order,
@@ -78,9 +79,24 @@ class CheckoutHTTPSecurityTests(TestCase):
 
         self.csrf_token = token.group(1)
 
+        self.initial_cart_state = self.cart_state_snapshot()
+
         self.initial_user_count = (
             get_user_model().objects.count()
         )
+
+    def get_cart_state(self):
+
+        return CartState.objects.get(
+            session_id=self.client.session.session_key,
+            user=self.user,
+        )
+
+    def cart_state_snapshot(self):
+
+        return CartState.objects.filter(
+            pk=self.get_cart_state().pk,
+        ).values().get()
 
     def payment_data(self, **overrides):
 
@@ -105,8 +121,13 @@ class CheckoutHTTPSecurityTests(TestCase):
         self.assertEqual(OrderItem.objects.count(), 0)
 
         self.assertEqual(
-            self.client.session.get(CART_SESSION_KEY),
+            self.get_cart_state().cart,
             self.cart,
+        )
+
+        self.assertEqual(
+            self.cart_state_snapshot(),
+            self.initial_cart_state,
         )
 
         self.assertEqual(
@@ -337,9 +358,12 @@ class CheckoutHTTPSecurityTests(TestCase):
             Order.PaymentStatus.PAID,
         )
 
-        self.assertFalse(
-            self.client.session.get(
-                CART_SESSION_KEY,
-                {},
-            )
+        state = self.get_cart_state()
+
+        self.assertEqual(state.cart, {})
+        self.assertEqual(state.checkout_attempt, {})
+
+        self.assertEqual(
+            state.revision,
+            self.initial_cart_state["revision"] + 1,
         )

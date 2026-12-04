@@ -20,7 +20,9 @@ from .cart import (
     CART_SESSION_KEY,
     CHECKOUT_ATTEMPT_SESSION_KEY,
 )
+from .checkout_attempt import CHECKOUT_ATTEMPT_TTL_SECONDS
 from .models import (
+    CartState,
     Category,
     CatalogItem,
     Order,
@@ -86,6 +88,47 @@ class CheckoutReplayTests(TestCase):
             self.client
         )
 
+
+    def get_state(self, client=None):
+
+        client = client or self.client
+
+        return CartState.objects.get(
+            session_id=client.session.session_key
+        )
+
+    def state_snapshot(self, client=None):
+
+        client = client or self.client
+
+        return CartState.objects.filter(
+            session_id=client.session.session_key
+        ).values().get()
+
+    def add_new_cart(self, cart):
+
+        for _ in range(cart[str(self.item.pk)]):
+
+            response = self.client.post(
+                reverse(
+                    "catalog:add_to_cart",
+                    kwargs={"slug": self.item.slug},
+                ),
+                {"csrfmiddlewaretoken": self.token},
+            )
+
+            self.assertEqual(response.status_code, 302)
+
+        self.assertEqual(self.get_state().cart, cart)
+
+    def assert_consumed_cart(self):
+
+        state = self.get_state()
+
+        self.assertEqual(state.cart, {})
+        self.assertEqual(state.checkout_attempt, {})
+
+
     def open_checkout(self, client):
 
         response = client.get(self.checkout_url)
@@ -120,6 +163,8 @@ class CheckoutReplayTests(TestCase):
 
     def place_original_order(self):
 
+        previous_revision = self.get_state().revision
+
         response = self.client.post(
             self.submit_url,
             self.checkout_data(),
@@ -150,9 +195,14 @@ class CheckoutReplayTests(TestCase):
             fetch_redirect_response=False,
         )
 
-        self.assertFalse(
-            self.client.session.get(CART_SESSION_KEY, {})
+        self.assert_consumed_cart()
+
+        self.assertEqual(
+            self.get_state().revision,
+            previous_revision + 1,
         )
+
+        self.expected_cart_state = self.state_snapshot()
 
         return order
 
@@ -164,6 +214,11 @@ class CheckoutReplayTests(TestCase):
         )
 
     def assert_original_order_preserved(self, order):
+
+        self.assertEqual(
+            self.state_snapshot(),
+            self.expected_cart_state,
+        )
 
         self.assertEqual(Order.objects.count(), 1)
         self.assertEqual(OrderItem.objects.count(), 1)
@@ -219,9 +274,7 @@ class CheckoutReplayTests(TestCase):
 
         self.assert_original_order_preserved(order)
 
-        self.assertFalse(
-            self.client.session.get(CART_SESSION_KEY, {})
-        )
+        self.assert_consumed_cart()
 
     def test_old_reference_preserves_new_cart_and_attempt(self):
 
@@ -231,11 +284,7 @@ class CheckoutReplayTests(TestCase):
             str(self.item.pk): 2,
         }
 
-        session = self.client.session
-
-        session[CART_SESSION_KEY] = new_cart.copy()
-
-        session.save()
+        self.add_new_cart(new_cart)
 
         new_reference, _ = self.open_checkout(
             self.client
@@ -247,10 +296,10 @@ class CheckoutReplayTests(TestCase):
         )
 
         new_attempt = deepcopy(
-            self.client.session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ]
+            self.get_state().checkout_attempt
         )
+
+        self.expected_cart_state = self.state_snapshot()
 
         response = self.client.post(
             self.submit_url,
@@ -264,14 +313,12 @@ class CheckoutReplayTests(TestCase):
         )
 
         self.assertEqual(
-            self.client.session[CART_SESSION_KEY],
+            self.get_state().cart,
             new_cart,
         )
 
         self.assertEqual(
-            self.client.session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ],
+            self.get_state().checkout_attempt,
             new_attempt,
         )
 
@@ -283,10 +330,10 @@ class CheckoutReplayTests(TestCase):
         # an order commit without successful session cleanup.
 
         old_attempt = deepcopy(
-            self.client.session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ]
+            self.get_state().checkout_attempt
         )
+
+        old_attempt.pop("cart_revision", None)
 
         order = self.place_original_order()
 
@@ -324,12 +371,17 @@ class CheckoutReplayTests(TestCase):
     def test_completed_order_recoverable_after_attempt_expiry(self):
 
         old_attempt = deepcopy(
-            self.client.session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ]
+            self.get_state().checkout_attempt
         )
 
+        old_attempt.pop("cart_revision", None)
+
         order = self.place_original_order()
+
+        expired_time = (
+            old_attempt["issued_at"]
+            + CHECKOUT_ATTEMPT_TTL_SECONDS
+        )
 
         old_attempt["issued_at"] = 0
 
@@ -341,10 +393,14 @@ class CheckoutReplayTests(TestCase):
 
         session.save()
 
-        response = self.client.post(
-            self.submit_url,
-            self.checkout_data(),
-        )
+        with patch(
+            "catalog.checkout_state.time",
+            return_value=expired_time,
+        ):
+            response = self.client.post(
+                self.submit_url,
+                self.checkout_data(),
+            )
 
         self.assertRedirects(
             response,
@@ -382,10 +438,10 @@ class CheckoutReplayTests(TestCase):
         )
 
         other_attempt = deepcopy(
-            other_client.session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ]
+            self.get_state(other_client).checkout_attempt
         )
+
+        other_state = self.state_snapshot(other_client)
 
         response = other_client.post(
             self.submit_url,
@@ -401,15 +457,18 @@ class CheckoutReplayTests(TestCase):
         )
 
         self.assertEqual(
-            other_client.session[CART_SESSION_KEY],
+            self.get_state(other_client).cart,
             self.cart,
         )
 
         self.assertEqual(
-            other_client.session[
-                CHECKOUT_ATTEMPT_SESSION_KEY
-            ],
+            self.get_state(other_client).checkout_attempt,
             other_attempt,
+        )
+
+        self.assertEqual(
+            self.state_snapshot(other_client),
+            other_state,
         )
 
         response = other_client.get(
@@ -439,17 +498,17 @@ class CheckoutReplayTests(TestCase):
 
     def test_expired_unused_reference_remains_invalid(self):
 
-        session = self.client.session
+        state = self.get_state()
 
-        attempt = deepcopy(
-            session[CHECKOUT_ATTEMPT_SESSION_KEY]
-        )
+        attempt = deepcopy(state.checkout_attempt)
 
         attempt["issued_at"] = 0
 
-        session[CHECKOUT_ATTEMPT_SESSION_KEY] = attempt
+        CartState.objects.filter(pk=state.pk).update(
+            checkout_attempt=attempt,
+        )
 
-        session.save()
+        original_state = self.state_snapshot()
 
         response = self.client.post(
             self.submit_url,
@@ -466,8 +525,13 @@ class CheckoutReplayTests(TestCase):
         self.assertEqual(OrderItem.objects.count(), 0)
 
         self.assertEqual(
-            self.client.session[CART_SESSION_KEY],
+            self.get_state().cart,
             self.cart,
+        )
+
+        self.assertEqual(
+            self.state_snapshot(),
+            original_state,
         )
 
     def test_duplicate_reference_parameters_remain_invalid(self):
@@ -653,7 +717,7 @@ class CheckoutReplayTests(TestCase):
         )
 
         with patch(
-            "catalog.checkout_views.complete_checkout"
+            "catalog.checkout_views.complete_state_checkout"
         ) as transaction_service:
 
             with patch(
@@ -708,15 +772,13 @@ class CheckoutReplayTests(TestCase):
             str(self.item.pk): 2,
         }
 
-        session = self.client.session
-
-        session[CART_SESSION_KEY] = new_cart.copy()
-
-        session.save()
+        self.add_new_cart(new_cart)
 
         new_reference, new_token = self.open_checkout(
             self.client
         )
+
+        new_state = self.state_snapshot()
 
         self.assertNotEqual(
             new_reference,
@@ -737,8 +799,13 @@ class CheckoutReplayTests(TestCase):
         )
 
         self.assertEqual(
-            self.client.session[CART_SESSION_KEY],
+            self.get_state().cart,
             new_cart,
+        )
+
+        self.assertEqual(
+            self.state_snapshot(),
+            new_state,
         )
 
         response = self.client.post(
@@ -790,9 +857,7 @@ class CheckoutReplayTests(TestCase):
             1,
         )
 
-        self.assertFalse(
-            self.client.session.get(CART_SESSION_KEY, {})
-        )
+        self.assert_consumed_cart()
 
         response = self.client.post(
             self.submit_url,

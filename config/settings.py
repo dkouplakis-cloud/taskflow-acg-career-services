@@ -281,3 +281,8 @@ LOGIN_REDIRECT_URL = 'projects:project_list'
 
 # Return users to the sign-in page after logging out.
 LOGOUT_REDIRECT_URL = 'login'
+
+
+# Preserve authoritative shopping carts during authenticated
+# session rotation while retaining Django database sessions.
+SESSION_ENGINE = "core.cart_session_backend"

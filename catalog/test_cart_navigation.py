@@ -6,22 +6,32 @@ from types import SimpleNamespace
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
-from django.test import SimpleTestCase, TestCase
+from django.test import TestCase
 from django.urls import reverse
 
 from .cart import CART_SESSION_KEY
 from .context_processors import cart_navigation
+from .models import CartState
 
 
-class CartNavigationContextTests(SimpleTestCase):
+class CartNavigationContextTests(TestCase):
 
     def make_request(self, cart, *, active=True):
+        user = get_user_model().objects.create_user(
+            username="navigation_context_customer",
+        )
+
+        self.client.force_login(user)
+
+        session = self.client.session
+        session[CART_SESSION_KEY] = cart
+        session.save()
+
+        user.is_active = active
+
         return SimpleNamespace(
-            user=SimpleNamespace(
-                is_authenticated=True,
-                is_active=active,
-            ),
-            session={CART_SESSION_KEY: cart},
+            user=user,
+            session=session,
         )
 
     def test_anonymous_cart_count_is_zero(self):
@@ -172,9 +182,14 @@ class CartNavigationHTMLTests(TestCase):
             'aria-label="My Cart, 5 items"',
         )
 
-        session = self.client.session
-        session[CART_SESSION_KEY] = {"42": 1}
-        session.save()
+        # Authoritative state must take precedence over
+        # the unchanged legacy cart containing five items.
+        CartState.objects.create(
+            session_id=self.client.session.session_key,
+            user=self.user,
+            cart={"42": 1},
+            revision=1,
+        )
 
         response = self.client.get(
             reverse("catalog:list")

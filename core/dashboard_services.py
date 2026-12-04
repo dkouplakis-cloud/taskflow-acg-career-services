@@ -12,7 +12,7 @@ current account.
 from django.core.exceptions import PermissionDenied
 from django.db.models import OuterRef, Subquery
 
-from catalog.cart import load_cart
+from catalog.cart_state_services import read_cart_snapshot
 from catalog.models import (
     CatalogActivity,
     CatalogItem,
@@ -103,7 +103,7 @@ def get_dashboard_data(request):
 
     # Reuse the existing validated session cart.
     # Quantities represent selected units, not orders.
-    cart = load_cart(request)
+    cart = read_cart_snapshot(request)
 
     return {
         "total_orders": orders.count(),

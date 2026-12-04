@@ -15,6 +15,39 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 
 
+
+def _get_test_cart(client, *, required=True, default=None):
+    """Inspect persisted cart state independently of the views."""
+
+    from django.contrib.auth import SESSION_KEY
+
+    from .models import CartState
+
+    session = client.session
+
+    state = CartState.objects.filter(
+        session_id=session.session_key,
+    ).first()
+
+    if state is not None:
+
+        if str(state.user_id) != session.get(SESSION_KEY):
+            raise AssertionError(
+                "Authoritative cart ownership mismatch."
+            )
+
+        return state.cart
+
+    if required:
+        raise AssertionError(
+            "Expected authoritative CartState does not exist."
+        )
+
+    # Read-only or rejected requests may legitimately leave
+    # a historical session fixture uninitialized.
+    return session.get("catalog_cart", default)
+
+
 class ManagementDashboardTests(TestCase):
     """
     Test access to TaskFlow's custom
@@ -1932,7 +1965,7 @@ class PublicCatalogViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
         # Verify the service is stored in the session.
-        cart = self.client.session.get("catalog_cart")
+        cart = _get_test_cart(self.client)
 
         self.assertEqual(
             cart,
@@ -2004,7 +2037,7 @@ class PublicCatalogViewTests(TestCase):
 
         # The session cart must remain empty.
         self.assertEqual(
-            self.client.session.get("catalog_cart", {}),
+            _get_test_cart(self.client, required=False, default={}),
             {}
         )
 
@@ -2059,7 +2092,7 @@ class PublicCatalogViewTests(TestCase):
 
         # The session must contain quantity 2.
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             {str(item.pk): 2}
         )
 
@@ -2151,7 +2184,7 @@ class PublicCatalogViewTests(TestCase):
 
                 # The original quantity must remain 1.
                 self.assertEqual(
-                    self.client.session["catalog_cart"],
+                    _get_test_cart(self.client),
                     {str(item.pk): 1}
                 )
 
@@ -2202,7 +2235,7 @@ class PublicCatalogViewTests(TestCase):
         )
 
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             {str(item.pk): 2}
         )
 
@@ -2221,7 +2254,7 @@ class PublicCatalogViewTests(TestCase):
 
         # The session cart must now be empty.
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             {}
         )
 
@@ -2298,7 +2331,7 @@ class PublicCatalogViewTests(TestCase):
         )
 
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             {}
         )
 
@@ -2312,7 +2345,7 @@ class PublicCatalogViewTests(TestCase):
 
         # The cart must remain empty.
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             {}
         )
 
@@ -2357,7 +2390,7 @@ class PublicCatalogViewTests(TestCase):
         expected_cart = {str(item.pk): 1}
 
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             expected_cart
         )
 
@@ -2376,7 +2409,7 @@ class PublicCatalogViewTests(TestCase):
 
         # The service must remain in the cart.
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             expected_cart
         )
 
@@ -2718,7 +2751,7 @@ class CheckoutViewTests(TestCase):
 
         # Verify that the cart contains one item.
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             {str(item.pk): 1}
         )
 
@@ -2778,7 +2811,7 @@ class CheckoutViewTests(TestCase):
 
         # The cart must be cleared after checkout.
         self.assertEqual(
-            self.client.session.get("catalog_cart", {}),
+            _get_test_cart(self.client),
             {}
         )
 
@@ -2897,7 +2930,7 @@ class CheckoutViewTests(TestCase):
         expected_cart = {str(item.pk): 1}
 
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             expected_cart
         )
 
@@ -2928,7 +2961,7 @@ class CheckoutViewTests(TestCase):
 
         # The cart must not be cleared.
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             expected_cart
         )
 
@@ -2997,7 +3030,7 @@ class CheckoutViewTests(TestCase):
 
         # The other selection must be preserved.
         self.assertEqual(
-            self.client.session["catalog_cart"],
+            _get_test_cart(self.client),
             {"999999992": 1}
         )
 
@@ -3360,7 +3393,7 @@ class CategoryHierarchyVisibilityTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
         self.assertEqual(
-            self.client.session.get("catalog_cart"),
+            _get_test_cart(self.client),
             {str(self.item.pk): 1}
         )
 
@@ -3472,7 +3505,7 @@ class CategoryHierarchyVisibilityTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
         self.assertEqual(
-            self.client.session.get("catalog_cart", {}),
+            _get_test_cart(self.client, required=False, default={}),
             {}
         )
 
@@ -3507,7 +3540,7 @@ class CategoryHierarchyVisibilityTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
         self.assertEqual(
-            self.client.session.get("catalog_cart"),
+            _get_test_cart(self.client),
             {str(self.item.pk): 1}
         )
 
@@ -3529,7 +3562,7 @@ class CategoryHierarchyVisibilityTests(TestCase):
         )
 
         self.assertEqual(
-            self.client.session.get("catalog_cart", {}),
+            _get_test_cart(self.client),
             {}
         )
 
@@ -3564,7 +3597,7 @@ class CategoryHierarchyVisibilityTests(TestCase):
         self.assertFalse(OrderItem.objects.exists())
 
         self.assertEqual(
-            self.client.session.get("catalog_cart"),
+            _get_test_cart(self.client),
             {str(self.item.pk): 1}
         )
 
