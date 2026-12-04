@@ -36,8 +36,19 @@ def role_required(*allowed_roles):
         @login_required
         def wrapped_view(request, *args, **kwargs):
 
+            # Enforce active-account authorization independently
+            # of the authentication backend and session middleware.
+            if not request.user.is_active:
+                raise PermissionDenied(
+                    "Your account is not active."
+                )
+
+            # Verify the current database account state together
+            # with the required role. Do not rely exclusively on
+            # a potentially outdated authenticated user object.
             has_permission = UserProfile.objects.filter(
                 user=request.user,
+                user__is_active=True,
                 role__in=allowed_roles
             ).exists()
 

@@ -29,6 +29,7 @@ from .permissions import (
     visible_projects_for_user,
 )
 from .calendar_services import build_calendar_context
+from django.http import HttpResponseBadRequest
 
 
 @workspace_required
@@ -396,13 +397,51 @@ def analytics_dashboard(request):
     # Initially display analytics for all projects.
     selected_project = None
 
-    # Optional project filter from the URL.
-    project_id = request.GET.get("project")
+    # Validate the optional project identifier before
+    # passing untrusted input to the database lookup.
+    project_values = request.GET.getlist("project")
+
+    # Reject ambiguous submissions rather than silently
+    # selecting one of several supplied identifiers.
+    if len(project_values) > 1:
+        return HttpResponseBadRequest(
+            "Select a single valid project.",
+            content_type="text/plain; charset=utf-8",
+        )
+
+    project_id = (
+        project_values[0] if project_values else ""
+    )
 
     if project_id:
+
+        # Bound the input before integer conversion.
+        # Accept only canonical positive ASCII integers.
+        if (
+            len(project_id) > 19
+            or not project_id.isascii()
+            or not project_id.isdecimal()
+            or project_id.startswith("0")
+        ):
+            return HttpResponseBadRequest(
+                "Select a valid project.",
+                content_type="text/plain; charset=utf-8",
+            )
+
+        project_pk = int(project_id)
+
+        # Respect the signed 64-bit identifier range.
+        if project_pk > 9223372036854775807:
+            return HttpResponseBadRequest(
+                "Select a valid project.",
+                content_type="text/plain; charset=utf-8",
+            )
+
+        # Preserve object-level authorization by retrieving
+        # the project exclusively from the visible queryset.
         selected_project = get_object_or_404(
             projects,
-            pk=project_id
+            pk=project_pk
         )
 
     # Include tasks only from projects visible to this user.
