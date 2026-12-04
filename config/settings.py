@@ -28,7 +28,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Load local configuration values from the .env file.
 # The .env file must never be committed to GitHub.
-load_dotenv(BASE_DIR / '.env')
+# Production secrets must be supplied externally.
+if os.environ.get("DJANGO_SETTINGS_MODULE") != "config.production":
+    load_dotenv(BASE_DIR / '.env')
 
 
 # ============================================================
