@@ -22,6 +22,10 @@ from .account_identity import (
 from .forms import StudentRegistrationForm
 from .models import StudentRegistrationRequest, UserProfile
 from .permissions import can_access_workspace
+from django.http import HttpResponseBadRequest
+from django.views.decorators.cache import never_cache
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.debug import sensitive_variables
 
 
 class TaskFlowLoginView(LoginView):
@@ -64,8 +68,11 @@ class TaskFlowLoginView(LoginView):
         # authorized workspace personnel.
         return super().get_default_redirect_url()
 
+@sensitive_post_parameters()
+@never_cache
 @login_not_required
 @require_http_methods(["GET", "POST"])
+@sensitive_variables()
 def student_register(request):
     """
     Accept student registration applications.
@@ -82,6 +89,31 @@ def student_register(request):
         return redirect("catalog:list")
 
     if request.method == "POST":
+
+        # Registration accepts ordinary HTML form data.
+        if request.content_type not in (
+            "application/x-www-form-urlencoded",
+            "multipart/form-data",
+        ):
+            return HttpResponseBadRequest(
+                "Unsupported registration submission."
+            )
+
+        # File uploads are not part of student registration.
+        if request.FILES:
+            return HttpResponseBadRequest(
+                "File uploads are not accepted during registration."
+            )
+
+        # Reject ambiguous parameter values rather than
+        # silently selecting one of several submitted values.
+        if any(
+            len(values) != 1
+            for _, values in request.POST.lists()
+        ):
+            return HttpResponseBadRequest(
+                "Ambiguous registration submission."
+            )
 
         form = StudentRegistrationForm(request.POST)
 

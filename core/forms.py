@@ -10,6 +10,7 @@ before they are saved to the database.
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
+from django.core.validators import MaxLengthValidator
 from .models import ContactMessage, StudentRegistrationRequest
 
 class ContactMessageForm(forms.ModelForm):
@@ -52,6 +53,7 @@ class StudentRegistrationForm(UserCreationForm):
     # Require an email address for student accounts.
     email = forms.EmailField(
         required=True,
+        max_length=254,
         label="Email Address"
     )
 
@@ -81,6 +83,34 @@ class StudentRegistrationForm(UserCreationForm):
             "last_name",
             "email",
         )
+
+    REGISTRATION_PASSWORD_MAX_LENGTH = 128
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Bound untrusted password inputs before
+        # validation and password hashing.
+        #
+        # Preserve Django's inherited password fields,
+        # widgets, help text and whitespace handling.
+        for name in ("password1", "password2"):
+
+            field = self.fields[name]
+
+            field.max_length = (
+                self.REGISTRATION_PASSWORD_MAX_LENGTH
+            )
+
+            field.validators.append(
+                MaxLengthValidator(
+                    self.REGISTRATION_PASSWORD_MAX_LENGTH
+                )
+            )
+
+            field.widget.attrs["maxlength"] = (
+                self.REGISTRATION_PASSWORD_MAX_LENGTH
+            )
 
     def clean_email(self):
         """
