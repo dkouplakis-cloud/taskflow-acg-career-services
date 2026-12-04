@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+    <meta name="robots" content="noindex">
+
+    <title>Page Not Found | TaskFlow</title>
+
+    <link rel="icon" href="data:,">
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/styles.css' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/error-pages.css' %}"
+    >
+</head>
+
+<body class="error-page">
+
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
+    <header class="error-page-header">
+
+        <a
+            href="{% url 'catalog:list' %}"
+            class="error-page-brand"
+            aria-label="TaskFlow - ACG Career Services"
+        >
+            <span class="brand-name">TaskFlow</span>
+            <span class="brand-subtitle">
+                ACG Career Services
+            </span>
+        </a>
+
+        <button
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle dark mode"
+            aria-pressed="false"
+        >
+            Dark Mode
+        </button>
+
+    </header>
+
+    <main
+        id="main-content"
+        class="error-page-main"
+        tabindex="-1"
+    >
+
+        <section
+            class="error-page-panel"
+            aria-labelledby="error-page-title"
+        >
+
+            <div class="error-page-code" aria-hidden="true">
+                404
+            </div>
+
+            <p class="error-page-eyebrow">
+                ERROR 404
+            </p>
+
+            <h1 id="error-page-title">
+                Page not found
+            </h1>
+
+            <p class="error-page-description">
+                The page you are looking for may have moved,
+                no longer exist, or be unavailable to you.
+            </p>
+
+            <p class="error-page-guidance">
+                You can continue exploring Career Services
+                or contact our office for assistance.
+            </p>
+
+            <nav
+                class="error-page-actions"
+                aria-label="Recovery navigation"
+            >
+
+                <a
+                    href="{% url 'catalog:list' %}"
+                    class="error-page-primary"
+                >
+                    Browse Career Services
+                </a>
+
+                <a
+                    href="mailto:career@acg.edu"
+                    class="error-page-secondary"
+                >
+                    Contact Career Services
+                </a>
+
+            </nav>
+
+        </section>
+
+    </main>
+
+    <footer class="error-page-footer">
+
+        <p>TaskFlow | ACG Career Services</p>
+
+        <p>ITC4214 Internet Programming - Student Project</p>
+
+    </footer>
+
+    <script
+        type="module"
+        src="{% static 'js/main.js' %}"
+    ></script>
+
+</body>
+</html>

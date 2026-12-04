@@ -19,6 +19,10 @@ from core.auth_views import TaskFlowLoginView, student_register
 from django.contrib.auth.decorators import login_not_required
 from django.views.static import serve
 
+# Use the branded production error response.
+handler404 = "core.error_views.page_not_found"
+
+
 urlpatterns = [
     # Django's built-in administration interface.
     path("admin/", admin.site.urls),
