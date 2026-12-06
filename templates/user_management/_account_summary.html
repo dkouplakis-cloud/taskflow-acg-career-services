@@ -1,0 +1,63 @@
+<section class="tf-edit-account-summary"
+         aria-labelledby="{{ heading_id }}">
+
+    <div class="tf-edit-avatar"
+         aria-hidden="true">
+
+        {{ account.first_name|default:account.username|slice:":1"|upper }}
+
+    </div>
+
+    <div class="tf-edit-account-information">
+
+        <span class="tf-edit-overline">
+            {{ summary_label }}
+        </span>
+
+        <h2 id="{{ heading_id }}">
+
+            {{ account.get_full_name|default:account.username }}
+
+        </h2>
+
+        <p class="tf-edit-muted">
+            @{{ account.username }}
+        </p>
+
+        <div class="tf-edit-account-meta">
+
+            <span>Account #{{ account.pk }}</span>
+
+            <span aria-hidden="true">&middot;</span>
+
+            <span>
+                {% if show_profile_fallback %}
+                    {{ account.profile.get_role_display|default:"No application profile" }}
+                {% else %}
+                    {{ account.profile.get_role_display }}
+                {% endif %}
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="tf-edit-account-badges">
+
+        {% if account.is_active %}
+
+            <span class="tf-edit-status tf-edit-status-active">
+                Active account
+            </span>
+
+        {% else %}
+
+            <span class="tf-edit-status tf-edit-status-inactive">
+                Inactive account
+            </span>
+
+        {% endif %}
+
+    </div>
+
+</section>

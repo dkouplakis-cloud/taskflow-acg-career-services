@@ -16,28 +16,7 @@
              {% else %}lc-reactivate{% endif %}">
 
     <!-- Administrative breadcrumb navigation. -->
-    <nav class="lc-breadcrumb" aria-label="Breadcrumb">
-        <ol>
-            <li>
-                <a href="{% url 'catalog_management:dashboard' %}">
-                    Administration
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'user_management:user_list' %}">
-                    Manage Users
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'user_management:user_detail' account.pk %}">
-                    User Details
-                </a>
-            </li>
-            <li aria-current="page">
-                {{ page_title }}
-            </li>
-        </ol>
-    </nav>
+    {% include "user_management/_account_breadcrumb.html" with account=account breadcrumb_class="lc-breadcrumb" current_label=page_title only %}
 
     <!-- Operation-specific page heading. -->
     <header class="lc-header">

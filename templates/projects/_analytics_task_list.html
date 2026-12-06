@@ -1,0 +1,62 @@
+<ul class="tf-analytics-member-task-list">
+
+    {% for task in tasks %}
+
+        <li class="tf-analytics-member-task">
+
+            <div class="tf-analytics-member-task-info">
+
+                {% if task.can_modify %}
+
+                    <a
+                        href="{% url 'projects:task_update' task.project_id task.id %}"
+                        class="tf-analytics-member-task-link"
+                        aria-label="Edit task: {{ task.name }}"
+                    >
+                        {{ task.name }}
+                    </a>
+
+                {% else %}
+
+                    <a
+                        href="{% url 'projects:project_detail' task.project_id %}"
+                        class="tf-analytics-member-task-link"
+                        aria-label="View project for task: {{ task.name }}"
+                    >
+                        {{ task.name }}
+                    </a>
+
+                {% endif %}
+
+
+                <p>{{ task.project.name }}</p>
+
+                <span class="tf-analytics-member-task-date">
+                    {% if show_assignee %}
+                        Assigned to:
+                        {% if task.assignee %}
+                            {{ task.assignee.full_name }}
+                        {% else %}
+                            Unassigned
+                        {% endif %}
+                    {% else %}
+                        Due:
+                        {% if task.due_date %}
+                            {{ task.due_date|date:"M j, Y" }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+                    {% endif %}
+                </span>
+
+            </div>
+
+            <span class="tf-analytics-member-status tf-analytics-member-status--{{ task.status }}">
+                {{ task.get_status_display }}
+            </span>
+
+        </li>
+
+    {% endfor %}
+
+</ul>

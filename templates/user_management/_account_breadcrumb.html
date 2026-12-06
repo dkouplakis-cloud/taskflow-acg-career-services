@@ -1,0 +1,30 @@
+<nav class="{{ breadcrumb_class }}"
+     aria-label="Breadcrumb">
+
+    <ol>
+
+        <li>
+            <a href="{% url 'catalog_management:dashboard' %}">
+                Administration
+            </a>
+        </li>
+
+        <li>
+            <a href="{% url 'user_management:user_list' %}">
+                Manage Users
+            </a>
+        </li>
+
+        <li>
+            <a href="{% url 'user_management:user_detail' account.pk %}">
+                User Details
+            </a>
+        </li>
+
+        <li aria-current="page">
+            {{ current_label }}
+        </li>
+
+    </ol>
+
+</nav>

@@ -17,36 +17,7 @@
 <div class="container tf-user-edit-page tf-user-role-page">
 
     <!-- Administration navigation hierarchy. -->
-    <nav class="tf-edit-breadcrumb"
-         aria-label="Breadcrumb">
-
-        <ol>
-
-            <li>
-                <a href="{% url 'catalog_management:dashboard' %}">
-                    Administration
-                </a>
-            </li>
-
-            <li>
-                <a href="{% url 'user_management:user_list' %}">
-                    Manage Users
-                </a>
-            </li>
-
-            <li>
-                <a href="{% url 'user_management:user_detail' account.pk %}">
-                    User Details
-                </a>
-            </li>
-
-            <li aria-current="page">
-                Manage Role
-            </li>
-
-        </ol>
-
-    </nav>
+    {% include "user_management/_account_breadcrumb.html" with account=account breadcrumb_class="tf-edit-breadcrumb" current_label="Manage Role" only %}
 
     <!-- Page heading and contextual navigation. -->
     <header class="tf-edit-header">
@@ -77,65 +48,7 @@
     </header>
 
     <!-- Identify the account whose role is being managed. -->
-    <section class="tf-edit-account-summary"
-             aria-labelledby="role-account-heading">
-
-        <div class="tf-edit-avatar"
-             aria-hidden="true">
-
-            {{ account.first_name|default:account.username|slice:":1"|upper }}
-
-        </div>
-
-        <div class="tf-edit-account-information">
-
-            <span class="tf-edit-overline">
-                Managing access for
-            </span>
-
-            <h2 id="role-account-heading">
-
-                {{ account.get_full_name|default:account.username }}
-
-            </h2>
-
-            <p class="tf-edit-muted">
-                @{{ account.username }}
-            </p>
-
-            <div class="tf-edit-account-meta">
-
-                <span>Account #{{ account.pk }}</span>
-
-                <span aria-hidden="true">&middot;</span>
-
-                <span>
-                    {{ account.profile.get_role_display }}
-                </span>
-
-            </div>
-
-        </div>
-
-        <div class="tf-edit-account-badges">
-
-            {% if account.is_active %}
-
-                <span class="tf-edit-status tf-edit-status-active">
-                    Active account
-                </span>
-
-            {% else %}
-
-                <span class="tf-edit-status tf-edit-status-inactive">
-                    Inactive account
-                </span>
-
-            {% endif %}
-
-        </div>
-
-    </section>
+    {% include "user_management/_account_summary.html" with account=account heading_id="role-account-heading" summary_label="Managing access for" show_profile_fallback=False only %}
 
     <!-- Accessible validation feedback. -->
     {% if form.errors %}

@@ -1,22 +1,11 @@
 
-{% extends "layout.html" %}
+{% extends "profiles/profile_base.html" %}
 {% load static %}
 
 {% block title %}
   My Profile | TaskFlow
 {% endblock %}
 
-{% block page_class %}
-  personal-account-page
-{% endblock %}
-
-{% block extra_css %}
-  {{ block.super }}
-  <link
-    rel="stylesheet"
-    href="{% static 'css/profile.css' %}"
-  >
-{% endblock %}
 
 {% block content %}
 
