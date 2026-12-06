@@ -1,0 +1,6 @@
+# Preserve exact bytes of integrity-verified Bootstrap assets.
+# Disable automatic Git line-ending conversion for these files.
+
+assets/vendor/bootstrap/5.3.3/bootstrap.min.css -text
+assets/vendor/bootstrap/5.3.3/bootstrap.min.css.map -text
+assets/vendor/bootstrap/5.3.3/LICENSE -text
