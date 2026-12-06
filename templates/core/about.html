@@ -31,7 +31,7 @@
         and monitoring progress.
       </p>
 
-      <a href="tasks.html" class="primary-button">
+      <a href="{% if can_access_workspace %}{% url 'projects:project_list' %}{% else %}{% url 'catalog:list' %}{% endif %}" class="primary-button">
         Explore TaskFlow
       </a>
 
