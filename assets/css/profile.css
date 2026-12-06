@@ -185,16 +185,13 @@
 }
 
 .tf-profile-identity {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 28px;
 
     padding: 32px 36px;
 }
 
 .tf-profile-identity__person {
-    display: flex;
     align-items: center;
     gap: 24px;
 
@@ -273,9 +270,7 @@
 /* 6. Profile editing header */
 
 .tf-profile-heading {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 24px;
 
     margin-bottom: 28px;
