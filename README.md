@@ -1,265 +1,168 @@
 # TaskFlow | ACG Career Services
 
-TaskFlow is a student-developed web application designed to support task management, activity coordination, and progress monitoring for the ACG Career Services Office at The American College of Greece.
+TaskFlow is a full-stack academic web application developed
+to support the operational activities of the ACG Career
+Services Office and the career development needs of students.
 
-The application provides a centralized workspace for organizing responsibilities, managing deadlines, visualizing task progress, and accessing live remote job opportunities.
+## Project information
 
-## 1. Project Information
+- Course: ITC4214 - Internet Programming
+- Assessment: Individual Final Coursework
+- Organization: ACG Career Services Office
+- Architecture: Full-stack Django web application
+- Status: Academic demonstration under development
 
-- **Course:** ITC4214 – Internet Programming
-- **Project:** Midterm Individual Coursework
-- **Application:** TaskFlow
-- **Organization:** ACG Career Services Office
-- **Project Type:** Front-End Web Application
-- **Status:** Functional academic prototype
+## Application architecture
 
-## 2. Project Objectives
+TaskFlow provides two complementary application areas:
 
-TaskFlow aims to:
+### Student-facing services
 
-- Simplify the creation, editing, and management of tasks.
-- Support task prioritization and deadline tracking.
-- Provide searching, sorting, and filtering functionality.
-- Visualize task progress through an interactive Kanban board.
-- Present task statistics and analytics.
-- Display recent task activity.
-- Retrieve live remote job opportunities from a public API.
-- Provide responsive and accessible user interfaces.
+- Career Services catalogue with categories and subcategories.
+- Catalogue search, filtering and service details.
+- Administrator-approved student registration.
+- Authentication and personal profile management.
+- Personalized dashboard and activity history.
+- Shopping cart, checkout and order history.
+- Simulated payments and delivery progress.
+- Service ratings and personalized recommendations.
 
-## 3. Application Pages
+### Internal Career Services workspace
 
-### Home (`index.html`)
+- Role-aware access to authorized workspace members.
+- Project and task management.
+- Project list, board and calendar interfaces.
+- Task assignment and progress monitoring.
+- Schedule and workspace analytics.
+- Administrative catalogue and category management.
+- User management and registration approval.
+- Order management and business analytics.
 
-The Home page introduces TaskFlow and provides an overview of the application.
+## Technology stack
 
-Features include:
+- Python 3.13
+- Django 5.2
+- SQLite
+- HTML5 and Django templates
+- CSS3 and Bootstrap 5
+- JavaScript
+- Chart.js
+- Git and GitHub
 
-- Welcome section and navigation buttons.
-- Dashboard showing total, pending, in-progress, and completed tasks.
-- Recent task activity.
-- Live remote job opportunities retrieved from the Remotive API.
-- Company logos, job titles, locations, and external opportunity links.
-- Overview of the application's main features.
-
-### Tasks (`tasks.html`)
-
-The Tasks page provides task management functionality.
-
-Features include:
-
-- Creating new tasks.
-- Editing existing tasks.
-- Deleting tasks.
-- Marking tasks as completed.
-- Setting task priorities and due dates.
-- Searching, filtering, and sorting tasks.
-- Viewing task information in a structured table.
-- Persisting task information using browser localStorage.
-
-### Analytics (`analytics.html`)
-
-The Analytics page visualizes task-related information.
-
-Features include:
-
-- Total task statistics.
-- Task completion rate.
-- Task status distribution.
-- Priority-based task information.
-- Visual representations of task progress.
-
-### Kanban (`kanban.html`)
-
-The Kanban page provides a visual task management interface.
-
-Tasks are organized into three workflow stages:
-
-- Pending
-- In Progress
-- Completed
-
-Users can manage task progress through interactive cards, status controls, and drag-and-drop functionality.
-
-Task status changes are synchronized with the shared task data.
-
-### About (`about.html`)
-
-The About page presents information about TaskFlow and its intended organizational context.
-
-Features include:
-
-- Application description.
-- Overview of TaskFlow features.
-- ACG Career Services team information.
-- Interactive image carousel demonstrating the application.
-
-### Contact (`contact.html`)
-
-The Contact page provides a demonstration contact form and information about the ACG Career Services Office.
-
-Features include:
-
-- Form fields for name, email, subject, and message.
-- Client-side form validation.
-- Confirmation popup displaying submitted information.
-- Career Services contact information.
-- Embedded Google Maps.
-- Official website and Instagram links.
-
-The contact form is a demonstration feature and does not send messages to an email server.
-
-## 4. Technologies Used
-
-- **HTML5:** Semantic page structure.
-- **CSS3:** External stylesheets and custom responsive design.
-- **Bootstrap 5:** CSS framework and responsive utilities.
-- **JavaScript ES6+:** Application functionality and DOM manipulation.
-- **Chart.js:** Task data visualization.
-- **Browser localStorage:** Client-side task and preference persistence.
-- **Fetch API:** Retrieval of external job opportunities.
-- **Git:** Version control.
-- **GitHub:** Source code repository and collaboration.
-
-## 5. Project Structure
+## Repository structure
 
 ```text
-taskflow-acg-career-services/
-│
-├── index.html
-├── tasks.html
-├── analytics.html
-├── kanban.html
-├── about.html
-├── contact.html
-├── README.md
-│
-└── assets/
-    ├── css/
-    │   └── styles.css
-    │
-    ├── js/
-    │   ├── main.js
-    │   ├── home.js
-    │   ├── tasks.js
-    │   ├── analytics.js
-    │   ├── kanban.js
-    │   ├── about.js
-    │   ├── contact.js
-    │   └── task-activity.js
-    │
-    └── images/
-        └── team/
-            └── carousel/
-                ├── tasks.png
-                ├── kanban.png
-                └── analytics.png
+config/       Django configuration and entry points
+core/         Shared pages, accounts and access control
+catalog/      Catalogue, checkout, orders and analytics
+projects/     Project management and workspace analytics
+tasks/        Task management
+templates/    Django templates and reusable components
+assets/       Static stylesheets, scripts and images
+tools/        Development utilities
+manage.py     Django management entry point
 ```
 
-Additional image assets may be present in the images directory.
+## Local development
 
-## 6. Installation and Execution
+Clone the repository and select the final-django branch:
 
-### Prerequisites
+```bash
+git clone https://github.com/dkouplakis-cloud/taskflow-acg-career-services.git
+cd taskflow-acg-career-services
+git checkout final-django
+python -m venv .venv
+```
 
-- A modern web browser, such as Google Chrome or Microsoft Edge.
-- Visual Studio Code.
-- The Live Server extension for Visual Studio Code.
-- Internet access for external libraries and live API data.
+Activate the virtual environment.
 
-### Instructions
+Windows PowerShell:
 
-1. Clone the GitHub repository:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-   ```bash
-   git clone https://github.com/dkouplakis-cloud/taskflow-acg-career-services.git
-   ```
+Linux or macOS:
 
-2. Open the project folder in Visual Studio Code.
+```bash
+source .venv/bin/activate
+```
 
-3. Install the Live Server extension if it is not already installed.
+Install the pinned dependencies:
 
-4. Right-click `index.html` and select **Open with Live Server**.
+```bash
+python -m pip install -r requirements.txt
+```
 
-5. The application should open in the browser at an address similar to:
+Review `.env.example` and create a local `.env` file
+with appropriate development configuration and a unique
+development secret key. Never commit actual secrets.
 
-   `http://127.0.0.1:5500/index.html`
+Initialize the local database and start the development server:
 
-6. Use the navigation menu to access the application's six pages.
+```bash
+python manage.py migrate
+python manage.py check
+python manage.py runserver
+```
 
-No backend server or database installation is required.
+The development server is intended for local use only.
 
-## 7. Data Storage
+## Automated testing
 
-TaskFlow uses browser localStorage to persist application data.
+Run the complete application regression suite:
 
-This allows users to retain task information and selected preferences when refreshing or reopening the application in the same browser environment.
+```bash
+python manage.py test
+```
 
-Because the application is a front-end academic prototype, data is not automatically synchronized between different devices or browsers.
+Check migration consistency:
 
-## 8. External API Integration
+```bash
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --plan
+```
 
-The Home page retrieves live remote job opportunities from the public Remotive API.
+## Security and privacy
 
-**API endpoint:**
+The application implements framework-native authentication,
+CSRF protection, role-based and object-level authorization,
+input validation and transaction-aware business operations.
 
-`https://remotive.com/api/remote-jobs?limit=5`
+Payment processing is simulated for academic demonstration.
+Real payment credentials must not be entered.
 
-The application dynamically displays available opportunities and provides links to their original listings.
+The production configuration is provided separately through
+`config.production`. Production secrets must be supplied
+through the deployment environment.
 
-The implementation includes loading feedback, response validation, request timeout handling, and error messages.
+Public HTTPS deployment and live production acceptance
+remain pending at this development checkpoint.
 
-Job information is supplied by an external service and may change or become temporarily unavailable.
+## Backup and recovery
 
-## 9. Development Standards
+Database and uploaded media backups are maintained separately
+from the source repository.
 
-The project follows these development practices:
+Backup verification includes SHA-256 checksums, database
+integrity checks and isolated storage recovery.
 
-- Semantic HTML5 structure.
-- External CSS stylesheets.
-- No inline JavaScript event handlers.
-- Modular JavaScript files.
-- DOM selection using `querySelector()` and related methods.
-- Event handling using `addEventListener()`.
-- Client-side input validation.
-- Safe DOM manipulation.
-- Responsive layout techniques.
-- Accessibility attributes and descriptive labels.
-- Git-based version control.
+Do not publish private databases, personal information,
+production secrets or confidential backup archives.
 
-## 10. Testing and Validation
+## Development history
 
-The application should be tested for:
+The original standalone frontend implementation has been
+superseded by the Django application.
 
-- Task creation, editing, deletion, and completion.
-- Task search, sorting, and filtering.
-- Data persistence after page refresh.
-- Synchronization between Tasks, Analytics, and Kanban.
-- Contact form validation and confirmation.
-- Dark mode persistence.
-- Mobile navigation and responsive layouts.
-- Handling of unusually long user inputs.
-- API loading and error handling.
-- Accessibility and browser compatibility.
+Its historical source remains available through Git history,
+including commit `f5dfbbf`. The final-django branch contains
+the current full-stack implementation.
 
-Browser Developer Tools and Lighthouse can be used to evaluate application quality.
+## Academic disclaimer
 
-## 11. Limitations
+TaskFlow is an individual academic coursework project developed
+for ITC4214 Internet Programming at The American College of Greece.
 
-TaskFlow is a front-end academic prototype.
-
-- Task information is stored locally in the user's browser.
-- The contact form does not send actual emails.
-- Live job opportunities depend on the availability of the Remotive API.
-- The application does not provide user accounts or a production backend.
-
-## 12. Academic Disclaimer
-
-TaskFlow was developed as an academic coursework project for ITC4214 Internet Programming at The American College of Greece.
-
-The application uses ACG Career Services as its organizational context but is not an officially deployed or endorsed ACG service.
-
-## 13. Repository
-
-GitHub:
-
-https://github.com/dkouplakis-cloud/taskflow-acg-career-services
+It uses ACG Career Services as its organizational context but
+is not an officially deployed or endorsed institutional service.
