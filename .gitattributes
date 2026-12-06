@@ -4,3 +4,11 @@
 assets/vendor/bootstrap/5.3.3/bootstrap.min.css -text
 assets/vendor/bootstrap/5.3.3/bootstrap.min.css.map -text
 assets/vendor/bootstrap/5.3.3/LICENSE -text
+
+# Preserve exact Chart.js distribution and provenance bytes.
+assets/vendor/chartjs/4.6.2/chart.umd.min.js -text
+assets/vendor/chartjs/4.6.2/chart.umd.min.js.map -text
+assets/vendor/chartjs/4.6.2/LICENSE.md -text
+assets/vendor/chartjs/4.6.2/LICENSE-kurkle-color.md -text
+assets/vendor/chartjs/4.6.2/SOURCE.txt -text
+assets/vendor/chartjs/4.6.2/SOURCE-kurkle-color.txt -text
