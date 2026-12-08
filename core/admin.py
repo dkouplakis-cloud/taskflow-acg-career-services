@@ -19,3 +19,6 @@ admin.site.unregister(get_user_model())
 # Prevent direct modification of groups used by
 # TaskFlow's internal workspace authorization policies.
 admin.site.unregister(Group)
+
+# Keep Django Admin authentication while directing users to protected tools.
+admin.site.index_template = "admin/taskflow_index.html"
