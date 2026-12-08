@@ -127,7 +127,7 @@
         <!-- Account identity and contact information. -->
         <div class="tf-user-form-panel">
 
-        <fieldset class="tf-user-form-fieldset">
+        <fieldset class="tf-user-form-fieldset w-100 m-0 p-0 border-0">
 
             <legend>Account Information</legend>
 
@@ -164,7 +164,7 @@
         <!-- Authentication credentials. -->
         <div class="tf-user-form-panel">
 
-        <fieldset class="tf-user-form-fieldset">
+        <fieldset class="tf-user-form-fieldset w-100 m-0 p-0 border-0">
 
             <legend>Authentication Credentials</legend>
 
@@ -212,7 +212,7 @@
             permissions by default.
         </p>
 
-        <dl class="tf-user-form-summary">
+        <dl class="tf-user-form-summary m-0">
 
             <div>
             <dt>Application role</dt>
@@ -292,13 +292,13 @@
 
 
     <!-- Explicit submission and cancellation controls. -->
-    <div class="tf-user-form-actions mt-4">
+    <div class="tf-user-form-actions d-flex justify-content-between mt-4">
 
       <p>
         Verify all account information before submission.
       </p>
 
-      <div class="tf-user-form-action-buttons">
+      <div class="tf-user-form-action-buttons d-flex flex-shrink-0">
 
         <a
           href="{% url 'user_management:user_list' %}"

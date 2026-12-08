@@ -168,7 +168,7 @@
 
         </header>
 
-        <dl class="tf-user-detail-fields">
+        <dl class="tf-user-detail-fields m-0">
 
           <div>
             <dt>Username</dt>
@@ -264,7 +264,7 @@
 
         </header>
 
-        <dl class="tf-user-detail-fields">
+        <dl class="tf-user-detail-fields m-0">
 
           <div>
 
@@ -290,7 +290,7 @@
 
               {% if account.groups.all %}
 
-                <ul class="tf-user-detail-groups">
+                <ul class="tf-user-detail-groups d-flex flex-wrap m-0 p-0 list-unstyled">
 
                   {% for group in account.groups.all %}
                     <li>{{ group.name }}</li>
@@ -384,7 +384,7 @@
 
       <div class="col-12 col-md-6">
 
-        <dl class="tf-user-detail-fields">
+        <dl class="tf-user-detail-fields m-0">
 
           <div>
 
@@ -404,7 +404,7 @@
 
       <div class="col-12 col-md-6">
 
-        <dl class="tf-user-detail-fields">
+        <dl class="tf-user-detail-fields m-0">
 
           <div>
 
@@ -493,7 +493,7 @@
 
               </div>
 
-              <div class="tf-lifecycle-action-control">
+              <div class="tf-lifecycle-action-control d-flex align-items-center">
 
                 <a
                   href="{% url 'user_management:user_lifecycle' account.pk 'deactivate' %}"
@@ -533,7 +533,7 @@
 
               </div>
 
-              <div class="tf-lifecycle-action-control">
+              <div class="tf-lifecycle-action-control d-flex align-items-center">
 
                 <a
                   href="{% url 'user_management:user_lifecycle' account.pk 'reactivate' %}"
@@ -580,7 +580,7 @@
 
             </div>
 
-            <div class="tf-lifecycle-action-control">
+            <div class="tf-lifecycle-action-control d-flex align-items-center">
 
               {% if account.is_active %}
 

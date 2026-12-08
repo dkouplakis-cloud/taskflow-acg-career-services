@@ -1514,10 +1514,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 }
 
 /* Semantic description lists */
-.tf-user-detail-page .tf-user-detail-fields {
-    margin: 0;
-}
-
 .tf-user-detail-page .tf-user-detail-fields > div {
     padding: 14px 0;
 
@@ -1553,14 +1549,7 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Display explicitly assigned groups as separate labels. */
 .tf-user-detail-page .tf-user-detail-groups {
-    display: flex;
-    flex-wrap: wrap;
     gap: 8px;
-
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
 }
 
 .tf-user-detail-page .tf-user-detail-groups li {
@@ -1618,12 +1607,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 /* Preserve semantic field grouping without decorative borders. */
 .tf-user-form-page .tf-user-form-fieldset {
     min-width: 0;
-    width: 100%;
-
-    margin: 0;
-    padding: 0;
-
-    border: 0;
 }
 
 /* Position section headings inside the surrounding card. */
@@ -1740,10 +1723,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 }
 
 /* Default permission summary */
-.tf-user-form-page .tf-user-form-summary {
-    margin: 0;
-}
-
 .tf-user-form-page .tf-user-form-summary > div {
     padding: 15px 0;
 
@@ -1857,9 +1836,7 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Submission action panel */
 .tf-user-form-page .tf-user-form-actions {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 20px;
 
     padding: 22px 28px;
@@ -1877,8 +1854,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 }
 
 .tf-user-form-page .tf-user-form-action-buttons {
-    display: flex;
-    flex-shrink: 0;
     gap: 12px;
 }
 
@@ -2297,9 +2272,7 @@ section[aria-labelledby="category-directory-title"] > .card {
 /* Permission-aware operation buttons. */
 
 .tf-account-lifecycle-panel .tf-lifecycle-action-control {
-    display: flex;
     justify-content: flex-end;
-    align-items: center;
 }
 
 .tf-account-lifecycle-panel .tf-lifecycle-detail-button {
