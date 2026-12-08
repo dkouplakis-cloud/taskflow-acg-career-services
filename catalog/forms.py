@@ -6,6 +6,8 @@ Provide server-side validation and support
 for the custom administration interface.
 """
 
+from pathlib import PurePath
+
 from django import forms
 from django.utils.text import slugify
 from django.core.files.uploadedfile import UploadedFile
@@ -244,6 +246,20 @@ class CatalogItemForm(forms.ModelForm):
         if image_format not in allowed_formats:
             raise forms.ValidationError(
                 "Only JPEG, PNG, and WebP images are allowed."
+            )
+
+        # Match the extension used for media serving to the
+        # format detected from the actual image bytes.
+        allowed_extensions = {
+            "JPEG": {".jpg", ".jpeg"},
+            "PNG": {".png"},
+            "WEBP": {".webp"},
+        }
+        extension = PurePath(image.name).suffix.lower()
+
+        if extension not in allowed_extensions[image_format]:
+            raise forms.ValidationError(
+                "The image filename extension must match its format."
             )
 
         return image
