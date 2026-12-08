@@ -100,7 +100,6 @@
     font-size: 0.76rem;
     font-weight: 800;
     letter-spacing: 0.13em;
-    text-transform: uppercase;
 }
 
 
@@ -109,14 +108,10 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-hero {
-    position: relative;
-    display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
-    align-items: stretch;
     gap: 32px;
 
     padding: clamp(28px, 4.5vw, 64px);
-    overflow: hidden;
 
     background:
         radial-gradient(
@@ -132,7 +127,6 @@
 }
 
 .tf-public-catalog .tf-catalog-hero__content {
-    position: relative;
     z-index: 1;
     align-self: center;
 }
@@ -158,9 +152,6 @@
 }
 
 .tf-public-catalog .tf-catalog-hero__action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
 
     min-height: 48px;
     padding: 12px 24px;
@@ -172,7 +163,6 @@
     border-radius: 12px;
 
     font-size: 0.94rem;
-    font-weight: 700;
     text-decoration: none;
 
     transition:
@@ -196,15 +186,9 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-hero__highlight {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
 
     min-height: 310px;
     padding: clamp(26px, 3vw, 40px);
-    overflow: hidden;
 
     background:
         radial-gradient(
@@ -236,7 +220,6 @@
 }
 
 .tf-public-catalog .tf-catalog-hero__highlight-label {
-    display: inline-block;
     margin-bottom: 26px;
     padding: 9px 13px;
 
@@ -246,7 +229,6 @@
 
     color: #e5f1ff;
     font-size: 0.75rem;
-    font-weight: 700;
 }
 
 .tf-public-catalog .tf-catalog-hero__highlight h2 {
@@ -269,15 +251,12 @@
 }
 
 .tf-public-catalog .tf-catalog-hero__highlight-footer {
-    display: flex;
-    align-items: center;
     gap: 10px;
 
     margin-top: 32px;
 
     color: #c5defa;
     font-size: 0.78rem;
-    font-weight: 600;
 }
 
 .tf-public-catalog .tf-catalog-hero__highlight-footer span {
@@ -296,10 +275,7 @@
 }
 
 .tf-public-catalog .tf-catalog-section-heading {
-    display: flex;
-    justify-content: space-between;
     align-items: flex-end;
-    flex-wrap: wrap;
     gap: 24px;
 
     margin-bottom: 30px;
@@ -316,7 +292,6 @@
 
 .tf-public-catalog .tf-catalog-section-description {
     max-width: 600px;
-    margin: 0;
 
     color: var(--catalog-muted);
     font-size: 0.97rem;
@@ -333,8 +308,6 @@
     border-radius: 999px;
 
     font-size: 0.83rem;
-    font-weight: 700;
-    white-space: nowrap;
 }
 
 
@@ -343,16 +316,12 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-grid {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 26px;
 }
 
 .tf-public-catalog .tf-catalog-card {
-    display: flex;
-    flex-direction: column;
     min-width: 0;
-    overflow: hidden;
 
     background: var(--catalog-surface);
     border: 1px solid var(--catalog-border);
@@ -379,19 +348,13 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-card__media {
-    position: relative;
     aspect-ratio: 16 / 10;
-    overflow: hidden;
 
     background: var(--catalog-surface-soft);
 }
 
 .tf-public-catalog .tf-catalog-card__image {
-    display: block;
-    width: 100%;
-    height: 100%;
 
-    object-fit: cover;
     object-position: center;
 
     transition: transform 0.35s ease;
@@ -406,22 +369,14 @@
 }
 
 .tf-public-catalog .tf-catalog-card__placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
-    width: 100%;
-    height: 100%;
     padding: 24px;
 
     color: var(--catalog-muted);
     font-size: 0.9rem;
-    font-weight: 700;
-    text-align: center;
 }
 
 .tf-public-catalog .tf-catalog-card__category {
-    position: absolute;
     left: 16px;
     bottom: 16px;
 
@@ -453,9 +408,6 @@
 }
 
 .tf-public-catalog .tf-catalog-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 9px;
 
     margin-bottom: 16px;
@@ -486,7 +438,6 @@
 }
 
 .tf-public-catalog .tf-catalog-card__audience {
-    margin: 0;
 
     color: var(--catalog-text);
     font-size: 0.84rem;
@@ -503,9 +454,6 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-card__footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     gap: 14px;
 
     padding: 19px 25px 22px;
@@ -514,16 +462,13 @@
 }
 
 .tf-public-catalog .tf-catalog-card__price-label {
-    display: block;
     margin-bottom: 5px;
 
     color: var(--catalog-muted);
     font-size: 0.74rem;
-    font-weight: 600;
 }
 
 .tf-public-catalog .tf-catalog-card__price {
-    display: block;
 
     color: var(--catalog-heading);
     font-size: 1.22rem;
@@ -531,8 +476,6 @@
 }
 
 .tf-public-catalog .tf-catalog-card__availability {
-    display: inline-flex;
-    align-items: center;
     gap: 7px;
 
     padding: 8px 11px;
@@ -544,7 +487,6 @@
 
     font-size: 0.74rem;
     font-weight: 800;
-    white-space: nowrap;
 }
 
 .tf-public-catalog .tf-catalog-card__availability::before {
@@ -562,10 +504,6 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 20px;
 
     margin-top: 36px;
@@ -578,8 +516,6 @@
 }
 
 .tf-public-catalog .tf-catalog-pagination__actions {
-    display: flex;
-    flex-wrap: wrap;
     gap: 12px;
 }
 
@@ -603,9 +539,6 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
 
     padding: 76px 28px;
 
@@ -613,13 +546,9 @@
     border: 1px dashed var(--catalog-border);
     border-radius: 20px;
 
-    text-align: center;
 }
 
 .tf-public-catalog .tf-catalog-empty__symbol {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
     width: 66px;
     height: 66px;
@@ -748,7 +677,6 @@
    ========================================================== */
 
 .tf-public-catalog .tf-catalog-search {
-    display: grid;
     grid-template-columns:
         minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
@@ -770,12 +698,10 @@
 
 /* Accessible field label */
 .tf-public-catalog .tf-catalog-search__label {
-    display: block;
     margin-bottom: 10px;
 
     color: var(--catalog-heading);
     font-size: 0.88rem;
-    font-weight: 700;
 }
 
 /* Search input */
@@ -821,11 +747,8 @@
 
 /* Search and Clear buttons */
 .tf-public-catalog .tf-catalog-search__actions {
-    display: flex;
     grid-column: 1 / -1;
     align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
     gap: 12px;
 }
 
@@ -1036,7 +959,6 @@
     grid-column: 1 / -1;
     min-width: 0;
 
-    margin: 0;
     padding: 20px;
 
     background: var(--catalog-surface-soft);
@@ -1047,14 +969,11 @@
 /* Advanced filtering section heading */
 .tf-public-catalog .tf-catalog-filters__heading {
     float: left;
-    width: 100%;
 
     margin: 0 0 6px;
-    padding: 0;
 
     color: var(--catalog-heading);
     font-size: 1.15rem;
-    font-weight: 700;
     line-height: 1.4;
 }
 
@@ -1071,7 +990,6 @@
 
 /* Equal-width controls on larger screens */
 .tf-public-catalog .tf-catalog-filters__grid {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
     gap: 18px;
@@ -1092,11 +1010,9 @@
 /* Server-side validation feedback */
 .tf-public-catalog .tf-catalog-filters__errors {
     margin: 10px 0 0;
-    padding: 0;
 
     color: #b42318;
     font-size: 0.82rem;
-    font-weight: 600;
     line-height: 1.5;
 
     list-style: none;

@@ -45,10 +45,6 @@
 /* 2. Section heading */
 
 .tf-recommendations .tf-recommendations__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 16px;
 
     margin-bottom: 24px;
@@ -62,7 +58,6 @@
     font-size: 0.72rem;
     font-weight: 750;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
 }
 
 .tf-recommendations .tf-recommendations__header h2 {
@@ -76,7 +71,6 @@
 }
 
 .tf-recommendations .tf-recommendations__description {
-    margin: 0;
 
     color: var(--rec-muted);
 
@@ -100,19 +94,14 @@
 /* 3. Responsive recommendation grid */
 
 .tf-recommendations .tf-recommendations__grid {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
 
-    margin: 0;
-    padding: 0;
 
     list-style: none;
 }
 
 .tf-recommendations .tf-recommendations__card {
-    display: flex;
-    flex-direction: column;
 
     min-width: 0;
 
@@ -120,7 +109,6 @@
     border: 1px solid var(--rec-border);
     border-radius: 13px;
 
-    overflow: hidden;
 
     transition:
         transform 180ms ease,
@@ -143,31 +131,15 @@
 /* 4. Career service imagery */
 
 .tf-recommendations .tf-recommendations__media {
-    position: relative;
 
     aspect-ratio: 16 / 9;
 
     background: var(--rec-accent-surface);
 
-    overflow: hidden;
-}
-
-.tf-recommendations .tf-recommendations__image {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
 }
 
 .tf-recommendations .tf-recommendations__placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
-    width: 100%;
-    height: 100%;
 
     padding: 16px;
 
@@ -175,11 +147,9 @@
 
     font-size: 0.9rem;
     font-weight: 650;
-    text-align: center;
 }
 
 .tf-recommendations .tf-recommendations__category {
-    position: absolute;
     top: 12px;
     left: 12px;
 
@@ -193,7 +163,6 @@
     border-radius: 7px;
 
     font-size: 0.71rem;
-    font-weight: 700;
 
     overflow-wrap: anywhere;
 }
@@ -202,9 +171,7 @@
 /* 5. Service content */
 
 .tf-recommendations .tf-recommendations__body {
-    display: flex;
     flex: 1;
-    flex-direction: column;
     gap: 10px;
 
     padding: 18px;
@@ -213,7 +180,6 @@
 }
 
 .tf-recommendations .tf-recommendations__metadata {
-    margin: 0;
 
     color: var(--rec-muted);
 
@@ -222,7 +188,6 @@
 }
 
 .tf-recommendations .tf-recommendations__title {
-    margin: 0;
 
     color: var(--rec-text);
 
@@ -232,7 +197,6 @@
 }
 
 .tf-recommendations .tf-recommendations__summary {
-    margin: 0;
 
     color: var(--rec-muted);
 
@@ -254,8 +218,6 @@
 /* 6. Recommendation explanations and actions */
 
 .tf-recommendations .tf-recommendations__footer {
-    display: flex;
-    flex-direction: column;
     gap: 12px;
 
     padding: 14px 18px;
@@ -265,8 +227,6 @@
 }
 
 .tf-recommendations .tf-recommendations__reason {
-    display: flex;
-    align-items: flex-start;
     gap: 8px;
 
     min-height: 38px;
@@ -287,9 +247,6 @@
 }
 
 .tf-recommendations .tf-recommendations__action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     gap: 10px;
 
     min-height: 44px;
@@ -304,7 +261,6 @@
     font-size: 0.84rem;
     font-weight: 650;
     text-decoration: none;
-    text-align: center;
 
     transition:
         background-color 160ms ease,
@@ -321,9 +277,6 @@
 /* 7. Empty recommendation state */
 
 .tf-recommendations .tf-recommendations__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     gap: 12px;
 
     padding: 24px 18px;
@@ -332,13 +285,9 @@
     border: 1px dashed var(--rec-border);
     border-radius: 12px;
 
-    text-align: center;
 }
 
 .tf-recommendations .tf-recommendations__empty-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
 
     width: 46px;
     height: 46px;

@@ -15,11 +15,11 @@
 >
 
     <!-- Recommendation section introduction. -->
-    <header class="tf-recommendations__header">
+    <header class="tf-recommendations__header d-flex align-items-start justify-content-between flex-wrap">
 
         <div>
 
-            <p class="tf-recommendations__eyebrow">
+            <p class="tf-recommendations__eyebrow text-uppercase">
                 Discover your next opportunity
             </p>
 
@@ -27,7 +27,7 @@
                 Recommended for You
             </h2>
 
-            <p class="tf-recommendations__description">
+            <p class="tf-recommendations__description m-0">
                 Explore career opportunities based on
                 your interests and community feedback.
             </p>
@@ -47,15 +47,15 @@
     {% if recommendations %}
 
         <!-- Ranked recommendations supplied by Django. -->
-        <ul class="tf-recommendations__grid">
+        <ul class="tf-recommendations__grid d-grid m-0 p-0">
 
             {% for recommendation in recommendations %}
 
                 {% with item=recommendation.item %}
 
-                    <li class="tf-recommendations__card">
+                    <li class="tf-recommendations__card d-flex flex-column overflow-hidden">
 
-                        <div class="tf-recommendations__media">
+                        <div class="tf-recommendations__media position-relative overflow-hidden">
 
                             {% if item.image %}
 
@@ -63,13 +63,13 @@
                                     src="{{ item.image.url }}"
                                     alt=""
                                     loading="lazy"
-                                    class="tf-recommendations__image"
+                                    class="tf-recommendations__image d-block w-100 h-100 object-fit-cover"
                                 >
 
                             {% else %}
 
                                 <div
-                                    class="tf-recommendations__placeholder"
+                                    class="tf-recommendations__placeholder d-flex align-items-center justify-content-center w-100 h-100 text-center"
                                     aria-hidden="true"
                                 >
                                     Career Development
@@ -77,15 +77,15 @@
 
                             {% endif %}
 
-                            <span class="tf-recommendations__category">
+                            <span class="tf-recommendations__category position-absolute fw-bold">
                                 {{ item.category.name }}
                             </span>
 
                         </div>
 
-                        <div class="tf-recommendations__body">
+                        <div class="tf-recommendations__body d-flex flex-column">
 
-                            <p class="tf-recommendations__metadata">
+                            <p class="tf-recommendations__metadata m-0">
 
                                 {{ item.get_delivery_format_display }}
 
@@ -99,11 +99,11 @@
 
                             </p>
 
-                            <h3 class="tf-recommendations__title">
+                            <h3 class="tf-recommendations__title m-0">
                                 {{ item.name }}
                             </h3>
 
-                            <p class="tf-recommendations__summary">
+                            <p class="tf-recommendations__summary m-0">
                                 {{ item.description|truncatewords:22 }}
                             </p>
 
@@ -120,9 +120,9 @@
                         </div>
 
                         <!-- Explain why this service was recommended. -->
-                        <div class="tf-recommendations__footer">
+                        <div class="tf-recommendations__footer d-flex flex-column">
 
-                            <div class="tf-recommendations__reason">
+                            <div class="tf-recommendations__reason d-flex align-items-start">
 
                                 {% if recommendation.is_personalized %}
 
@@ -142,7 +142,7 @@
 
                             <a
                                 href="{% url 'catalog:detail' item.slug %}"
-                                class="tf-recommendations__action"
+                                class="tf-recommendations__action d-inline-flex align-items-center justify-content-center text-center"
                                 aria-label="Explore {{ item.name }}"
                             >
                                 Explore service
@@ -162,10 +162,10 @@
     {% else %}
 
         <!-- Handle small or fully explored catalogues. -->
-        <div class="tf-recommendations__empty">
+        <div class="tf-recommendations__empty d-flex flex-column align-items-center text-center">
 
             <span
-                class="tf-recommendations__empty-icon"
+                class="tf-recommendations__empty-icon d-inline-flex align-items-center justify-content-center"
                 aria-hidden="true"
             >
                 {% include "profiles/_icon.html" with name="star" only %}
@@ -180,7 +180,7 @@
 
             <a
                 href="{% url 'catalog:list' %}"
-                class="tf-recommendations__action"
+                class="tf-recommendations__action d-inline-flex align-items-center justify-content-center text-center"
             >
                 Browse Career Services
                 <span aria-hidden="true">&rarr;</span>

@@ -36,7 +36,6 @@
    ---------------------------------------------------------- */
 
 .tf-catalog-detail-page .tf-detail {
-    position: relative;
     padding: clamp(28px, 4vw, 54px) 0 96px;
     overflow: clip;
 }
@@ -71,9 +70,6 @@
    ---------------------------------------------------------- */
 
 .tf-catalog-detail-page .tf-detail__breadcrumb {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
     gap: 12px;
 
     margin-bottom: 42px;
@@ -109,8 +105,6 @@
 }
 
 .tf-catalog-detail-page .tf-detail__eyebrow {
-    display: inline-flex;
-    align-items: center;
     gap: 10px;
 
     margin-bottom: 24px;
@@ -118,7 +112,6 @@
     font-size: 0.74rem;
     font-weight: 800;
     letter-spacing: 0.15em;
-    text-transform: uppercase;
     color: var(--detail-accent);
 }
 
@@ -131,9 +124,6 @@
 }
 
 .tf-catalog-detail-page .tf-detail__heading-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
     gap: 30px;
 }
 
@@ -143,8 +133,6 @@
 }
 
 .tf-catalog-detail-page .tf-detail__category {
-    display: inline-flex;
-    align-items: center;
 
     padding: 7px 13px;
     margin-bottom: 17px;
@@ -156,12 +144,10 @@
     color: var(--detail-accent);
 
     font-size: 0.78rem;
-    font-weight: 700;
 }
 
 .tf-catalog-detail-page .tf-detail__title {
     max-width: 850px;
-    margin: 0;
 
     color: var(--detail-heading);
 
@@ -187,10 +173,7 @@
    ---------------------------------------------------------- */
 
 .tf-catalog-detail-page .tf-detail__status {
-    display: inline-flex;
-    align-items: center;
     gap: 9px;
-    flex-shrink: 0;
 
     padding: 10px 15px;
     margin-top: 6px;
@@ -202,7 +185,6 @@
     color: #16803c;
 
     font-size: 0.84rem;
-    font-weight: 700;
 }
 
 [data-theme="dark"] .tf-catalog-detail-page .tf-detail__status {
@@ -222,7 +204,6 @@
    ---------------------------------------------------------- */
 
 .tf-catalog-detail-page .tf-detail__layout {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
     align-items: start;
     gap: clamp(24px, 3vw, 42px);
@@ -239,10 +220,7 @@
    ---------------------------------------------------------- */
 
 .tf-catalog-detail-page .tf-detail__image-wrapper {
-    position: relative;
-    overflow: hidden;
 
-    width: 100%;
     aspect-ratio: 16 / 9;
 
     border: 1px solid var(--detail-border);
@@ -252,20 +230,8 @@
     box-shadow: var(--detail-shadow);
 }
 
-.tf-catalog-detail-page .tf-detail__image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
 .tf-catalog-detail-page .tf-detail__image-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
-    width: 100%;
-    height: 100%;
     padding: 24px;
 
     background: linear-gradient(
@@ -275,8 +241,6 @@
     );
 
     color: var(--detail-muted);
-    text-align: center;
-    font-weight: 700;
 }
 
 
@@ -296,18 +260,12 @@
 }
 
 .tf-catalog-detail-page .tf-detail__section-heading {
-    display: flex;
-    align-items: center;
     gap: 16px;
 
     margin-bottom: 24px;
 }
 
 .tf-catalog-detail-page .tf-detail__section-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 
     width: 40px;
     height: 40px;
@@ -353,7 +311,6 @@
 }
 
 .tf-catalog-detail-page .tf-detail__info-card {
-    overflow: hidden;
 
     border: 1px solid var(--detail-border);
     border-radius: 20px;
@@ -375,14 +332,12 @@
 }
 
 .tf-catalog-detail-page .tf-detail__info-label {
-    display: block;
     margin-bottom: 16px;
 
     color: var(--detail-muted);
     font-size: 0.76rem;
     font-weight: 800;
     letter-spacing: 0.09em;
-    text-transform: uppercase;
 }
 
 .tf-catalog-detail-page .tf-detail__price {
@@ -405,9 +360,6 @@
 }
 
 .tf-catalog-detail-page .tf-detail__info-item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
     gap: 16px;
 
     padding: 21px 0;
@@ -445,17 +397,11 @@
 }
 
 .tf-catalog-detail-page .tf-detail__back-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
-    width: 100%;
     min-height: 48px;
 
     border-radius: 11px;
     font-size: 0.9rem;
-    font-weight: 700;
-    text-align: center;
 }
 
 
@@ -474,7 +420,6 @@
 }
 
 .tf-catalog-detail-page .tf-detail__help-label {
-    display: block;
     margin-bottom: 12px;
 
     color: var(--detail-accent);
@@ -582,11 +527,7 @@
 }
 
 .tf-catalog-detail-page .tf-detail__add-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
-    width: 100%;
     min-height: 50px;
     padding: 12px 20px;
 
@@ -611,7 +552,6 @@
 
     /* Typography */
     font-size: 0.94rem;
-    font-weight: 700;
 
     /* Smooth interactions */
     transition:

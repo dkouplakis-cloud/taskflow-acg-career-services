@@ -13,12 +13,12 @@
 
 {% block content %}
 
-<section class="tf-detail" aria-labelledby="service-title">
+<section class="tf-detail position-relative" aria-labelledby="service-title">
 
     <div class="container">
 
         <!-- Breadcrumb navigation -->
-        <nav class="tf-detail__breadcrumb" aria-label="Breadcrumb">
+        <nav class="tf-detail__breadcrumb d-flex align-items-center flex-wrap" aria-label="Breadcrumb">
             <a href="{% url 'catalog:list' %}">
                 Career Services
             </a>
@@ -33,21 +33,21 @@
         <!-- Service introduction -->
         <header class="tf-detail__header">
 
-            <div class="tf-detail__eyebrow">
+            <div class="tf-detail__eyebrow d-inline-flex align-items-center text-uppercase">
                 <span class="tf-detail__eyebrow-dot"
                       aria-hidden="true"></span>
                 ACG Career Services
             </div>
 
-            <div class="tf-detail__heading-row">
+            <div class="tf-detail__heading-row d-flex align-items-start justify-content-between">
 
                 <div class="tf-detail__heading-content">
 
-                    <span class="tf-detail__category">
+                    <span class="tf-detail__category d-inline-flex align-items-center fw-bold">
                         {{ item.category.name }}
                     </span>
 
-                    <h1 id="service-title" class="tf-detail__title">
+                    <h1 id="service-title" class="tf-detail__title m-0">
                         {{ item.name }}
                     </h1>
 
@@ -58,7 +58,7 @@
 
                 </div>
 
-                <span class="tf-detail__status">
+                <span class="tf-detail__status d-inline-flex align-items-center flex-shrink-0 fw-bold">
                     <span class="tf-detail__status-dot"
                           aria-hidden="true"></span>
                     Available
@@ -69,21 +69,21 @@
         </header>
 
         <!-- Main detail layout -->
-        <div class="tf-detail__layout">
+        <div class="tf-detail__layout d-grid">
 
             <!-- Main content -->
             <article class="tf-detail__main">
 
-                <div class="tf-detail__image-wrapper">
+                <div class="tf-detail__image-wrapper position-relative overflow-hidden w-100">
 
                     {% if item.image %}
                         <img
                             src="{{ item.image.url }}"
                             alt="{{ item.name }}"
-                            class="tf-detail__image"
+                            class="tf-detail__image d-block w-100 h-100 object-fit-cover"
                         >
                     {% else %}
-                        <div class="tf-detail__image-placeholder">
+                        <div class="tf-detail__image-placeholder d-flex align-items-center justify-content-center w-100 h-100 text-center fw-bold">
                             Career Services
                         </div>
                     {% endif %}
@@ -93,9 +93,9 @@
                 <section class="tf-detail__section"
                          aria-labelledby="about-service-heading">
 
-                    <div class="tf-detail__section-heading">
+                    <div class="tf-detail__section-heading d-flex align-items-center">
 
-                        <span class="tf-detail__section-number">
+                        <span class="tf-detail__section-number d-inline-flex align-items-center justify-content-center flex-shrink-0">
                             01
                         </span>
 
@@ -116,9 +116,9 @@
                     <section class="tf-detail__section"
                              aria-labelledby="audience-heading">
 
-                        <div class="tf-detail__section-heading">
+                        <div class="tf-detail__section-heading d-flex align-items-center">
 
-                            <span class="tf-detail__section-number">
+                            <span class="tf-detail__section-number d-inline-flex align-items-center justify-content-center flex-shrink-0">
                                 02
                             </span>
 
@@ -145,11 +145,11 @@
             <aside class="tf-detail__sidebar"
                    aria-label="Service information">
 
-                <div class="tf-detail__info-card">
+                <div class="tf-detail__info-card overflow-hidden">
 
                     <div class="tf-detail__info-header">
 
-                        <span class="tf-detail__info-label">
+                        <span class="tf-detail__info-label d-block text-uppercase">
                             Opportunity details
                         </span>
 
@@ -175,7 +175,7 @@
 
                     <div class="tf-detail__info-body">
 
-                        <div class="tf-detail__info-item">
+                        <div class="tf-detail__info-item d-flex align-items-start justify-content-between">
 
                             <span class="tf-detail__info-name">
                                 Category
@@ -187,7 +187,7 @@
 
                         </div>
 
-                        <div class="tf-detail__info-item">
+                        <div class="tf-detail__info-item d-flex align-items-start justify-content-between">
 
                             <span class="tf-detail__info-name">
                                 Delivery format
@@ -199,7 +199,7 @@
 
                         </div>
 
-                        <div class="tf-detail__info-item">
+                        <div class="tf-detail__info-item d-flex align-items-start justify-content-between">
 
                             <span class="tf-detail__info-name">
                                 Duration
@@ -215,7 +215,7 @@
 
                         </div>
 
-                        <div class="tf-detail__info-item">
+                        <div class="tf-detail__info-item d-flex align-items-start justify-content-between">
 
                             <span class="tf-detail__info-name">
                                 Availability
@@ -241,7 +241,7 @@
 
                             <button
                                 type="submit"
-                                class="btn btn-primary w-100 tf-detail__add-button"
+                                class="btn btn-primary w-100 tf-detail__add-button d-flex align-items-center justify-content-center fw-bold"
                             >
                                 Add to Cart
                             </button>
@@ -250,7 +250,7 @@
                         <!-- Return to the Career Services catalogue -->
                         <a
                             href="{% url 'catalog:list' %}"
-                            class="btn btn-outline-primary tf-detail__back-button"
+                            class="btn btn-outline-primary tf-detail__back-button d-flex align-items-center justify-content-center w-100 fw-bold text-center"
                         >
                             Explore more services
                         </a>
@@ -261,7 +261,7 @@
 
                 <div class="tf-detail__help-card">
 
-                    <span class="tf-detail__help-label">
+                    <span class="tf-detail__help-label d-block">
                         ACG CAREER SERVICES
                     </span>
 

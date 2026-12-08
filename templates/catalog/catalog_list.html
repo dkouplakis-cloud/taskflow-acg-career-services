@@ -34,13 +34,13 @@ tf-public-catalog
        ======================================== -->
 
   <section
-    class="tf-catalog-hero"
+    class="tf-catalog-hero position-relative d-grid align-items-stretch overflow-hidden"
     aria-labelledby="catalog-heading"
   >
 
-    <div class="tf-catalog-hero__content">
+    <div class="tf-catalog-hero__content position-relative">
 
-      <p class="tf-catalog-eyebrow">
+      <p class="tf-catalog-eyebrow text-uppercase">
         ACG Career Services
       </p>
 
@@ -56,16 +56,16 @@ tf-public-catalog
 
       <a
         href="#catalog-services"
-        class="btn btn-primary tf-catalog-hero__action"
+        class="btn btn-primary tf-catalog-hero__action d-inline-flex align-items-center justify-content-center fw-bold"
       >
         Explore Opportunities
       </a>
 
     </div>
 
-    <div class="tf-catalog-hero__highlight">
+    <div class="tf-catalog-hero__highlight position-relative d-flex flex-column justify-content-center align-items-start overflow-hidden">
 
-      <span class="tf-catalog-hero__highlight-label">
+      <span class="tf-catalog-hero__highlight-label d-inline-block fw-bold">
         Your career development hub
       </span>
 
@@ -78,7 +78,7 @@ tf-public-catalog
         profile, and discover opportunities for your future.
       </p>
 
-      <div class="tf-catalog-hero__highlight-footer">
+      <div class="tf-catalog-hero__highlight-footer d-flex align-items-center fw-semibold">
         <span aria-hidden="true">✦</span>
         Supporting your professional journey
       </div>
@@ -98,11 +98,11 @@ tf-public-catalog
     aria-labelledby="catalog-services-heading"
   >
 
-    <div class="tf-catalog-section-heading">
+    <div class="tf-catalog-section-heading d-flex justify-content-between flex-wrap">
 
       <div>
 
-        <p class="tf-catalog-eyebrow">
+        <p class="tf-catalog-eyebrow text-uppercase">
           Explore what's available
         </p>
 
@@ -110,14 +110,14 @@ tf-public-catalog
           Career Opportunities
         </h2>
 
-        <p class="tf-catalog-section-description">
+        <p class="tf-catalog-section-description m-0">
           Browse workshops and services available through
           ACG Career Services.
         </p>
 
       </div>
 
-      <div class="tf-catalog-results-count">
+      <div class="tf-catalog-results-count fw-bold text-nowrap">
         {{ total_items }}
         available offering{{ total_items|pluralize }}
       </div>
@@ -134,7 +134,7 @@ tf-public-catalog
       action="{% url 'catalog:list' %}"
       role="search"
       aria-label="Search and filter career opportunities"
-      class="tf-catalog-search"
+      class="tf-catalog-search d-grid"
     >
 
       <!-- Search by service name or description. -->
@@ -142,7 +142,7 @@ tf-public-catalog
 
         <label
           for="catalog-search-input"
-          class="tf-catalog-search__label"
+          class="tf-catalog-search__label d-block fw-bold"
         >
           Search career opportunities
         </label>
@@ -164,7 +164,7 @@ tf-public-catalog
 
         <label
           for="catalog-category-select"
-          class="tf-catalog-search__label"
+          class="tf-catalog-search__label d-block fw-bold"
         >
           Category
         </label>
@@ -197,9 +197,9 @@ tf-public-catalog
       </div>
 
       <!-- Advanced filters use validated Django form fields. -->
-      <fieldset class="tf-catalog-filters">
+      <fieldset class="tf-catalog-filters m-0">
 
-        <legend class="tf-catalog-filters__heading">
+        <legend class="tf-catalog-filters__heading w-100 p-0 fw-bold">
           Advanced filters
         </legend>
 
@@ -207,7 +207,7 @@ tf-public-catalog
           Narrow your results by price and delivery format.
         </p>
 
-        <div class="tf-catalog-filters__grid">
+        <div class="tf-catalog-filters__grid d-grid">
 
           {% for field in filter_form %}
 
@@ -215,7 +215,7 @@ tf-public-catalog
 
               <label
                 for="{{ field.id_for_label }}"
-                class="tf-catalog-search__label"
+                class="tf-catalog-search__label d-block fw-bold"
               >
                 {{ field.label }}
               </label>
@@ -226,7 +226,7 @@ tf-public-catalog
 
                 <ul
                   id="{{ field.auto_id }}_error"
-                  class="tf-catalog-filters__errors"
+                  class="tf-catalog-filters__errors p-0 fw-semibold"
                 >
 
                   {% for error in field.errors %}
@@ -248,7 +248,7 @@ tf-public-catalog
         {% if filter_form.non_field_errors %}
 
           <div
-            class="tf-catalog-filters__errors"
+            class="tf-catalog-filters__errors p-0 fw-semibold"
             role="alert"
           >
             {{ filter_form.non_field_errors }}
@@ -259,7 +259,7 @@ tf-public-catalog
       </fieldset>
 
       <!-- Submit all filters together or restore the catalogue. -->
-      <div class="tf-catalog-search__actions">
+      <div class="tf-catalog-search__actions d-flex justify-content-end flex-wrap">
 
         <a
           href="{% url 'catalog:list' %}"
@@ -281,14 +281,14 @@ tf-public-catalog
 
     {% if items %}
 
-      <div class="tf-catalog-grid">
+      <div class="tf-catalog-grid d-grid">
 
         {% for item in items %}
 
-          <article class="tf-catalog-card">
+          <article class="tf-catalog-card d-flex flex-column overflow-hidden">
 
             <!-- Service image -->
-            <div class="tf-catalog-card__media">
+            <div class="tf-catalog-card__media position-relative overflow-hidden">
 
               {% if item.image %}
 
@@ -296,12 +296,12 @@ tf-public-catalog
                   src="{{ item.image.url }}"
                   alt=""
                   loading="lazy"
-                  class="tf-catalog-card__image"
+                  class="tf-catalog-card__image d-block w-100 h-100 object-fit-cover"
                 >
 
               {% else %}
 
-                <div class="tf-catalog-card__placeholder">
+                <div class="tf-catalog-card__placeholder d-flex align-items-center justify-content-center w-100 h-100 fw-bold text-center">
                   <span>
                     Career Development
                   </span>
@@ -309,7 +309,7 @@ tf-public-catalog
 
               {% endif %}
 
-              <span class="tf-catalog-card__category">
+              <span class="tf-catalog-card__category position-absolute">
                 {{ item.category.name }}
               </span>
 
@@ -319,7 +319,7 @@ tf-public-catalog
             <!-- Service information -->
             <div class="tf-catalog-card__body">
 
-              <div class="tf-catalog-card__meta">
+              <div class="tf-catalog-card__meta d-flex flex-wrap align-items-center">
 
                 <span>
                   {{ item.get_delivery_format_display }}
@@ -353,7 +353,7 @@ tf-public-catalog
 
               {% if item.target_audience %}
 
-                <p class="tf-catalog-card__audience">
+                <p class="tf-catalog-card__audience m-0">
                   <strong>For:</strong>
                   {{ item.target_audience }}
                 </p>
@@ -364,15 +364,15 @@ tf-public-catalog
 
 
             <!-- Price information -->
-            <div class="tf-catalog-card__footer">
+            <div class="tf-catalog-card__footer d-flex justify-content-between align-items-center">
 
               <div>
 
-                <span class="tf-catalog-card__price-label">
+                <span class="tf-catalog-card__price-label d-block fw-semibold">
                   Participation
                 </span>
 
-                <span class="tf-catalog-card__price">
+                <span class="tf-catalog-card__price d-block">
                   {% if item.price == 0 %}
                     Free
                   {% else %}
@@ -382,7 +382,7 @@ tf-public-catalog
 
               </div>
 
-              <span class="tf-catalog-card__availability">
+              <span class="tf-catalog-card__availability d-inline-flex align-items-center text-nowrap">
                 Available
               </span>
 
@@ -402,7 +402,7 @@ tf-public-catalog
       {% if page_obj.paginator.num_pages > 1 %}
 
         <nav
-          class="tf-catalog-pagination"
+          class="tf-catalog-pagination d-flex align-items-center justify-content-between flex-wrap"
           aria-label="Catalogue pagination"
         >
 
@@ -411,7 +411,7 @@ tf-public-catalog
             of {{ page_obj.paginator.num_pages }}
           </span>
 
-          <div class="tf-catalog-pagination__actions">
+          <div class="tf-catalog-pagination__actions d-flex flex-wrap">
 
             {% if page_obj.has_previous %}
 
@@ -448,10 +448,10 @@ tf-public-catalog
            EMPTY STATE
            ==================================== -->
 
-      <div class="tf-catalog-empty">
+      <div class="tf-catalog-empty d-flex flex-column align-items-center text-center">
 
         <div
-          class="tf-catalog-empty__symbol"
+          class="tf-catalog-empty__symbol d-flex align-items-center justify-content-center"
           aria-hidden="true"
         >
           ✦
