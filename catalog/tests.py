@@ -3289,6 +3289,8 @@ class AnonymousCatalogAccessTests(TestCase):
 
         public_routes = (
             "catalog:list",
+            "core:about",
+            "core:contact",
             "login",
             "student_register",
         )
@@ -3309,8 +3311,6 @@ class AnonymousCatalogAccessTests(TestCase):
 
         protected_routes = (
             "core:home",
-            "core:about",
-            "core:contact",
             "projects:project_list",
             "projects:project_create",
             "projects:analytics",

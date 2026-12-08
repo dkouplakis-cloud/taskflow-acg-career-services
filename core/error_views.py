@@ -5,7 +5,7 @@ Error templates deliberately avoid request-dependent
 context processors and confidential application data.
 """
 
-from django.http import HttpResponseNotFound
+from django.http import HttpResponseNotFound, HttpResponseServerError
 from django.template.loader import render_to_string
 from django.views.decorators.cache import never_cache
 
@@ -22,3 +22,10 @@ def page_not_found(request, exception):
     content = render_to_string("404.html")
 
     return HttpResponseNotFound(content)
+
+
+@never_cache
+def server_error(request):
+    """Return a generic, branded 500 without request context or database access."""
+
+    return HttpResponseServerError(render_to_string("500.html"))

@@ -9,6 +9,7 @@ The homepage preserves the frontend structure
 developed during the midterm project.
 """
 
+from django.contrib.auth.decorators import login_not_required
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods
@@ -288,6 +289,7 @@ def home(request):
         context
     )
 
+@login_not_required
 def about(request):
     """
     Render the original TaskFlow About page.
@@ -301,6 +303,7 @@ def about(request):
     """
     return render(request, "core/about.html")
 
+@login_not_required
 @require_http_methods(["GET", "POST"])
 def contact(request):
     """

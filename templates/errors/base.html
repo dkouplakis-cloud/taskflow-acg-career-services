@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+    <meta name="robots" content="noindex">
+
+    <title>{% block page_title %}{% endblock %}</title>
+
+    <link rel="icon" href="data:,">
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/styles.css' %}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/error-pages.css' %}"
+    >
+</head>
+
+<body class="error-page">
+
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
+    <header class="error-page-header">
+
+        <a
+            href="{% url 'catalog:list' %}"
+            class="error-page-brand"
+            aria-label="TaskFlow - ACG Career Services"
+        >
+            <span class="brand-name">TaskFlow</span>
+            <span class="brand-subtitle">
+                ACG Career Services
+            </span>
+        </a>
+
+        <button
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle dark mode"
+            aria-pressed="false"
+        >
+            Dark Mode
+        </button>
+
+    </header>
+
+    <main
+        id="main-content"
+        class="error-page-main"
+        tabindex="-1"
+    >
+
+        <section
+            class="error-page-panel"
+            aria-labelledby="error-page-title"
+        >
+
+            <div class="error-page-code" aria-hidden="true">
+                {% block error_code %}{% endblock %}
+            </div>
+
+            <p class="error-page-eyebrow">
+                {% block error_label %}{% endblock %}
+            </p>
+
+            <h1 id="error-page-title">
+                {% block error_heading %}{% endblock %}
+            </h1>
+
+            <p class="error-page-description">
+                {% block error_description %}{% endblock %}
+            </p>
+
+            <p class="error-page-guidance">
+                {% block error_guidance %}{% endblock %}
+            </p>
+
+            <nav
+                class="error-page-actions"
+                aria-label="Recovery navigation"
+            >
+
+                <a
+                    href="{% url 'catalog:list' %}"
+                    class="error-page-primary"
+                >
+                    Browse Career Services
+                </a>
+
+                <a
+                    href="{% url 'core:contact' %}"
+                    class="error-page-secondary"
+                >
+                    Contact Career Services
+                </a>
+
+            </nav>
+
+        </section>
+
+    </main>
+
+    <footer class="error-page-footer">
+
+        <p>TaskFlow | ACG Career Services</p>
+
+        <p>ITC4214 Internet Programming - Student Project</p>
+
+    </footer>
+
+    <script
+        type="module"
+        src="{% static 'js/main.js' %}"
+    ></script>
+
+</body>
+</html>

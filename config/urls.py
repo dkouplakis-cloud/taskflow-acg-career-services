@@ -21,6 +21,7 @@ from django.views.static import serve
 
 # Use the branded production error response.
 handler404 = "core.error_views.page_not_found"
+handler500 = "core.error_views.server_error"
 
 
 urlpatterns = [

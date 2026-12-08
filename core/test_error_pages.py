@@ -209,7 +209,7 @@ class CustomErrorPageTests(TestCase):
 
         expected_fragments = (
             f'href="{reverse("catalog:list")}"',
-            'href="mailto:career@acg.edu"',
+            f'href="{reverse("core:contact")}"',
             'href="#main-content"',
             'id="main-content"',
             'id="error-page-title"',
@@ -229,6 +229,8 @@ class CustomErrorPageTests(TestCase):
                     fragment,
                     status_code=404,
                 )
+
+        self.assertEqual(self.client.get(reverse("core:contact")).status_code, 200)
 
     def test_hidden_and_missing_projects_are_indistinguishable(self):
 
