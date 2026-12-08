@@ -19,10 +19,10 @@
     {% include "user_management/_account_breadcrumb.html" with account=account breadcrumb_class="lc-breadcrumb" current_label=page_title only %}
 
     <!-- Operation-specific page heading. -->
-    <header class="lc-header">
+    <header class="lc-header d-flex align-items-start justify-content-between">
 
         <div>
-            <span class="lc-eyebrow">
+            <span class="lc-eyebrow d-block fw-bold text-uppercase">
                 User Administration / Account Lifecycle
             </span>
 
@@ -42,7 +42,7 @@
             </p>
         </div>
 
-        <a class="lc-button lc-button-secondary"
+        <a class="lc-button lc-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold text-center"
            href="{% url 'user_management:user_detail' account.pk %}">
             Back to User Details
         </a>
@@ -50,16 +50,16 @@
     </header>
 
     <!-- Identity summary prevents target-account confusion. -->
-    <section class="lc-account-summary"
+    <section class="lc-account-summary d-flex align-items-center"
              aria-labelledby="lc-account-heading">
 
-        <div class="lc-avatar" aria-hidden="true">
+        <div class="lc-avatar d-grid fw-bold" aria-hidden="true">
             {{ account.first_name|default:account.username|first|upper }}
         </div>
 
         <div class="lc-account-identity">
 
-            <span class="lc-eyebrow">
+            <span class="lc-eyebrow d-block fw-bold text-uppercase">
                 Selected account
             </span>
 
@@ -77,19 +77,19 @@
 
         </div>
 
-        <div class="lc-account-badges">
+        <div class="lc-account-badges d-flex flex-wrap">
 
             {% if account.is_active %}
-                <span class="lc-badge lc-badge-active">
+                <span class="lc-badge lc-badge-active d-inline-flex align-items-center fw-bold">
                     Active
                 </span>
             {% else %}
-                <span class="lc-badge lc-badge-inactive">
+                <span class="lc-badge lc-badge-inactive d-inline-flex align-items-center fw-bold">
                     Inactive
                 </span>
             {% endif %}
 
-            <span class="lc-badge lc-badge-neutral">
+            <span class="lc-badge lc-badge-neutral d-inline-flex align-items-center fw-bold">
                 {{ account.profile.get_role_display|default:"No application role" }}
             </span>
 
@@ -118,15 +118,15 @@
         </section>
     {% endif %}
 
-    <div class="lc-grid">
+    <div class="lc-grid d-grid">
 
         <!-- Primary operation review and confirmation panel. -->
         <section class="lc-panel"
                  aria-labelledby="lc-review-heading">
 
-            <header class="lc-panel-header">
+            <header class="lc-panel-header d-flex align-items-start">
 
-                <span class="lc-section-number"
+                <span class="lc-section-number d-grid fw-bold"
                       aria-hidden="true">
                     01
                 </span>
@@ -148,7 +148,7 @@
                 <!-- Explain the selected operation. -->
                 <div class="lc-operation-notice">
 
-                    <span class="lc-notice-label">
+                    <span class="lc-notice-label d-block fw-bold text-uppercase">
 
                         {% if is_deletion %}
                             Irreversible operation
@@ -181,7 +181,7 @@
                     What will happen
                 </h3>
 
-                <ul class="lc-consequence-list">
+                <ul class="lc-consequence-list d-grid p-0">
 
                     {% if is_deactivation %}
 
@@ -277,15 +277,15 @@
 
                     </section>
 
-                    <div class="lc-actions">
+                    <div class="lc-actions d-flex flex-wrap justify-content-end">
 
-                        <a class="lc-button lc-button-secondary"
+                        <a class="lc-button lc-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold text-center"
                            href="{% url 'user_management:user_detail' account.pk %}">
                             Return to User Details
                         </a>
 
                         {% if is_deletion and account.is_active %}
-                            <a class="lc-button lc-button-warning"
+                            <a class="lc-button lc-button-warning d-inline-flex align-items-center justify-content-center fw-semibold text-center"
                                href="{% url 'user_management:user_lifecycle' account.pk 'deactivate' %}">
                                 Review Deactivation
                             </a>
@@ -302,7 +302,7 @@
                         {% csrf_token %}
                         {{ form.state_token }}
 
-                        <fieldset class="lc-confirmation">
+                        <fieldset class="lc-confirmation m-0">
 
                             <legend>
                                 Administrative confirmation
@@ -316,7 +316,7 @@
                                     below.
                                 </p>
 
-                                <div class="lc-username-reference">
+                                <div class="lc-username-reference d-grid">
 
                                     <span class="lc-muted">
                                         Required username
@@ -348,7 +348,7 @@
 
                             <div class="lc-checkbox-container">
 
-                                <div class="lc-checkbox-row">
+                                <div class="lc-checkbox-row d-flex align-items-start">
 
                                     {{ form.confirm_change }}
 
@@ -364,15 +364,15 @@
 
                         </fieldset>
 
-                        <div class="lc-actions">
+                        <div class="lc-actions d-flex flex-wrap justify-content-end">
 
-                            <a class="lc-button lc-button-secondary"
+                            <a class="lc-button lc-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold text-center"
                                href="{% url 'user_management:user_detail' account.pk %}">
                                 Cancel
                             </a>
 
                             <button type="submit"
-                                    class="lc-button lc-button-operation">
+                                    class="lc-button lc-button-operation d-inline-flex align-items-center justify-content-center fw-semibold text-center">
 
                                 {{ page_title }}
 
@@ -389,15 +389,15 @@
         </section>
 
         <!-- Contextual authorization and record information. -->
-        <aside class="lc-sidebar"
+        <aside class="lc-sidebar d-grid"
                aria-label="Account operation information">
 
             <section class="lc-panel"
                      aria-labelledby="lc-access-heading">
 
-                <header class="lc-panel-header">
+                <header class="lc-panel-header d-flex align-items-start">
 
-                    <span class="lc-section-number"
+                    <span class="lc-section-number d-grid fw-bold"
                           aria-hidden="true">
                         02
                     </span>
@@ -415,7 +415,7 @@
 
                 <div class="lc-panel-body">
 
-                    <dl class="lc-information-list">
+                    <dl class="lc-information-list d-grid m-0">
 
                         <div>
                             <dt>Application role</dt>
@@ -428,7 +428,7 @@
                             <dt>Workspace memberships</dt>
                             <dd>
                                 {% for membership in current_memberships %}
-                                    <span class="lc-membership">
+                                    <span class="lc-membership d-block">
                                         {{ membership }}
                                     </span>
                                 {% empty %}
@@ -465,9 +465,9 @@
                 <section class="lc-panel"
                          aria-labelledby="lc-data-heading">
 
-                    <header class="lc-panel-header">
+                    <header class="lc-panel-header d-flex align-items-start">
 
-                        <span class="lc-section-number"
+                        <span class="lc-section-number d-grid fw-bold"
                               aria-hidden="true">
                             03
                         </span>
@@ -485,7 +485,7 @@
 
                     <div class="lc-panel-body">
 
-                        <dl class="lc-information-list">
+                        <dl class="lc-information-list d-grid m-0">
 
                             <div>
                                 <dt>Catalogue ratings</dt>

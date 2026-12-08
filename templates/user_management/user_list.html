@@ -46,13 +46,13 @@
 
   <!-- User administration page introduction. -->
   <section
-    class="tf-category-page-header mb-4"
+    class="tf-category-page-header mb-4 position-relative d-grid align-items-center overflow-hidden"
     aria-labelledby="user-management-title"
   >
 
     <div class="tf-category-page-header__copy">
 
-      <p class="tf-category-page-header__eyebrow">
+      <p class="tf-category-page-header__eyebrow text-uppercase">
         Account Administration
       </p>
 
@@ -60,7 +60,7 @@
         Manage Users
       </h1>
 
-      <p class="tf-category-page-header__description">
+      <p class="tf-category-page-header__description m-0">
         Manage registered TaskFlow accounts, application
         roles and Career Services workspace permissions
         from a centralized administration interface.
@@ -68,7 +68,7 @@
 
     </div>
 
-    <div class="tf-category-page-header__actions">
+    <div class="tf-category-page-header__actions d-flex align-items-center flex-wrap">
 
       <a
         href="{% url 'catalog_management:dashboard' %}"
@@ -91,7 +91,7 @@
 
   <!-- Database-backed registered account directory. -->
   <section
-    class="tf-admin-table-panel"
+    class="tf-admin-table-panel overflow-hidden"
     aria-labelledby="user-directory-title"
   >
 
@@ -152,7 +152,7 @@
         aria-label="Search registered accounts"
       >
 
-        <div class="tf-user-filter-grid">
+        <div class="tf-user-filter-grid d-grid">
 
           {% for field in filter_form %}
 
@@ -171,7 +171,7 @@
 
                 <ul
                   id="{{ field.auto_id }}_error"
-                  class="tf-user-filter-errors"
+                  class="tf-user-filter-errors p-0 fw-semibold"
                 >
 
                   {% for error in field.errors %}
@@ -192,7 +192,7 @@
         {% if filter_form.non_field_errors %}
 
           <div
-            class="tf-user-filter-errors"
+            class="tf-user-filter-errors p-0 fw-semibold"
             role="alert"
           >
             {{ filter_form.non_field_errors }}
@@ -201,9 +201,9 @@
         {% endif %}
 
         <!-- Filtered results and form actions. -->
-        <div class="tf-user-filter-footer">
+        <div class="tf-user-filter-footer d-flex justify-content-between flex-wrap">
 
-          <p class="tf-user-filter-count">
+          <p class="tf-user-filter-count m-0">
 
             Showing <strong>{{ total_users }}</strong>
             of
@@ -212,7 +212,7 @@
 
           </p>
 
-          <div class="tf-user-filter-actions">
+          <div class="tf-user-filter-actions d-flex flex-wrap">
 
             <a
               href="{% url 'user_management:user_list' %}"
@@ -246,7 +246,7 @@
         tabindex="0"
       >
 
-        <table class="table tf-admin-table align-middle mb-0">
+        <table class="table tf-admin-table align-middle mb-0 w-100">
 
           <thead>
 
@@ -482,7 +482,7 @@
     {% else %}
 
       <!-- Contextual directory feedback. -->
-      <div class="tf-admin-empty-state">
+      <div class="tf-admin-empty-state d-flex flex-column justify-content-center align-items-center text-center">
 
         {% if filter_form.errors %}
 

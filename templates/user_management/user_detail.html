@@ -51,13 +51,13 @@
 
   <!-- Account identity and navigation. -->
   <section
-    class="tf-category-page-header mb-4"
+    class="tf-category-page-header mb-4 position-relative d-grid align-items-center overflow-hidden"
     aria-labelledby="user-detail-title"
   >
 
     <div class="tf-category-page-header__copy">
 
-      <p class="tf-category-page-header__eyebrow">
+      <p class="tf-category-page-header__eyebrow text-uppercase">
         Account Overview
       </p>
 
@@ -65,14 +65,14 @@
         {{ account.get_full_name|default:account.username }}
       </h1>
 
-      <p class="tf-category-page-header__description">
+      <p class="tf-category-page-header__description m-0">
         Review account information, application roles
         and assigned access permissions.
       </p>
 
     </div>
 
-    <div class="tf-category-page-header__actions">
+    <div class="tf-category-page-header__actions d-flex align-items-center flex-wrap">
 
       <!-- Return to the registered account directory. -->
       <a
@@ -100,11 +100,11 @@
 
   <!-- Account identity summary. -->
   <section
-    class="tf-user-identity-panel mb-4"
+    class="tf-user-identity-panel mb-4 d-flex"
     aria-label="Account identity"
   >
 
-    <div class="tf-user-detail-avatar" aria-hidden="true">
+    <div class="tf-user-detail-avatar d-grid flex-shrink-0" aria-hidden="true">
 
       {{ account.first_name|default:account.username|slice:":1"|upper }}
 
@@ -118,17 +118,17 @@
 
       <p>@{{ account.username }}</p>
 
-      <div class="tf-user-detail-badges">
+      <div class="tf-user-detail-badges d-flex flex-wrap">
 
         {% if account.is_active %}
 
-          <span class="tf-user-status tf-user-status--active">
+          <span class="tf-user-status tf-user-status--active d-inline-flex align-items-center fw-bold">
             Active Account
           </span>
 
         {% else %}
 
-          <span class="tf-user-status tf-user-status--inactive">
+          <span class="tf-user-status tf-user-status--inactive d-inline-flex align-items-center fw-bold">
             Inactive Account
           </span>
 
@@ -136,7 +136,7 @@
 
         {% if is_current_account %}
 
-          <span class="tf-user-status tf-user-status--current">
+          <span class="tf-user-status tf-user-status--current d-inline-flex align-items-center fw-bold">
             Your Account
           </span>
 
@@ -251,7 +251,7 @@
 
                 <a
                   href="{% url 'user_management:user_workspace_edit' account.pk %}"
-                  class="btn tf-workspace-action fw-semibold"
+                  class="btn tf-workspace-action fw-semibold d-inline-flex align-items-center justify-content-center text-center text-wrap"
                 >
                   Manage Workspace Access
                 </a>
@@ -446,7 +446,7 @@
 
       <header class="tf-user-detail-panel__header">
 
-        <p class="tf-lifecycle-eyebrow">
+        <p class="tf-lifecycle-eyebrow fw-bold text-uppercase">
           Administrative Controls
         </p>
 
@@ -462,17 +462,17 @@
 
       </header>
 
-      <div class="tf-lifecycle-management">
+      <div class="tf-lifecycle-management d-grid">
 
         <!-- Display only the appropriate account status action. -->
         {% if can_manage_account_status %}
 
           {% if account.is_active %}
 
-            <div class="tf-lifecycle-action-row">
+            <div class="tf-lifecycle-action-row d-grid">
 
               <div class="tf-lifecycle-action-icon
-                          tf-lifecycle-icon-warning"
+                          tf-lifecycle-icon-warning d-grid fw-bold"
                    aria-hidden="true">
                 &#8722;
               </div>
@@ -487,7 +487,7 @@
                   while preserving account and business records.
                 </p>
 
-                <span class="tf-lifecycle-operation-label">
+                <span class="tf-lifecycle-operation-label d-inline-block fw-semibold">
                   Reversible operation
                 </span>
 
@@ -498,7 +498,7 @@
                 <a
                   href="{% url 'user_management:user_lifecycle' account.pk 'deactivate' %}"
                   class="btn tf-lifecycle-detail-button
-                         tf-lifecycle-detail-warning"
+                         tf-lifecycle-detail-warning d-inline-flex align-items-center justify-content-center text-center"
                 >
                   Deactivate Account
                 </a>
@@ -509,10 +509,10 @@
 
           {% else %}
 
-            <div class="tf-lifecycle-action-row">
+            <div class="tf-lifecycle-action-row d-grid">
 
               <div class="tf-lifecycle-action-icon
-                          tf-lifecycle-icon-success"
+                          tf-lifecycle-icon-success d-grid fw-bold"
                    aria-hidden="true">
                 &#10003;
               </div>
@@ -527,7 +527,7 @@
                   memberships or project access grants.
                 </p>
 
-                <span class="tf-lifecycle-operation-label">
+                <span class="tf-lifecycle-operation-label d-inline-block fw-semibold">
                   Authentication restoration
                 </span>
 
@@ -538,7 +538,7 @@
                 <a
                   href="{% url 'user_management:user_lifecycle' account.pk 'reactivate' %}"
                   class="btn tf-lifecycle-detail-button
-                         tf-lifecycle-detail-success"
+                         tf-lifecycle-detail-success d-inline-flex align-items-center justify-content-center text-center"
                 >
                   Reactivate Account
                 </a>
@@ -554,10 +554,10 @@
         <!-- Permanent deletion requires additional authority. -->
         {% if can_delete_account %}
 
-          <div class="tf-lifecycle-action-row">
+          <div class="tf-lifecycle-action-row d-grid">
 
             <div class="tf-lifecycle-action-icon
-                        tf-lifecycle-icon-danger"
+                        tf-lifecycle-icon-danger d-grid fw-bold"
                  aria-hidden="true">
               &#215;
             </div>
@@ -574,7 +574,7 @@
               </p>
 
               <span class="tf-lifecycle-operation-label
-                           tf-lifecycle-irreversible">
+                           tf-lifecycle-irreversible d-inline-block fw-semibold">
                 Irreversible operation
               </span>
 
@@ -584,7 +584,7 @@
 
               {% if account.is_active %}
 
-                <span class="tf-lifecycle-unavailable">
+                <span class="tf-lifecycle-unavailable d-inline-flex align-items-center justify-content-center fw-semibold text-center">
                   Deactivation required
                 </span>
 
@@ -593,7 +593,7 @@
                 <a
                   href="{% url 'user_management:user_lifecycle' account.pk 'delete' %}"
                   class="btn tf-lifecycle-detail-button
-                         tf-lifecycle-detail-danger"
+                         tf-lifecycle-detail-danger d-inline-flex align-items-center justify-content-center text-center"
                 >
                   Review Permanent Deletion
                 </a>

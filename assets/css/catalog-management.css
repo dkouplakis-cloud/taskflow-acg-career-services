@@ -275,7 +275,6 @@
    ----------------------------------------------------- */
 
 .catalog-management-page .tf-admin-table-panel {
-    overflow: hidden;
 
     background: var(--surface);
     border: 1px solid var(--border);
@@ -295,7 +294,6 @@
     --bs-table-hover-color: var(--text);
     --bs-table-hover-bg: transparent;
 
-    width: 100%;
     margin: 0;
 
     color: var(--text);
@@ -352,15 +350,10 @@
    ----------------------------------------------------- */
 
 .catalog-management-page .tf-admin-empty-state {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
 
     min-height: 220px;
     padding: 42px 24px;
 
-    text-align: center;
 }
 
 .catalog-management-page .tf-admin-empty-state::before {
@@ -894,14 +887,10 @@ section[aria-labelledby="category-directory-title"] > .card {
 .catalog-management-page
 .tf-category-list-page
 .tf-category-page-header {
-    position: relative;
-    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
     gap: 28px;
 
     padding: 32px 36px;
-    overflow: hidden;
 
     background: var(--tf-cat-surface);
     border: 1px solid var(--tf-cat-border);
@@ -940,7 +929,6 @@ section[aria-labelledby="category-directory-title"] > .card {
     font-size: 0.73rem;
     font-weight: 800;
     letter-spacing: 0.11em;
-    text-transform: uppercase;
 }
 
 .catalog-management-page
@@ -959,7 +947,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 .tf-category-list-page
 .tf-category-page-header__description {
     max-width: 650px;
-    margin: 0;
 
     color: var(--tf-cat-muted);
     font-size: 0.96rem;
@@ -970,10 +957,7 @@ section[aria-labelledby="category-directory-title"] > .card {
 .catalog-management-page
 .tf-category-list-page
 .tf-category-page-header__actions {
-    display: flex;
-    align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
     gap: 12px;
 }
 
@@ -1213,7 +1197,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Give identity search more space than dropdown filters. */
 .tf-user-directory-page .tf-user-filter-grid {
-    display: grid;
     grid-template-columns:
         minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
@@ -1257,25 +1240,19 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Results count and form actions. */
 .tf-user-directory-page .tf-user-filter-footer {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 16px;
 
     margin-top: 24px;
 }
 
 .tf-user-directory-page .tf-user-filter-count {
-    margin: 0;
 
     color: var(--tf-cat-muted);
     font-size: 0.85rem;
 }
 
 .tf-user-directory-page .tf-user-filter-actions {
-    display: flex;
-    flex-wrap: wrap;
     gap: 10px;
 }
 
@@ -1288,11 +1265,9 @@ section[aria-labelledby="category-directory-title"] > .card {
 /* Server-side validation feedback. */
 .tf-user-directory-page .tf-user-filter-errors {
     margin: 8px 0 0;
-    padding: 0;
 
     color: #b42318;
     font-size: 0.82rem;
-    font-weight: 600;
     line-height: 1.5;
 
     list-style: none;
@@ -1379,7 +1354,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Account identity summary */
 .tf-user-detail-page .tf-user-identity-panel {
-    display: flex;
     align-items: center;
     gap: 24px;
 
@@ -1392,9 +1366,7 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Initial-based decorative account avatar */
 .tf-user-detail-page .tf-user-detail-avatar {
-    display: grid;
     place-items: center;
-    flex-shrink: 0;
 
     width: 82px;
     height: 82px;
@@ -1430,20 +1402,15 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Account status indicators */
 .tf-user-detail-page .tf-user-detail-badges {
-    display: flex;
-    flex-wrap: wrap;
     gap: 8px;
 }
 
 .tf-user-detail-page .tf-user-status {
-    display: inline-flex;
-    align-items: center;
 
     padding: 6px 12px;
     border-radius: 30px;
 
     font-size: 0.75rem;
-    font-weight: 700;
 }
 
 .tf-user-detail-page .tf-user-status--active {
@@ -1651,7 +1618,6 @@ section[aria-labelledby="category-directory-title"] > .card {
     font-size: 0.72rem;
     font-weight: 750;
     letter-spacing: 0.07em;
-    text-transform: uppercase;
 }
 
 /* Accessible field labels and controls */
@@ -1757,7 +1723,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 }
 
 .tf-user-form-page .tf-user-form-role {
-    display: inline-block;
 
     padding: 6px 12px;
 
@@ -1766,7 +1731,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 
     color: #334155;
     font-size: 0.78rem;
-    font-weight: 700;
 }
 
 [data-theme="dark"] .tf-user-form-page .tf-user-form-role {
@@ -1776,7 +1740,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Security guidance */
 .tf-user-form-page .tf-user-form-guidance {
-    margin: 0;
     padding-left: 20px;
 
     color: var(--tf-cat-muted);
@@ -1891,7 +1854,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 
 /* Desktop account administration layout. */
 .tf-user-form-page .tf-user-form-layout {
-    display: grid;
 
     grid-template-columns:
         minmax(0, 2fr)
@@ -1900,7 +1862,6 @@ section[aria-labelledby="category-directory-title"] > .card {
     align-items: start;
     gap: 24px;
 
-    width: 100%;
 }
 
 /* Maintain consistent vertical spacing in both columns. */
@@ -1920,11 +1881,9 @@ section[aria-labelledby="category-directory-title"] > .card {
 .tf-user-form-panel {
     box-sizing: border-box;
 
-    width: 100%;
     max-width: none;
     min-width: 0;
 
-    margin: 0;
 }
 
 /* Tablet layout: full-width form with balanced supporting cards. */
@@ -2023,18 +1982,12 @@ section[aria-labelledby="category-directory-title"] > .card {
     --workspace-action-active-bg: #bfdbfe;
     --workspace-action-focus: #1d4ed8;
 
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
 
     background-color: var(--workspace-action-bg);
     color: var(--workspace-action-text);
     border: 1px solid var(--workspace-action-border);
 
-    font-weight: 600;
-    text-align: center;
     text-decoration: none;
-    white-space: normal;
 
     box-shadow: none;
 
@@ -2177,22 +2130,18 @@ section[aria-labelledby="category-directory-title"] > .card {
     margin-bottom: 0.5rem;
     color: var(--tf-lc-accent);
     font-size: 0.72rem;
-    font-weight: 700;
     letter-spacing: 0.075em;
-    text-transform: uppercase;
 }
 
 
 /* Structured lifecycle action rows. */
 
 .tf-account-lifecycle-panel .tf-lifecycle-management {
-    display: grid;
     gap: 1rem;
     padding: 1.5rem;
 }
 
 .tf-account-lifecycle-panel .tf-lifecycle-action-row {
-    display: grid;
     grid-template-columns: 44px minmax(0, 1fr) auto;
     align-items: center;
     gap: 1rem;
@@ -2206,14 +2155,12 @@ section[aria-labelledby="category-directory-title"] > .card {
 /* Operation-specific visual identifiers. */
 
 .tf-account-lifecycle-panel .tf-lifecycle-action-icon {
-    display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
     border: 1px solid;
     border-radius: 11px;
     font-size: 1.5rem;
-    font-weight: 700;
     line-height: 1;
 }
 
@@ -2258,10 +2205,8 @@ section[aria-labelledby="category-directory-title"] > .card {
 }
 
 .tf-account-lifecycle-panel .tf-lifecycle-operation-label {
-    display: inline-block;
     color: var(--tf-lc-muted);
     font-size: 0.75rem;
-    font-weight: 600;
 }
 
 .tf-account-lifecycle-panel .tf-lifecycle-irreversible {
@@ -2276,9 +2221,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 }
 
 .tf-account-lifecycle-panel .tf-lifecycle-detail-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-height: 44px;
     padding: 0.7rem 1rem;
     border: 1px solid;
@@ -2286,7 +2228,6 @@ section[aria-labelledby="category-directory-title"] > .card {
     font-size: 0.84rem;
     font-weight: 650;
     line-height: 1.4;
-    text-align: center;
     text-decoration: none;
     transition:
         background-color 150ms ease,
@@ -2355,9 +2296,6 @@ section[aria-labelledby="category-directory-title"] > .card {
 /* Non-interactive indication of unavailable operations. */
 
 .tf-account-lifecycle-panel .tf-lifecycle-unavailable {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-height: 44px;
     padding: 0.65rem 0.85rem;
     border: 1px solid var(--tf-lc-border);
@@ -2365,8 +2303,6 @@ section[aria-labelledby="category-directory-title"] > .card {
     background: var(--tf-lc-subtle);
     color: var(--tf-lc-muted);
     font-size: 0.8rem;
-    font-weight: 600;
-    text-align: center;
 }
 
 

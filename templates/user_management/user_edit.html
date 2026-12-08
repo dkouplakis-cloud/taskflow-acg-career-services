@@ -41,11 +41,11 @@
     </nav>
 
     <!-- Page heading and contextual navigation. -->
-    <header class="tf-edit-header">
+    <header class="tf-edit-header d-flex justify-content-between">
 
         <div>
 
-            <span class="tf-edit-eyebrow">
+            <span class="tf-edit-eyebrow d-block fw-bold text-uppercase">
                 User Management
             </span>
 
@@ -58,7 +58,7 @@
         </div>
 
         <a href="{% url 'user_management:user_detail' account.pk %}"
-           class="tf-edit-button tf-edit-button-secondary">
+           class="tf-edit-button tf-edit-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold">
 
             <span aria-hidden="true">&larr;</span>
             User Details
@@ -68,17 +68,17 @@
     </header>
 
     <!-- Summary of the account currently being edited. -->
-    <section class="tf-edit-account-summary"
+    <section class="tf-edit-account-summary d-flex align-items-center"
              aria-labelledby="editing-account-heading">
 
-        <div class="tf-edit-avatar"
+        <div class="tf-edit-avatar d-grid fw-bold"
              aria-hidden="true">
             {{ form.initial.username|slice:":1"|upper }}
         </div>
 
         <div class="tf-edit-account-information">
 
-            <span class="tf-edit-overline">
+            <span class="tf-edit-overline d-block fw-semibold">
                 Editing account
             </span>
 
@@ -90,7 +90,7 @@
                 {{ form.initial.email|default:"No email address" }}
             </p>
 
-            <div class="tf-edit-account-meta">
+            <div class="tf-edit-account-meta d-flex flex-wrap">
 
                 <span>Account #{{ account.pk }}</span>
 
@@ -104,17 +104,17 @@
 
         </div>
 
-        <div class="tf-edit-account-badges">
+        <div class="tf-edit-account-badges d-flex flex-wrap">
 
             {% if account.is_active %}
 
-                <span class="tf-edit-status tf-edit-status-active">
+                <span class="tf-edit-status tf-edit-status-active d-inline-flex align-items-center">
                     Active account
                 </span>
 
             {% else %}
 
-                <span class="tf-edit-status tf-edit-status-inactive">
+                <span class="tf-edit-status tf-edit-status-inactive d-inline-flex align-items-center">
                     Inactive account
                 </span>
 
@@ -122,7 +122,7 @@
 
             {% if is_current_account %}
 
-                <span class="tf-edit-status tf-edit-status-current">
+                <span class="tf-edit-status tf-edit-status-current d-inline-flex align-items-center">
                     Your account
                 </span>
 
@@ -151,7 +151,7 @@
 
     {% endif %}
 
-    <div class="tf-edit-grid">
+    <div class="tf-edit-grid d-grid">
 
         <!-- Main account editing panel. -->
         <form method="post"
@@ -160,9 +160,9 @@
 
             {% csrf_token %}
 
-            <header class="tf-edit-panel-header">
+            <header class="tf-edit-panel-header d-flex align-items-center">
 
-                <span class="tf-edit-section-number"
+                <span class="tf-edit-section-number d-grid fw-bold"
                       aria-hidden="true">
                     01
                 </span>
@@ -190,7 +190,7 @@
                         with the user's account.
                     </p>
 
-                    <div class="tf-edit-fields">
+                    <div class="tf-edit-fields d-grid">
 
                         <div>
                             {% include "user_management/_form_field.html" with field=form.username only %}
@@ -212,7 +212,7 @@
                         Maintain the user's registered name.
                     </p>
 
-                    <div class="tf-edit-name-grid">
+                    <div class="tf-edit-name-grid d-grid">
 
                         <div>
                             {% include "user_management/_form_field.html" with field=form.first_name only %}
@@ -233,7 +233,7 @@
             </div>
 
             <!-- Integrated form submission area. -->
-            <footer class="tf-edit-form-footer">
+            <footer class="tf-edit-form-footer d-flex flex-wrap align-items-center justify-content-between">
 
                 <div>
 
@@ -245,15 +245,15 @@
 
                 </div>
 
-                <div class="tf-edit-actions">
+                <div class="tf-edit-actions d-flex flex-wrap">
 
                     <a href="{% url 'user_management:user_detail' account.pk %}"
-                       class="tf-edit-button tf-edit-button-secondary">
+                       class="tf-edit-button tf-edit-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold">
                         Cancel
                     </a>
 
                     <button type="submit"
-                            class="tf-edit-button tf-edit-button-primary">
+                            class="tf-edit-button tf-edit-button-primary d-inline-flex align-items-center justify-content-center fw-semibold">
                         Save Changes
                     </button>
 
@@ -264,15 +264,15 @@
         </form>
 
         <!-- Contextual account access and security information. -->
-        <aside class="tf-edit-sidebar"
+        <aside class="tf-edit-sidebar d-grid"
                aria-label="Account management information">
 
             <section class="tf-edit-panel"
                      aria-labelledby="account-access-heading">
 
-                <header class="tf-edit-panel-header">
+                <header class="tf-edit-panel-header d-flex align-items-center">
 
-                    <span class="tf-edit-section-number"
+                    <span class="tf-edit-section-number d-grid fw-bold"
                           aria-hidden="true">
                         02
                     </span>
@@ -291,7 +291,7 @@
 
                 </header>
 
-                <dl class="tf-edit-access-list">
+                <dl class="tf-edit-access-list m-0">
 
                     <div>
 
@@ -311,13 +311,13 @@
 
                             {% if account.is_active %}
 
-                                <span class="tf-edit-status tf-edit-status-active">
+                                <span class="tf-edit-status tf-edit-status-active d-inline-flex align-items-center">
                                     Active
                                 </span>
 
                             {% else %}
 
-                                <span class="tf-edit-status tf-edit-status-inactive">
+                                <span class="tf-edit-status tf-edit-status-inactive d-inline-flex align-items-center">
                                     Inactive
                                 </span>
 
@@ -335,7 +335,7 @@
 
                             {% for group in account.groups.all %}
 
-                                <span class="tf-edit-group">
+                                <span class="tf-edit-group d-block">
                                     {{ group.name }}
                                 </span>
 
@@ -365,9 +365,9 @@
             <section class="tf-edit-panel"
                      aria-labelledby="security-guidance-heading">
 
-                <header class="tf-edit-panel-header">
+                <header class="tf-edit-panel-header d-flex align-items-center">
 
-                    <span class="tf-edit-section-number"
+                    <span class="tf-edit-section-number d-grid fw-bold"
                           aria-hidden="true">
                         03
                     </span>
@@ -386,7 +386,7 @@
 
                 </header>
 
-                <ul class="tf-edit-security-list">
+                <ul class="tf-edit-security-list d-grid m-0">
 
                     <li>
 

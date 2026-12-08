@@ -43,13 +43,13 @@
 
   <!-- Consistent administration page heading. -->
   <section
-    class="tf-category-page-header mb-4"
+    class="tf-category-page-header mb-4 position-relative d-grid align-items-center overflow-hidden"
     aria-labelledby="registration-page-title"
   >
 
     <div class="tf-category-page-header__copy">
 
-      <p class="tf-category-page-header__eyebrow">
+      <p class="tf-category-page-header__eyebrow text-uppercase">
         Account Administration
       </p>
 
@@ -57,7 +57,7 @@
         Student Registration Requests
       </h1>
 
-      <p class="tf-category-page-header__description">
+      <p class="tf-category-page-header__description m-0">
         Review applications for student accounts.
         Students cannot access their accounts until
         their registrations have been approved.
@@ -65,7 +65,7 @@
 
     </div>
 
-    <div class="tf-category-page-header__actions">
+    <div class="tf-category-page-header__actions d-flex align-items-center flex-wrap">
 
       <a
         href="{% url 'catalog_management:dashboard' %}"

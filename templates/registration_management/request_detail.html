@@ -42,11 +42,11 @@
 
   <!-- Registration review heading. -->
   <section
-    class="tf-category-page-header mb-4"
+    class="tf-category-page-header mb-4 position-relative d-grid align-items-center overflow-hidden"
     aria-labelledby="registration-review-title"
   >
     <div class="tf-category-page-header__copy">
-      <p class="tf-category-page-header__eyebrow">
+      <p class="tf-category-page-header__eyebrow text-uppercase">
         Account Administration
       </p>
 
@@ -54,13 +54,13 @@
         Review Student Registration
       </h1>
 
-      <p class="tf-category-page-header__description">
+      <p class="tf-category-page-header__description m-0">
         Verify the applicant's information before
         approving or rejecting their account request.
       </p>
     </div>
 
-    <div class="tf-category-page-header__actions">
+    <div class="tf-category-page-header__actions d-flex align-items-center flex-wrap">
       <a
         href="{% url 'registration_management:request_list' %}"
         class="btn btn-outline-secondary fw-semibold"

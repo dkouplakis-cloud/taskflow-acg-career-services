@@ -20,11 +20,11 @@
     {% include "user_management/_account_breadcrumb.html" with account=account breadcrumb_class="tf-edit-breadcrumb" current_label="Manage Role" only %}
 
     <!-- Page heading and contextual navigation. -->
-    <header class="tf-edit-header">
+    <header class="tf-edit-header d-flex justify-content-between">
 
         <div>
 
-            <span class="tf-edit-eyebrow">
+            <span class="tf-edit-eyebrow d-block fw-bold text-uppercase">
                 Access Management
             </span>
 
@@ -38,7 +38,7 @@
         </div>
 
         <a href="{% url 'user_management:user_detail' account.pk %}"
-           class="tf-edit-button tf-edit-button-secondary">
+           class="tf-edit-button tf-edit-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold">
 
             <span aria-hidden="true">&larr;</span>
             User Details
@@ -68,7 +68,7 @@
 
     {% endif %}
 
-    <div class="tf-edit-grid">
+    <div class="tf-edit-grid d-grid">
 
         <!-- Secure application role assignment form. -->
         <form method="post"
@@ -77,9 +77,9 @@
 
             {% csrf_token %}
 
-            <header class="tf-edit-panel-header">
+            <header class="tf-edit-panel-header d-flex align-items-center">
 
-                <span class="tf-edit-section-number"
+                <span class="tf-edit-section-number d-grid fw-bold"
                       aria-hidden="true">
                     01
                 </span>
@@ -101,7 +101,7 @@
                 <!-- Show the currently persisted role. -->
                 <div class="tf-role-current">
 
-                    <span class="tf-edit-overline">
+                    <span class="tf-edit-overline d-block fw-semibold">
                         Current application role
                     </span>
 
@@ -171,7 +171,7 @@
             </div>
 
             <!-- Explicit confirmation and cancellation actions. -->
-            <footer class="tf-edit-form-footer">
+            <footer class="tf-edit-form-footer d-flex flex-wrap align-items-center justify-content-between">
 
                 <div>
 
@@ -183,15 +183,15 @@
 
                 </div>
 
-                <div class="tf-edit-actions">
+                <div class="tf-edit-actions d-flex flex-wrap">
 
                     <a href="{% url 'user_management:user_detail' account.pk %}"
-                       class="tf-edit-button tf-edit-button-secondary">
+                       class="tf-edit-button tf-edit-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold">
                         Cancel
                     </a>
 
                     <button type="submit"
-                            class="tf-edit-button tf-edit-button-primary">
+                            class="tf-edit-button tf-edit-button-primary d-inline-flex align-items-center justify-content-center fw-semibold">
                         Update Role
                     </button>
 
@@ -202,15 +202,15 @@
         </form>
 
         <!-- Contextual authorization information. -->
-        <aside class="tf-edit-sidebar"
+        <aside class="tf-edit-sidebar d-grid"
                aria-label="Application role guidance">
 
             <section class="tf-edit-panel"
                      aria-labelledby="role-reference-heading">
 
-                <header class="tf-edit-panel-header">
+                <header class="tf-edit-panel-header d-flex align-items-center">
 
-                    <span class="tf-edit-section-number"
+                    <span class="tf-edit-section-number d-grid fw-bold"
                           aria-hidden="true">
                         02
                     </span>
@@ -229,7 +229,7 @@
 
                 </header>
 
-                <dl class="tf-role-reference">
+                <dl class="tf-role-reference m-0">
 
                     <div>
 
@@ -273,9 +273,9 @@
             <section class="tf-edit-panel"
                      aria-labelledby="role-protection-heading">
 
-                <header class="tf-edit-panel-header">
+                <header class="tf-edit-panel-header d-flex align-items-center">
 
-                    <span class="tf-edit-section-number"
+                    <span class="tf-edit-section-number d-grid fw-bold"
                           aria-hidden="true">
                         03
                     </span>
@@ -294,7 +294,7 @@
 
                 </header>
 
-                <ul class="tf-edit-security-list">
+                <ul class="tf-edit-security-list d-grid m-0">
 
                     <li>
 

@@ -20,11 +20,11 @@
     {% include "user_management/_account_breadcrumb.html" with account=account breadcrumb_class="tf-edit-breadcrumb" current_label="Workspace Access" only %}
 
     <!-- Page heading and contextual navigation. -->
-    <header class="tf-edit-header">
+    <header class="tf-edit-header d-flex justify-content-between">
 
         <div>
 
-            <span class="tf-edit-eyebrow">
+            <span class="tf-edit-eyebrow d-block fw-bold text-uppercase">
                 Workspace Authorization
             </span>
 
@@ -38,7 +38,7 @@
         </div>
 
         <a href="{% url 'user_management:user_detail' account.pk %}"
-           class="tf-edit-button tf-edit-button-secondary">
+           class="tf-edit-button tf-edit-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold">
 
             <span aria-hidden="true">&larr;</span>
             User Details
@@ -58,7 +58,7 @@
             Current authorization
         </h2>
 
-        <dl class="tf-workspace-metrics">
+        <dl class="tf-workspace-metrics d-grid m-0">
 
             <div class="tf-workspace-metric">
 
@@ -68,7 +68,7 @@
 
                     {% if current_memberships %}
 
-                        <ul class="tf-workspace-memberships">
+                        <ul class="tf-workspace-memberships d-grid m-0 p-0">
 
                             {% for membership in current_memberships %}
 
@@ -183,7 +183,7 @@
 
     {% endif %}
 
-    <div class="tf-edit-grid">
+    <div class="tf-edit-grid d-grid">
 
         <!-- Secure workspace membership management form. -->
         <form method="post"
@@ -195,9 +195,9 @@
             <!-- Preserve the signed authorization snapshot. -->
             {{ form.state_token }}
 
-            <header class="tf-edit-panel-header">
+            <header class="tf-edit-panel-header d-flex align-items-center">
 
-                <span class="tf-edit-section-number"
+                <span class="tf-edit-section-number d-grid fw-bold"
                       aria-hidden="true">
                     01
                 </span>
@@ -235,7 +235,7 @@
                 <section class="tf-workspace-warning"
                          aria-labelledby="project-grant-warning">
 
-                    <span class="tf-workspace-warning-label">
+                    <span class="tf-workspace-warning-label d-block fw-bold text-uppercase">
                         Important authorization notice
                     </span>
 
@@ -251,7 +251,7 @@
 
                     {% if project_grant_count %}
 
-                        <p class="tf-workspace-warning-count">
+                        <p class="tf-workspace-warning-count fw-bold">
 
                             {{ project_grant_count }}
                             existing project grant{{ project_grant_count|pluralize }}
@@ -286,14 +286,14 @@
                 <!-- Require explicit server-validated acknowledgment. -->
                 <div class="tf-workspace-confirmation">
 
-                    <div class="tf-workspace-confirmation-control">
+                    <div class="tf-workspace-confirmation-control d-grid">
 
                         {{ form.confirm_change }}
 
                         <div>
 
                             <label for="{{ form.confirm_change.id_for_label }}"
-                                   class="tf-workspace-confirmation-label">
+                                   class="tf-workspace-confirmation-label d-block fw-semibold">
 
                                 {{ form.confirm_change.label }}
 
@@ -330,7 +330,7 @@
 
             </div>
 
-            <footer class="tf-edit-form-footer">
+            <footer class="tf-edit-form-footer d-flex flex-wrap align-items-center justify-content-between">
 
                 <div>
 
@@ -342,15 +342,15 @@
 
                 </div>
 
-                <div class="tf-edit-actions">
+                <div class="tf-edit-actions d-flex flex-wrap">
 
                     <a href="{% url 'user_management:user_detail' account.pk %}"
-                       class="tf-edit-button tf-edit-button-secondary">
+                       class="tf-edit-button tf-edit-button-secondary d-inline-flex align-items-center justify-content-center fw-semibold">
                         Cancel
                     </a>
 
                     <button type="submit"
-                            class="tf-edit-button tf-edit-button-primary">
+                            class="tf-edit-button tf-edit-button-primary d-inline-flex align-items-center justify-content-center fw-semibold">
                         Update Workspace Access
                     </button>
 
@@ -361,15 +361,15 @@
         </form>
 
         <!-- Contextual authorization guidance. -->
-        <aside class="tf-edit-sidebar"
+        <aside class="tf-edit-sidebar d-grid"
                aria-label="Workspace authorization guidance">
 
             <section class="tf-edit-panel"
                      aria-labelledby="membership-reference-heading">
 
-                <header class="tf-edit-panel-header">
+                <header class="tf-edit-panel-header d-flex align-items-center">
 
-                    <span class="tf-edit-section-number"
+                    <span class="tf-edit-section-number d-grid fw-bold"
                           aria-hidden="true">
                         02
                     </span>
@@ -388,7 +388,7 @@
 
                 </header>
 
-                <dl class="tf-role-reference">
+                <dl class="tf-role-reference m-0">
 
                     <div>
 
@@ -444,9 +444,9 @@
             <section class="tf-edit-panel"
                      aria-labelledby="project-access-heading">
 
-                <header class="tf-edit-panel-header">
+                <header class="tf-edit-panel-header d-flex align-items-center">
 
-                    <span class="tf-edit-section-number"
+                    <span class="tf-edit-section-number d-grid fw-bold"
                           aria-hidden="true">
                         03
                     </span>
@@ -465,7 +465,7 @@
 
                 </header>
 
-                <dl class="tf-role-reference">
+                <dl class="tf-role-reference m-0">
 
                     <div>
 
@@ -497,9 +497,9 @@
             <section class="tf-edit-panel"
                      aria-labelledby="independent-access-heading">
 
-                <header class="tf-edit-panel-header">
+                <header class="tf-edit-panel-header d-flex align-items-center">
 
-                    <span class="tf-edit-section-number"
+                    <span class="tf-edit-section-number d-grid fw-bold"
                           aria-hidden="true">
                         04
                     </span>
@@ -518,7 +518,7 @@
 
                 </header>
 
-                <ul class="tf-edit-security-list">
+                <ul class="tf-edit-security-list d-grid m-0">
 
                     <li>
 

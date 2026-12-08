@@ -34,13 +34,13 @@
 
   <!-- Catalogue management header -->
   <section
-    class="tf-category-page-header mb-4"
+    class="tf-category-page-header mb-4 position-relative d-grid align-items-center overflow-hidden"
     aria-labelledby="catalogue-page-title"
   >
 
     <div class="tf-category-page-header__copy">
 
-      <p class="tf-category-page-header__eyebrow">
+      <p class="tf-category-page-header__eyebrow text-uppercase">
         Catalogue Administration
       </p>
 
@@ -48,14 +48,14 @@
         Manage Catalogue Items
       </h1>
 
-      <p class="tf-category-page-header__description">
+      <p class="tf-category-page-header__description m-0">
         Manage career workshops, events, and professional
         development services available through TaskFlow.
       </p>
 
     </div>
 
-    <div class="tf-category-page-header__actions">
+    <div class="tf-category-page-header__actions d-flex align-items-center flex-wrap">
 
       <a
         href="{% url 'catalog_management:dashboard' %}"

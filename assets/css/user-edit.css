@@ -139,21 +139,16 @@
    ---------------------------------------------------------- */
 
 .tf-edit-header {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 24px;
     margin-bottom: 28px;
 }
 
 .tf-edit-eyebrow {
-    display: block;
     margin-bottom: 8px;
     color: var(--edit-accent);
     font-size: 0.72rem;
-    font-weight: 700;
     letter-spacing: 0.1em;
-    text-transform: uppercase;
 }
 
 .tf-edit-header h1 {
@@ -175,8 +170,6 @@
    ---------------------------------------------------------- */
 
 .tf-edit-account-summary {
-    display: flex;
-    align-items: center;
     gap: 20px;
     padding: 24px;
     margin-bottom: 24px;
@@ -187,7 +180,6 @@
 }
 
 .tf-edit-avatar {
-    display: grid;
     place-items: center;
     flex: 0 0 64px;
     width: 64px;
@@ -196,7 +188,6 @@
     background: var(--edit-accent-surface);
     color: var(--edit-accent);
     font-size: 1.8rem;
-    font-weight: 700;
 }
 
 .tf-edit-account-information {
@@ -206,11 +197,9 @@
 }
 
 .tf-edit-overline {
-    display: block;
     margin-bottom: 4px;
     color: var(--edit-muted);
     font-size: 0.75rem;
-    font-weight: 600;
 }
 
 .tf-edit-account-information h2 {
@@ -225,23 +214,17 @@
 }
 
 .tf-edit-account-meta {
-    display: flex;
-    flex-wrap: wrap;
     gap: 7px;
     color: var(--edit-muted);
     font-size: 0.78rem;
 }
 
 .tf-edit-account-badges {
-    display: flex;
-    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
 }
 
 .tf-edit-status {
-    display: inline-flex;
-    align-items: center;
     gap: 7px;
     padding: 6px 11px;
     border-radius: 999px;
@@ -279,7 +262,6 @@
    ---------------------------------------------------------- */
 
 .tf-edit-grid {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(290px, 0.48fr);
     gap: 24px;
     align-items: start;
@@ -294,21 +276,17 @@
 }
 
 .tf-edit-sidebar {
-    display: grid;
     gap: 20px;
     min-width: 0;
 }
 
 .tf-edit-panel-header {
-    display: flex;
-    align-items: center;
     gap: 13px;
     padding: 20px 24px;
     border-bottom: 1px solid var(--edit-border);
 }
 
 .tf-edit-section-number {
-    display: grid;
     place-items: center;
     width: 38px;
     height: 38px;
@@ -317,7 +295,6 @@
     color: var(--edit-accent);
     border-radius: 11px;
     font-size: 0.85rem;
-    font-weight: 700;
 }
 
 .tf-edit-panel-header h2 {
@@ -370,12 +347,10 @@
 }
 
 .tf-edit-fields {
-    display: grid;
     gap: 20px;
 }
 
 .tf-edit-name-grid {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
 }
@@ -439,7 +414,6 @@
 
 .tf-edit-access-list {
     padding: 4px 24px;
-    margin: 0;
 }
 
 .tf-edit-access-list > div {
@@ -466,7 +440,6 @@
 }
 
 .tf-edit-group {
-    display: block;
     margin-bottom: 5px;
 }
 
@@ -487,9 +460,7 @@
    ---------------------------------------------------------- */
 
 .tf-edit-security-list {
-    display: grid;
     gap: 16px;
-    margin: 0;
     padding: 22px 24px;
     list-style: none;
 }
@@ -530,10 +501,6 @@
    ---------------------------------------------------------- */
 
 .tf-edit-form-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
     gap: 18px;
     padding: 20px 24px;
     background: var(--edit-surface-secondary);
@@ -553,15 +520,10 @@
 }
 
 .tf-edit-actions {
-    display: flex;
-    flex-wrap: wrap;
     gap: 10px;
 }
 
 .tf-user-edit-page .tf-edit-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     gap: 9px;
     min-height: 44px;
     padding: 10px 18px;
@@ -569,7 +531,6 @@
     border-radius: 9px;
     font-family: inherit;
     font-size: 0.85rem;
-    font-weight: 600;
     line-height: 1.4;
     text-decoration: none;
     cursor: pointer;
@@ -859,7 +820,6 @@
 /* Application role reference panel. */
 
 .tf-user-role-page .tf-role-reference {
-    margin: 0;
     padding: 4px 24px;
 }
 
@@ -925,10 +885,8 @@
 }
 
 .tf-user-workspace-page .tf-workspace-metrics {
-    display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     gap: 18px;
-    margin: 0;
 }
 
 .tf-user-workspace-page .tf-workspace-metric {
@@ -970,10 +928,7 @@
 }
 
 .tf-user-workspace-page .tf-workspace-memberships {
-    display: grid;
     gap: 6px;
-    margin: 0;
-    padding: 0;
     list-style: none;
 }
 
@@ -989,13 +944,10 @@
 }
 
 .tf-user-workspace-page .tf-workspace-warning-label {
-    display: block;
     margin-bottom: 9px;
     color: var(--edit-warning-heading);
     font-size: 0.7rem;
-    font-weight: 700;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 .tf-user-workspace-page .tf-workspace-warning h2,
@@ -1017,10 +969,6 @@
     margin-top: 10px;
 }
 
-.tf-user-workspace-page .tf-workspace-warning-count {
-    font-weight: 700;
-}
-
 
 /* Accessible membership confirmation control. */
 
@@ -1032,7 +980,6 @@
 }
 
 .tf-user-workspace-page .tf-workspace-confirmation-control {
-    display: grid;
     grid-template-columns: 20px minmax(0, 1fr);
     align-items: start;
     gap: 12px;
@@ -1069,11 +1016,9 @@
 }
 
 .tf-user-workspace-page .tf-workspace-confirmation-label {
-    display: block;
     margin-bottom: 8px;
     color: var(--edit-text);
     font-size: 0.9rem;
-    font-weight: 600;
     line-height: 1.6;
     cursor: pointer;
 }
@@ -1098,12 +1043,7 @@
 /* Accommodate the longer workspace management action. */
 
 .tf-user-workspace-page .tf-edit-form-footer {
-    flex-wrap: wrap;
     row-gap: 18px;
-}
-
-.tf-user-workspace-page .tf-edit-actions {
-    flex-wrap: wrap;
 }
 
 .tf-user-workspace-page .tf-edit-button {

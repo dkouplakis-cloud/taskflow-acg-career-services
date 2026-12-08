@@ -1,7 +1,7 @@
-<section class="tf-edit-account-summary"
+<section class="tf-edit-account-summary d-flex align-items-center"
          aria-labelledby="{{ heading_id }}">
 
-    <div class="tf-edit-avatar"
+    <div class="tf-edit-avatar d-grid fw-bold"
          aria-hidden="true">
 
         {{ account.first_name|default:account.username|slice:":1"|upper }}
@@ -10,7 +10,7 @@
 
     <div class="tf-edit-account-information">
 
-        <span class="tf-edit-overline">
+        <span class="tf-edit-overline d-block fw-semibold">
             {{ summary_label }}
         </span>
 
@@ -24,7 +24,7 @@
             @{{ account.username }}
         </p>
 
-        <div class="tf-edit-account-meta">
+        <div class="tf-edit-account-meta d-flex flex-wrap">
 
             <span>Account #{{ account.pk }}</span>
 
@@ -42,17 +42,17 @@
 
     </div>
 
-    <div class="tf-edit-account-badges">
+    <div class="tf-edit-account-badges d-flex flex-wrap">
 
         {% if account.is_active %}
 
-            <span class="tf-edit-status tf-edit-status-active">
+            <span class="tf-edit-status tf-edit-status-active d-inline-flex align-items-center">
                 Active account
             </span>
 
         {% else %}
 
-            <span class="tf-edit-status tf-edit-status-inactive">
+            <span class="tf-edit-status tf-edit-status-inactive d-inline-flex align-items-center">
                 Inactive account
             </span>
 

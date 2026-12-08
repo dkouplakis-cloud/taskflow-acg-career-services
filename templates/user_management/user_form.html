@@ -55,13 +55,13 @@
 
   <!-- Account creation page introduction. -->
   <section
-    class="tf-category-page-header mb-4"
+    class="tf-category-page-header mb-4 position-relative d-grid align-items-center overflow-hidden"
     aria-labelledby="create-user-title"
   >
 
     <div class="tf-category-page-header__copy">
 
-      <p class="tf-category-page-header__eyebrow">
+      <p class="tf-category-page-header__eyebrow text-uppercase">
         User Administration
       </p>
 
@@ -69,14 +69,14 @@
         Create User
       </h1>
 
-      <p class="tf-category-page-header__description">
+      <p class="tf-category-page-header__description m-0">
         Register a new TaskFlow account with secure
         authentication credentials and controlled access.
       </p>
 
     </div>
 
-    <div class="tf-category-page-header__actions">
+    <div class="tf-category-page-header__actions d-flex align-items-center flex-wrap">
 
       <a
         href="{% url 'user_management:user_list' %}"
@@ -119,13 +119,13 @@
     {% endif %}
 
     <!-- Responsive two-column account administration layout. -->
-    <div class="tf-user-form-layout">
+    <div class="tf-user-form-layout d-grid w-100">
 
       <!-- Main account creation column. -->
       <div class="tf-user-form-main">
 
         <!-- Account identity and contact information. -->
-        <div class="tf-user-form-panel">
+        <div class="tf-user-form-panel w-100 m-0">
 
         <fieldset class="tf-user-form-fieldset w-100 m-0 p-0 border-0">
 
@@ -162,7 +162,7 @@
         </div>
 
         <!-- Authentication credentials. -->
-        <div class="tf-user-form-panel">
+        <div class="tf-user-form-panel w-100 m-0">
 
         <fieldset class="tf-user-form-fieldset w-100 m-0 p-0 border-0">
 
@@ -195,11 +195,11 @@
     <div class="tf-user-form-sidebar">
 
         <aside
-        class="tf-user-form-panel"
+        class="tf-user-form-panel w-100 m-0"
         aria-labelledby="default-access-title"
         >
 
-        <p class="tf-user-form-eyebrow">
+        <p class="tf-user-form-eyebrow text-uppercase">
             Access Policy
         </p>
 
@@ -218,7 +218,7 @@
             <dt>Application role</dt>
 
             <dd>
-                <span class="tf-user-form-role">
+                <span class="tf-user-form-role d-inline-block fw-bold">
                 Regular User
                 </span>
             </dd>
@@ -245,11 +245,11 @@
 
         <!-- Secure account creation guidance. -->
         <aside
-        class="tf-user-form-panel"
+        class="tf-user-form-panel w-100 m-0"
         aria-labelledby="security-guidance-title"
         >
 
-        <p class="tf-user-form-eyebrow">
+        <p class="tf-user-form-eyebrow text-uppercase">
             Security Guidance
         </p>
 
@@ -257,7 +257,7 @@
             Responsible Account Creation
         </h2>
 
-        <ul class="tf-user-form-guidance">
+        <ul class="tf-user-form-guidance m-0">
 
             <li>
             Use a unique username and email address.

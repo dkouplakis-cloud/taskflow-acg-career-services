@@ -118,13 +118,10 @@
 }
 
 .tf-lifecycle-page .lc-eyebrow {
-    display: block;
     margin-bottom: 0.45rem;
     color: var(--lc-accent);
     font-size: 0.73rem;
-    font-weight: 700;
     letter-spacing: 0.07em;
-    text-transform: uppercase;
 }
 
 .tf-lifecycle-page .lc-breadcrumb ol {
@@ -154,9 +151,6 @@
 }
 
 .tf-lifecycle-page .lc-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
     gap: 1.5rem;
     margin-bottom: 1.75rem;
 }
@@ -176,8 +170,6 @@
 /* 5. Account identity summary. */
 
 .tf-lifecycle-page .lc-account-summary {
-    display: flex;
-    align-items: center;
     gap: 1.25rem;
     padding: 1.5rem;
     margin-bottom: 1.5rem;
@@ -188,7 +180,6 @@
 }
 
 .tf-lifecycle-page .lc-avatar {
-    display: grid;
     place-items: center;
     flex: 0 0 64px;
     width: 64px;
@@ -198,7 +189,6 @@
     border: 1px solid var(--lc-border);
     color: var(--lc-accent);
     font-size: 1.8rem;
-    font-weight: 700;
 }
 
 .tf-lifecycle-page .lc-account-identity {
@@ -216,20 +206,15 @@
 }
 
 .tf-lifecycle-page .lc-account-badges {
-    display: flex;
-    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
 }
 
 .tf-lifecycle-page .lc-badge {
-    display: inline-flex;
-    align-items: center;
     padding: 0.4rem 0.75rem;
     border: 1px solid;
     border-radius: 999px;
     font-size: 0.77rem;
-    font-weight: 700;
 }
 
 .tf-lifecycle-page .lc-badge-active {
@@ -254,7 +239,6 @@
 /* 6. Main review layout and content panels. */
 
 .tf-lifecycle-page .lc-grid {
-    display: grid;
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
@@ -269,15 +253,12 @@
 }
 
 .tf-lifecycle-page .lc-panel-header {
-    display: flex;
-    align-items: flex-start;
     gap: 0.9rem;
     padding: 1.35rem 1.5rem;
     border-bottom: 1px solid var(--lc-border);
 }
 
 .tf-lifecycle-page .lc-section-number {
-    display: grid;
     place-items: center;
     flex: 0 0 36px;
     width: 36px;
@@ -286,7 +267,6 @@
     background: var(--lc-subtle);
     color: var(--lc-accent);
     font-size: 0.83rem;
-    font-weight: 700;
 }
 
 .tf-lifecycle-page .lc-panel-header h2 {
@@ -304,7 +284,6 @@
 }
 
 .tf-lifecycle-page .lc-sidebar {
-    display: grid;
     min-width: 0;
     gap: 1.25rem;
 }
@@ -323,12 +302,9 @@
 }
 
 .tf-lifecycle-page .lc-notice-label {
-    display: block;
     margin-bottom: 0.5rem;
     font-size: 0.73rem;
-    font-weight: 700;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 .tf-lifecycle-page .lc-operation-notice h3 {
@@ -349,10 +325,8 @@
 }
 
 .tf-lifecycle-page .lc-consequence-list {
-    display: grid;
     gap: 0.65rem;
     margin: 0 0 1.75rem;
-    padding: 0;
     list-style: none;
 }
 
@@ -382,7 +356,6 @@
 
 .tf-lifecycle-page .lc-confirmation {
     min-width: 0;
-    margin: 0;
     padding: 1.25rem;
     border: 1px solid var(--lc-border);
     border-radius: 12px;
@@ -397,7 +370,6 @@
 }
 
 .tf-lifecycle-page .lc-username-reference {
-    display: grid;
     gap: 0.35rem;
     margin: 1rem 0 1.25rem;
     padding: 0.9rem 1rem;
@@ -451,8 +423,6 @@
 }
 
 .tf-lifecycle-page .lc-checkbox-row {
-    display: flex;
-    align-items: flex-start;
     gap: 0.75rem;
 }
 
@@ -484,9 +454,6 @@
 /* 9. Action buttons and keyboard accessibility. */
 
 .tf-lifecycle-page .lc-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
     gap: 0.75rem;
     margin-top: 1.5rem;
     padding-top: 1.25rem;
@@ -494,18 +461,13 @@
 }
 
 .tf-lifecycle-page .lc-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-height: 44px;
     padding: 0.7rem 1.15rem;
     border: 1px solid transparent;
     border-radius: 8px;
     font-family: inherit;
     font-size: 0.85rem;
-    font-weight: 600;
     line-height: 1.5;
-    text-align: center;
     text-decoration: none;
     cursor: pointer;
     transition:
@@ -560,11 +522,6 @@
 
 /* 10. Authorization information and metrics. */
 
-.tf-lifecycle-page .lc-information-list {
-    display: grid;
-    margin: 0;
-}
-
 .tf-lifecycle-page .lc-information-list > div {
     padding: 0.9rem 0;
     border-bottom: 1px solid var(--lc-border);
@@ -601,7 +558,6 @@
 }
 
 .tf-lifecycle-page .lc-membership {
-    display: block;
     margin-top: 0.4rem;
     padding: 0.55rem 0.7rem;
     border: 1px solid var(--lc-border);
