@@ -9,6 +9,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_protect
 from core.models import TeamMember
 from django.db.models import Count, Q
 from django.utils import timezone
@@ -377,6 +378,41 @@ def project_update(request, project_id):
         "projects/project_form.html",
         context
     )
+
+@career_services_staff_required
+@require_http_methods(["GET", "POST"])
+@csrf_protect
+@workspace_write_transaction(staff_only=True)
+def project_delete(request, project_id):
+    """Confirm on GET; permanently delete only on an authorized POST."""
+    project = get_object_or_404(Project, pk=project_id)
+
+    if request.method == "POST":
+        if request.POST.getlist("confirm_delete") == ["yes"]:
+            project_name = project.name
+            # The existing workspace transaction serializes this cascade
+            # with task creation, assignment and access changes.
+            project.delete()
+            messages.success(
+                request, f'Project "{project_name}" was deleted successfully.'
+            )
+            return redirect("projects:project_list")
+        confirmation_error = "Please confirm permanent deletion."
+    else:
+        confirmation_error = ""
+
+    return render(
+        request,
+        "projects/project_confirm_delete.html",
+        {
+            "project": project,
+            "task_count": project.tasks.count(),
+            "access_count": project.access_grants.count(),
+            "confirmation_error": confirmation_error,
+        },
+        status=400 if confirmation_error else 200,
+    )
+
 
 @workspace_required
 def analytics_dashboard(request):

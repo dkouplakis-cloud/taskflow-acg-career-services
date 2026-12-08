@@ -41,6 +41,13 @@ urlpatterns = [
         name='project_update'
     ),
 
+    # Confirm and securely delete an existing project.
+    path(
+        '<int:project_id>/delete/',
+        views.project_delete,
+        name='project_delete',
+    ),
+
     # Create a task inside an existing project.
     path(
         '<int:project_id>/tasks/new/',

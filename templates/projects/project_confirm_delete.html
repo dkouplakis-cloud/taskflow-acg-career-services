@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block title %}Delete Project | TaskFlow{% endblock %}
+{% block page_class %}project-detail-page{% endblock %}
+
+{% block content %}
+<div class="tf-project-workspace">
+    <nav class="tf-pw-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'projects:project_list' %}">My Projects</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'projects:project_detail' project.pk %}" class="text-break">{{ project.name }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Delete Project</span>
+    </nav>
+
+    <section class="tf-pw-panel" aria-labelledby="delete-project-heading">
+        <header class="tf-pw-panel-header">
+            <div class="text-break">
+                <p class="tf-pw-eyebrow">PROJECT MANAGEMENT</p>
+                <h1 id="delete-project-heading" class="h3 fw-bold">Delete Project</h1>
+                <p class="tf-pw-section-description">Review the consequences before confirming.</p>
+            </div>
+        </header>
+
+        <div class="border border-danger rounded-3 p-3 mb-3" role="note">
+            <strong class="text-reset">Permanent deletion</strong>
+            <p class="mb-0 mt-2 text-reset">This action cannot be undone. All tasks, access grants and collaborator associations belonging to this project at the time of deletion will be removed. Other projects, user accounts and team members will not be deleted.</p>
+        </div>
+
+        <h2 class="h4 fw-bold text-break">{{ project.name }}</h2>
+        <dl class="row g-3 my-3">
+            <div class="col-sm-4">
+                <dt>Associated tasks</dt>
+                <dd class="fs-4 fw-bold mb-0">{{ task_count }}</dd>
+            </div>
+            <div class="col-sm-4">
+                <dt>Access grants</dt>
+                <dd class="fs-4 fw-bold mb-0">{{ access_count }}</dd>
+            </div>
+            <div class="col-sm-4">
+                <dt>Status</dt>
+                <dd class="mb-0">{{ project.get_status_display }}</dd>
+            </div>
+        </dl>
+
+        <form method="post" action="{% url 'projects:project_delete' project.pk %}">
+            {% csrf_token %}
+            {% if confirmation_error %}
+                <p class="border border-danger rounded-3 p-3 mb-3 text-reset" role="alert" id="delete-confirmation-error">{{ confirmation_error }}</p>
+            {% endif %}
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="confirm_delete" value="yes" id="confirm-delete" required{% if confirmation_error %} aria-invalid="true" aria-describedby="delete-confirmation-error"{% endif %}>
+                <label class="form-check-label" for="confirm-delete">I understand that this project and all its associated tasks will be permanently deleted.</label>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <button type="submit" class="btn btn-danger fw-semibold">Delete Project Permanently</button>
+                <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
