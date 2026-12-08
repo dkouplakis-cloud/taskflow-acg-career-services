@@ -18,13 +18,13 @@
 
 {% block content %}
 
-<section class="tf-order" aria-labelledby="order-title">
+<section class="tf-order position-relative" aria-labelledby="order-title">
 
     <div class="container">
 
         <!-- Breadcrumb navigation -->
         <nav
-            class="tf-order__breadcrumb"
+            class="tf-order__breadcrumb d-flex align-items-center flex-wrap"
             aria-label="Breadcrumb"
         >
             <a href="{% url 'catalog:list' %}">
@@ -39,7 +39,7 @@
         </nav>
 
         <!-- Confirmation heading -->
-        <header class="tf-order__header">
+        <header class="tf-order__header text-center">
 
             <div
                 class="tf-order__success-icon{% if order.status == 'cancelled' %} tf-order__success-icon--neutral{% endif %}"
@@ -52,11 +52,11 @@
                 {% endif %}
             </div>
 
-            <span class="tf-order__eyebrow">
+            <span class="tf-order__eyebrow d-block">
                 ACG CAREER SERVICES
             </span>
 
-            <h1 id="order-title" class="tf-order__title">
+            <h1 id="order-title" class="tf-order__title m-0">
                 {% if order.status == "placed" and order.payment_method == "card" and order.payment_status == "paid" %}
                     Payment accepted!
                 {% elif order.status == "placed" %}
@@ -80,27 +80,27 @@
                 {% endif %}
             </p>
 
-            <span class="tf-order__reference">
+            <span class="tf-order__reference d-inline-flex align-items-center justify-content-center">
                 Order #{{ order.pk }}
             </span>
 
         </header>
 
         <!-- Order details and summary -->
-        <div class="tf-order__layout">
+        <div class="tf-order__layout d-grid">
 
             <!-- Main content -->
             <div class="tf-order__main">
 
                 <!-- Order information -->
                 <section
-                    class="tf-order__card"
+                    class="tf-order__card overflow-hidden"
                     aria-labelledby="order-information-title"
                 >
 
                     <div class="tf-order__card-header">
 
-                        <span class="tf-order__section-label">
+                        <span class="tf-order__section-label d-block">
                             ORDER INFORMATION
                         </span>
 
@@ -110,9 +110,9 @@
 
                     </div>
 
-                    <div class="tf-order__details-grid">
+                    <div class="tf-order__details-grid d-grid">
 
-                        <div class="tf-order__detail">
+                        <div class="tf-order__detail d-flex flex-column">
 
                             <span class="tf-order__detail-label">
                                 Order Number
@@ -124,7 +124,7 @@
 
                         </div>
 
-                        <div class="tf-order__detail">
+                        <div class="tf-order__detail d-flex flex-column">
 
                             <span class="tf-order__detail-label">
                                 Order Date
@@ -136,7 +136,7 @@
 
                         </div>
 
-                        <div class="tf-order__detail">
+                        <div class="tf-order__detail d-flex flex-column">
 
                             <span class="tf-order__detail-label">
                                 Order Status
@@ -148,7 +148,7 @@
 
                         </div>
 
-                        <div class="tf-order__detail">
+                        <div class="tf-order__detail d-flex flex-column">
 
                             <span class="tf-order__detail-label">
                                 Order Type
@@ -170,13 +170,13 @@
 
                 <!-- Purchased services -->
                 <section
-                    class="tf-order__card"
+                    class="tf-order__card overflow-hidden"
                     aria-labelledby="order-items-title"
                 >
 
                     <div class="tf-order__card-header">
 
-                        <span class="tf-order__section-label">
+                        <span class="tf-order__section-label d-block">
                             YOUR SELECTION
                         </span>
 
@@ -190,11 +190,11 @@
 
                         {% for line in order_items %}
 
-                            <article class="tf-order__item">
+                            <article class="tf-order__item d-flex justify-content-between align-items-start">
 
                                 <div class="tf-order__item-info">
 
-                                    <span class="tf-order__item-number">
+                                    <span class="tf-order__item-number d-block text-uppercase">
                                         Item {{ forloop.counter }}
                                     </span>
 
@@ -202,7 +202,7 @@
                                         {{ line.item_name }}
                                     </h3>
 
-                                    <p class="tf-order__item-quantity">
+                                    <p class="tf-order__item-quantity m-0">
                                         Quantity:
                                         <strong>{{ line.quantity }}</strong>
                                     </p>
@@ -216,7 +216,7 @@
 
                                 </div>
 
-                                <div class="tf-order__item-pricing">
+                                <div class="tf-order__item-pricing d-flex flex-column flex-shrink-0">
 
                                     <span class="tf-order__unit-price">
                                         {% if line.unit_price == 0 %}
@@ -276,11 +276,11 @@
                 aria-labelledby="order-summary-title"
             >
 
-                <div class="tf-order__summary-card">
+                <div class="tf-order__summary-card overflow-hidden">
 
                     <div class="tf-order__summary-header">
 
-                        <span class="tf-order__section-label">
+                        <span class="tf-order__section-label d-block">
                             ORDER SUMMARY
                         </span>
 
@@ -297,7 +297,7 @@
 
                     <div class="tf-order__summary-body">
 
-                        <div class="tf-order__summary-row">
+                        <div class="tf-order__summary-row d-flex align-items-center justify-content-between">
 
                             <span>
                                 Order reference
@@ -309,7 +309,7 @@
 
                         </div>
 
-                        <div class="tf-order__summary-row">
+                        <div class="tf-order__summary-row d-flex align-items-center justify-content-between">
 
                             <span>
                                 Status
@@ -321,7 +321,7 @@
 
                         </div>
 
-                        <div class="tf-order__summary-total">
+                        <div class="tf-order__summary-total d-flex align-items-center justify-content-between">
 
                             <span>
                                 Order Total
@@ -343,14 +343,14 @@
 
                         <a
                             href="{% url 'catalog:list' %}"
-                            class="btn btn-primary tf-order__continue-button"
+                            class="btn btn-primary tf-order__continue-button align-items-center justify-content-center w-100 fw-bold text-center"
                         >
                             Explore More Services
                         </a>
 
                         <a
                             href="{% url 'catalog:order_history' %}"
-                            class="tf-order__history-link"
+                            class="tf-order__history-link d-flex align-items-center justify-content-center fw-bold text-center"
                         >
                             View My Orders
                         </a>

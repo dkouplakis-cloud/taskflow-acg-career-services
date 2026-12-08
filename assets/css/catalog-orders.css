@@ -34,7 +34,6 @@
 /* 2. PAGE STRUCTURE */
 
 .tf-order-page .tf-order {
-    position: relative;
     padding: clamp(30px, 4vw, 56px) 0 96px;
 }
 
@@ -47,9 +46,6 @@
 /* 3. BREADCRUMBS */
 
 .tf-order-page .tf-order__breadcrumb {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
     gap: 12px;
 
     margin-bottom: 38px;
@@ -75,7 +71,6 @@
 .tf-order-page .tf-order__header {
     max-width: 800px;
     margin: 0 auto 48px;
-    text-align: center;
 }
 
 .tf-order-page .tf-order__success-icon {
@@ -99,7 +94,6 @@
 }
 
 .tf-order-page .tf-order__eyebrow {
-    display: block;
     margin-bottom: 14px;
 
     color: var(--order-accent);
@@ -109,7 +103,6 @@
 }
 
 .tf-order-page .tf-order__title {
-    margin: 0;
 
     color: var(--order-heading);
     font-size: clamp(2rem, 4vw, 3.5rem);
@@ -129,9 +122,6 @@
 }
 
 .tf-order-page .tf-order__reference {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
 
     padding: 9px 18px;
 
@@ -149,7 +139,6 @@
 /* 5. TWO-COLUMN LAYOUT */
 
 .tf-order-page .tf-order__layout {
-    display: grid;
     grid-template-columns:
         minmax(0, 1fr)
         minmax(285px, 350px);
@@ -166,7 +155,6 @@
 /* 6. ORDER CONTENT CARDS */
 
 .tf-order-page .tf-order__card {
-    overflow: hidden;
     margin-bottom: 24px;
 
     border: 1px solid var(--order-border);
@@ -183,7 +171,6 @@
 }
 
 .tf-order-page .tf-order__section-label {
-    display: block;
     margin-bottom: 12px;
 
     color: var(--order-accent);
@@ -205,7 +192,6 @@
 /* 7. ORDER OVERVIEW GRID */
 
 .tf-order-page .tf-order__details-grid {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 24px;
 
@@ -213,8 +199,6 @@
 }
 
 .tf-order-page .tf-order__detail {
-    display: flex;
-    flex-direction: column;
     gap: 9px;
     min-width: 0;
 }
@@ -232,18 +216,6 @@
     overflow-wrap: anywhere;
 }
 
-.tf-order-page .tf-order__detail .tf-order__status {
-    align-self: flex-start;
-
-    padding: 6px 12px;
-
-    border-radius: 999px;
-    background: var(--order-success-soft);
-    color: var(--order-success);
-
-    font-size: 0.83rem;
-}
-
 
 /* 8. ORDERED SERVICES */
 
@@ -252,9 +224,6 @@
 }
 
 .tf-order-page .tf-order__item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
     gap: 24px;
 
     padding: 25px 0;
@@ -272,14 +241,12 @@
 }
 
 .tf-order-page .tf-order__item-number {
-    display: block;
     margin-bottom: 9px;
 
     color: var(--order-accent);
     font-size: 0.73rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
 }
 
 .tf-order-page .tf-order__item-name {
@@ -293,7 +260,6 @@
 }
 
 .tf-order-page .tf-order__item-quantity {
-    margin: 0;
 
     color: var(--order-muted);
     font-size: 0.86rem;
@@ -304,11 +270,8 @@
 }
 
 .tf-order-page .tf-order__item-pricing {
-    display: flex;
-    flex-direction: column;
     align-items: flex-end;
     gap: 8px;
-    flex-shrink: 0;
     text-align: right;
 }
 
@@ -368,7 +331,6 @@
 }
 
 .tf-order-page .tf-order__summary-card {
-    overflow: hidden;
 
     border: 1px solid var(--order-border);
     border-radius: 20px;
@@ -411,9 +373,6 @@
 }
 
 .tf-order-page .tf-order__summary-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 12px;
 
     padding: 20px 0;
@@ -429,9 +388,6 @@
 }
 
 .tf-order-page .tf-order__summary-total {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 16px;
 
     margin-top: 4px;
@@ -464,17 +420,12 @@
 
 .tf-order-page .tf-order__continue-button {
     display: flex;
-    align-items: center;
-    justify-content: center;
 
-    width: 100%;
     min-height: 48px;
     padding: 12px 18px;
 
     border-radius: 11px;
     font-size: 0.9rem;
-    font-weight: 700;
-    text-align: center;
 
     --bs-btn-bg: #1d4ed8;
     --bs-btn-border-color: #1d4ed8;
@@ -662,9 +613,6 @@
 }
 
 .tf-order-page .tf-order__history-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
     min-height: 46px;
     margin-top: 12px;
@@ -677,8 +625,6 @@
     color: var(--order-heading);
 
     font-size: 0.9rem;
-    font-weight: 700;
-    text-align: center;
     text-decoration: none;
 }
 
@@ -694,10 +640,6 @@
    ========================================================== */
 
 .tf-order-history-page .tf-history__header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 24px;
     margin-bottom: 42px;
 }
@@ -716,9 +658,6 @@
 }
 
 .tf-order-history-page .tf-history__browse {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     gap: 12px;
     min-height: 46px;
     padding: 12px 18px;
@@ -727,7 +666,6 @@
     background: var(--order-surface);
     color: var(--order-heading);
     font-size: 0.88rem;
-    font-weight: 700;
     text-decoration: none;
 }
 
@@ -738,10 +676,6 @@
 }
 
 .tf-order-history-page .tf-history__toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 16px;
     margin-bottom: 20px;
 }
@@ -754,7 +688,6 @@
 }
 
 .tf-order-history-page .tf-history__orders {
-    display: grid;
     gap: 24px;
     margin-bottom: 28px;
 }
@@ -765,10 +698,6 @@
 }
 
 .tf-order-history-page .tf-history__card-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 24px;
     padding: 26px 30px;
     border-bottom: 1px solid var(--order-border);
@@ -794,8 +723,6 @@
 }
 
 .tf-order-history-page .tf-history__financial {
-    display: flex;
-    flex-direction: column;
     align-items: flex-end;
     gap: 7px;
 }
@@ -823,8 +750,6 @@
 }
 
 .tf-order-history-page .tf-history__services-summary {
-    display: flex;
-    align-items: center;
     gap: 15px;
     min-height: 76px;
     padding: 16px 20px;
@@ -848,10 +773,6 @@
 }
 
 .tf-order-history-page .tf-history__services-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
     width: 43px;
     height: 43px;
     border: 1px solid var(--order-border);
@@ -861,7 +782,6 @@
 }
 
 .tf-order-history-page .tf-history__services-label {
-    display: flex;
     flex: 1;
     flex-direction: column;
     gap: 5px;
@@ -880,7 +800,6 @@
 }
 
 .tf-order-history-page .tf-history__chevron {
-    flex-shrink: 0;
     width: 9px;
     height: 9px;
     margin-right: 5px;
@@ -905,10 +824,7 @@
 }
 
 .tf-order-history-page .tf-history__card-footer {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 16px;
     padding: 20px 30px;
     border-top: 1px solid var(--order-border);
@@ -921,8 +837,6 @@
 
 .tf-order-history-page .tf-history__details-link {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
     gap: 18px;
     min-height: 46px;
     padding: 12px 20px;
@@ -933,7 +847,6 @@
 
 .tf-order-history-page .tf-history__empty {
     padding: 48px 24px;
-    text-align: center;
 }
 
 .tf-order-history-page .tf-history__empty h3 {
@@ -1017,9 +930,6 @@
 }
 
 .tf-order-page .tf-tracking__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 18px;
     margin-bottom: 20px;
 }
@@ -1033,10 +943,7 @@
 }
 
 .tf-order-page .tf-tracking__icon {
-    display: inline-flex;
     flex: 0 0 48px;
-    align-items: center;
-    justify-content: center;
     width: 48px;
     height: 48px;
     border-radius: 12px;
@@ -1067,11 +974,8 @@
 }
 
 .tf-order-page .tf-tracking__steps {
-    display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0;
     margin: 28px 0 20px;
-    padding: 0;
     list-style: none;
 }
 
@@ -1102,12 +1006,7 @@
 }
 
 .tf-order-page .tf-tracking__marker {
-    position: relative;
     z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
     width: 36px;
     height: 36px;
     border: 2px solid var(--order-border);
@@ -1147,7 +1046,6 @@
 }
 
 .tf-order-page .tf-tracking__step-status {
-    display: block;
     margin-top: 5px;
     color: var(--order-muted);
     font-size: .72rem;
@@ -1167,7 +1065,6 @@
 }
 
 .tf-order-page .tf-tracking__note {
-    margin: 0;
     padding-top: 14px;
     border-top: 1px solid var(--order-border);
     color: var(--order-muted);

@@ -102,7 +102,6 @@
     font-size: 0.73rem;
     font-weight: 750;
     letter-spacing: 0.09em;
-    text-transform: uppercase;
 }
 
 .tf-profile-page h1 {
@@ -137,7 +136,6 @@
 .tf-profile-hero {
     margin-bottom: 28px;
 
-    overflow: hidden;
 
     background: var(--pf-surface);
     border: 1px solid var(--pf-border);
@@ -146,11 +144,9 @@
 }
 
 .tf-profile-cover {
-    position: relative;
 
     min-height: 108px;
     padding: 28px 36px;
-    overflow: hidden;
 
     background:
         radial-gradient(
@@ -213,15 +209,10 @@
 /* 5. Shared profile avatar */
 
 .tf-profile-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 
     width: 96px;
     height: 96px;
 
-    overflow: hidden;
 
     background: var(--pf-avatar);
     border: 3px solid var(--pf-surface);
@@ -243,8 +234,6 @@
 }
 
 .tf-profile-status {
-    display: inline-flex;
-    align-items: center;
     gap: 7px;
 
     padding: 6px 11px;
@@ -254,7 +243,6 @@
 
     color: var(--pf-success-text);
     font-size: 0.76rem;
-    font-weight: 700;
 }
 
 .tf-profile-status::before {
@@ -294,7 +282,6 @@
 /* 7. Responsive content columns */
 
 .tf-profile-grid {
-    display: grid;
 
     grid-template-columns:
         minmax(0, 1.85fr)
@@ -305,7 +292,6 @@
 }
 
 .tf-profile-column {
-    display: grid;
 
     grid-template-columns: minmax(0, 1fr);
 
@@ -328,7 +314,6 @@
 }
 
 .tf-profile-details {
-    display: grid;
 
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
@@ -361,10 +346,6 @@
     font-weight: 650;
     line-height: 1.6;
     overflow-wrap: anywhere;
-}
-
-.tf-profile-summary {
-    margin: 0;
 }
 
 .tf-profile-summary > div {
@@ -420,12 +401,8 @@
 }
 
 .tf-profile-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
 
     min-height: 44px;
-    max-width: 100%;
     padding: 11px 20px;
 
     border: 1px solid transparent;
@@ -433,9 +410,7 @@
 
     font-family: inherit;
     font-size: 0.86rem;
-    font-weight: 700;
     line-height: 1.5;
-    text-align: center;
     text-decoration: none;
     overflow-wrap: anywhere;
 
@@ -481,14 +456,9 @@
     color: var(--pf-danger);
 }
 
-.tf-profile-button--full {
-    width: 100%;
-}
-
 /* 10. Form layout and controls */
 
 .tf-profile-fields {
-    display: grid;
 
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
@@ -617,9 +587,6 @@
 /* 12. Profile picture management */
 
 .tf-profile-avatar-preview {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
     gap: 14px;
 
     margin: 20px 0 24px;

@@ -68,10 +68,6 @@
 /* 3. Central administration header. */
 
 .tf-admin-dashboard .ad-hero {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
     gap: 2rem;
     padding: clamp(1.5rem, 4vw, 3rem);
     margin-bottom: 2.25rem;
@@ -94,7 +90,6 @@
     margin: 0 0 0.85rem;
     color: #bfdbfe;
     font-size: 0.75rem;
-    font-weight: 700;
     letter-spacing: 0.09em;
 }
 
@@ -116,10 +111,7 @@
 }
 
 .tf-admin-dashboard .ad-admin-label {
-    display: flex;
-    align-items: center;
     gap: 0.5rem;
-    flex-shrink: 0;
     padding: 0.65rem 0.9rem;
     border: 1px solid #7396b7;
     border-radius: 999px;
@@ -131,7 +123,6 @@
 .tf-admin-dashboard .ad-status-dot {
     width: 8px;
     height: 8px;
-    flex-shrink: 0;
     border-radius: 50%;
     background: #86efac;
 }
@@ -140,15 +131,10 @@
 /* 4. Shared buttons and navigation links. */
 
 .tf-admin-dashboard .ad-actions {
-    display: flex;
-    flex-wrap: wrap;
     gap: 0.75rem;
 }
 
 .tf-admin-dashboard .ad-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-height: 44px;
     padding: 0.7rem 1.15rem;
     border: 1px solid transparent;
@@ -156,7 +142,6 @@
     font-size: 0.85rem;
     font-weight: 650;
     line-height: 1.4;
-    text-align: center;
     text-decoration: none;
     transition:
         background-color 150ms ease,
@@ -229,10 +214,7 @@
 }
 
 .tf-admin-dashboard .ad-section-heading {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
     margin-bottom: 1.15rem;
 }
 
@@ -317,9 +299,6 @@
 /* 7. Dedicated administration modules. */
 
 .tf-admin-dashboard .ad-module {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
     min-width: 0;
     padding: 1.5rem;
     border: 1px solid var(--ad-border);
@@ -329,14 +308,11 @@
 }
 
 .tf-admin-dashboard .ad-module-heading {
-    display: flex;
-    align-items: center;
     gap: 0.85rem;
     margin-bottom: 1.25rem;
 }
 
 .tf-admin-dashboard .ad-module-number {
-    display: grid;
     place-items: center;
     flex: 0 0 42px;
     width: 42px;
@@ -352,9 +328,7 @@
 .tf-admin-dashboard .ad-module-label {
     color: var(--ad-accent);
     font-size: 0.73rem;
-    font-weight: 700;
     letter-spacing: 0.055em;
-    text-transform: uppercase;
 }
 
 .tf-admin-dashboard .ad-module h3 {
@@ -374,7 +348,6 @@
 }
 
 .tf-admin-dashboard .ad-module-links {
-    display: grid;
     border-top: 1px solid var(--ad-border);
 }
 
@@ -405,7 +378,6 @@
 /* 8. Registration workload indicator. */
 
 .tf-admin-dashboard .ad-registration-note {
-    display: grid;
     gap: 0.35rem;
     margin-top: auto;
     padding: 1rem;
@@ -436,7 +408,6 @@
 }
 
 .tf-admin-dashboard .ad-table-panel {
-    overflow: hidden;
     border: 1px solid var(--ad-border);
     border-radius: 14px;
     background: var(--ad-surface);
@@ -448,7 +419,6 @@
     --bs-table-color: var(--ad-text);
     --bs-table-border-color: var(--ad-border);
 
-    width: 100%;
     min-width: 650px;
     margin: 0;
     color: var(--ad-text);
@@ -484,8 +454,6 @@
 /* 10. Catalogue availability indicators. */
 
 .tf-admin-dashboard .ad-item-status {
-    display: inline-flex;
-    align-items: center;
     padding: 0.35rem 0.7rem;
     border: 1px solid;
     border-radius: 999px;
@@ -510,7 +478,6 @@
 
 .tf-admin-dashboard .ad-empty-state {
     padding: 2.5rem 1.5rem;
-    text-align: center;
 }
 
 .tf-admin-dashboard .ad-empty-state h3 {

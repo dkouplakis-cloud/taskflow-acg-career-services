@@ -38,9 +38,6 @@
 }
 
 .tf-admin-orders .ao-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: 10px;
     margin-bottom: 26px;
     color: var(--ao-muted);
@@ -60,10 +57,6 @@
 }
 
 .tf-admin-orders .ao-hero {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 24px;
     margin-bottom: 32px;
     padding: 32px;
@@ -97,7 +90,6 @@
 }
 
 .tf-admin-orders .ao-stat-grid {
-    display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 28px;
@@ -114,10 +106,6 @@
 }
 
 .tf-admin-orders .ao-panel-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 14px;
     margin-bottom: 24px;
 }
@@ -137,7 +125,6 @@
 }
 
 .tf-admin-orders .ao-filter-grid {
-    display: grid;
     grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
     gap: 16px;
 }
@@ -187,16 +174,12 @@
 }
 
 .tf-admin-orders .ao-button {
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
     min-height: 44px;
     padding: 11px 17px;
     border: 1px solid transparent;
     border-radius: 9px;
     font-size: .84rem;
-    font-weight: 700;
-    text-align: center;
     text-decoration: none;
     cursor: pointer;
 }
@@ -230,14 +213,12 @@
 }
 
 .tf-admin-orders .ao-table-region {
-    max-width: 100%;
     overflow-x: auto;
     border: 1px solid var(--ao-border);
     border-radius: 11px;
 }
 
 .tf-admin-orders .ao-table {
-    width: 100%;
     border-collapse: collapse;
     color: var(--ao-heading);
     font-size: .87rem;
@@ -273,27 +254,21 @@
 }
 
 .tf-admin-orders .ao-secondary {
-    display: block;
     margin-top: 6px;
     color: var(--ao-muted);
     font-size: .77rem;
-    font-weight: 400;
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
 .tf-admin-orders .ao-money {
-    white-space: nowrap;
     font-weight: 750;
     font-variant-numeric: tabular-nums;
 }
 
 .tf-admin-orders .ao-status {
-    display: inline-block;
-    max-width: 100%;
     overflow-wrap: normal;
     word-break: normal;
-    white-space: normal;
     padding: 6px 10px;
     border-radius: 999px;
     background: var(--ao-soft);
@@ -335,10 +310,6 @@
 }
 
 .tf-admin-orders .ao-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 16px;
     margin-top: 20px;
     color: var(--ao-muted);
@@ -346,7 +317,6 @@
 }
 
 .tf-admin-orders .ao-detail-grid {
-    display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
     gap: 24px;
 }
@@ -365,7 +335,6 @@
 }
 
 .tf-admin-orders .ao-metadata {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
     margin: 0;
@@ -387,9 +356,7 @@
 }
 
 .tf-admin-orders .ao-customer {
-    display: grid;
     gap: 8px;
-    margin: 0;
 }
 
 .tf-admin-orders .ao-customer dt {
@@ -417,12 +384,7 @@
     margin: 16px 0;
 }
 
-.tf-admin-orders .ao-full-width {
-    width: 100%;
-}
-
 .tf-admin-orders .ao-audit-list {
-    margin: 0;
     padding-left: 22px;
 }
 
@@ -450,7 +412,6 @@
 
 .tf-admin-orders .ao-empty {
     padding: 30px 16px;
-    text-align: center;
     color: var(--ao-muted);
 }
 
@@ -530,8 +491,6 @@
 }
 
 .tf-admin-orders .ao-order-card {
-    display: flex;
-    flex-direction: column;
     min-width: 0;
     padding: 18px;
     border: 1px solid var(--ao-border);
@@ -541,10 +500,6 @@
 }
 
 .tf-admin-orders .ao-order-card__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 18px;
 }
@@ -566,7 +521,6 @@
 }
 
 .tf-admin-orders .ao-order-card__label {
-    display: block;
     margin-bottom: 5px;
     color: var(--ao-muted);
     font-size: .75rem;
@@ -574,7 +528,6 @@
 }
 
 .tf-admin-orders .ao-order-card__amount {
-    display: block;
     color: var(--ao-heading);
     font-size: 1.25rem;
     font-weight: 800;
@@ -631,7 +584,6 @@
 }
 
 .tf-admin-orders .ao-order-card__action {
-    width: 100%;
     box-sizing: border-box;
     justify-content: space-between;
     gap: 12px;

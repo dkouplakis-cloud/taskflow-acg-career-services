@@ -12,10 +12,10 @@
 
 {% block content %}
 
-<section class="tf-cart tf-checkout" aria-labelledby="checkout-title">
+<section class="tf-cart tf-checkout position-relative" aria-labelledby="checkout-title">
     <div class="container">
 
-        <nav class="tf-cart__breadcrumb" aria-label="Breadcrumb">
+        <nav class="tf-cart__breadcrumb d-flex align-items-center flex-wrap" aria-label="Breadcrumb">
             <a href="{% url 'catalog:list' %}">Career Services</a>
             <span aria-hidden="true">/</span>
             <a href="{% url 'catalog:cart' %}">My Cart</a>
@@ -25,7 +25,7 @@
 
         <header class="tf-cart__header">
             <div class="tf-cart__eyebrow">ACG CAREER SERVICES</div>
-            <h1 id="checkout-title" class="tf-cart__title">Checkout</h1>
+            <h1 id="checkout-title" class="tf-cart__title m-0">Checkout</h1>
             <p class="tf-cart__subtitle">
                 Review your services, choose your payment method
                 and confirm how you would like to receive them.
@@ -33,12 +33,12 @@
         </header>
 
         <ol
-            class="tf-checkout__progress"
+            class="tf-checkout__progress d-grid p-0"
             aria-label="Checkout progress"
         >
-            <li class="tf-checkout__step tf-checkout__step--complete">
+            <li class="tf-checkout__step tf-checkout__step--complete d-flex align-items-center">
                 <span
-                    class="tf-checkout__step-number"
+                    class="tf-checkout__step-number d-inline-flex align-items-center justify-content-center"
                     aria-hidden="true"
                 >
                     &#10003;
@@ -49,11 +49,11 @@
             </li>
 
             <li
-                class="tf-checkout__step"
+                class="tf-checkout__step d-flex align-items-center"
                 aria-current="step"
             >
                 <span
-                    class="tf-checkout__step-number"
+                    class="tf-checkout__step-number d-inline-flex align-items-center justify-content-center"
                     aria-hidden="true"
                 >
                     2
@@ -63,9 +63,9 @@
                 </span>
             </li>
 
-            <li class="tf-checkout__step">
+            <li class="tf-checkout__step d-flex align-items-center">
                 <span
-                    class="tf-checkout__step-number"
+                    class="tf-checkout__step-number d-inline-flex align-items-center justify-content-center"
                     aria-hidden="true"
                 >
                     3
@@ -80,13 +80,13 @@
             method="post"
             autocomplete="off"
             action="{% url 'catalog:place_order' %}"
-            class="tf-cart__layout tf-checkout__form"
+            class="tf-cart__layout tf-checkout__form d-grid"
         >
             {% csrf_token %}
 
             {{ form.checkout_reference }}
 
-            <div class="tf-cart__items tf-checkout__main">
+            <div class="tf-cart__items tf-checkout__main d-grid">
 
                 {% if form.errors %}
                     <section
@@ -112,7 +112,7 @@
                 >
                     <h2 id="checkout-customer-title">Customer details</h2>
 
-                    <p class="tf-checkout__customer-name">
+                    <p class="tf-checkout__customer-name m-0">
                         {{ user.get_full_name|default:user.username }}
                     </p>
 
@@ -178,7 +178,7 @@
 
                             </div>
 
-                            <div class="tf-checkout__card-fields">
+                            <div class="tf-checkout__card-fields d-grid">
 
                                 {% for field in form.card_fields %}
 
@@ -242,10 +242,10 @@
                 class="tf-cart__summary tf-checkout__summary"
                 aria-labelledby="checkout-summary-title"
             >
-                <div class="tf-cart__summary-card">
+                <div class="tf-cart__summary-card overflow-hidden">
 
                     <div class="tf-cart__summary-header">
-                        <span class="tf-cart__summary-eyebrow">
+                        <span class="tf-cart__summary-eyebrow d-block">
                             YOUR SELECTION
                         </span>
                         <h2 id="checkout-summary-title">
@@ -257,7 +257,7 @@
                     <div class="tf-cart__summary-body">
 
                         {% for line in quote.lines %}
-                            <div class="tf-cart__summary-row tf-checkout__line">
+                            <div class="tf-cart__summary-row tf-checkout__line d-flex justify-content-between">
                                 <div>
                                     <strong>{{ line.item.name }}</strong>
                                     <p class="tf-checkout__muted">
@@ -271,12 +271,12 @@
                             </div>
                         {% endfor %}
 
-                        <div class="tf-cart__summary-row">
+                        <div class="tf-cart__summary-row d-flex justify-content-between">
                             <span>Total items</span>
                             <strong>{{ quote.total_quantity }}</strong>
                         </div>
 
-                        <div class="tf-cart__summary-row tf-cart__summary-total">
+                        <div class="tf-cart__summary-row tf-cart__summary-total d-flex justify-content-between">
                             <span>Total</span>
                             <strong>
                                 {% if quote.total_amount == 0 %}
@@ -297,7 +297,7 @@
 
                         <a
                             href="{% url 'catalog:cart' %}"
-                            class="tf-cart__continue-link"
+                            class="tf-cart__continue-link align-items-center fw-bold"
                         >
                             Return to My Cart
                         </a>

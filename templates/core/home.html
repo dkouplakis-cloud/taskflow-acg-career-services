@@ -77,30 +77,30 @@
 
       <a
         href="{% url 'projects:project_detail' featured_project.pk %}"
-        class="tf-hero-focus"
+        class="tf-hero-focus position-relative d-flex flex-column overflow-hidden"
         data-status="{{ featured_project.status }}"
         aria-label="Open project: {{ featured_project.name }}"
       >
 
-        <div class="tf-hero-focus-header">
+        <div class="tf-hero-focus-header d-flex align-items-center justify-content-between flex-wrap">
 
-          <span class="tf-hero-focus-label">
+          <span class="tf-hero-focus-label text-uppercase">
             CURRENT FOCUS
           </span>
 
-          <span class="tf-hero-focus-status">
+          <span class="tf-hero-focus-status d-inline-flex align-items-center">
             {{ featured_project.get_status_display }}
           </span>
 
         </div>
 
-        <h2 class="tf-hero-focus-title">
+        <h2 class="tf-hero-focus-title m-0">
           {{ featured_project.name }}
         </h2>
 
-        <div class="tf-hero-focus-progress">
+        <div class="tf-hero-focus-progress d-grid">
 
-          <div class="tf-hero-focus-progress-heading">
+          <div class="tf-hero-focus-progress-heading d-flex justify-content-between align-items-center">
             <span>Task completion</span>
 
             <strong>
@@ -109,7 +109,7 @@
           </div>
 
           <progress
-            class="tf-hero-focus-bar"
+            class="tf-hero-focus-bar d-block w-100 overflow-hidden"
             value="{{ featured_project_progress }}"
             max="100"
             aria-label="Task completion for {{ featured_project.name }}"
@@ -117,7 +117,7 @@
             {{ featured_project_progress }}%
           </progress>
 
-          <p class="tf-hero-focus-summary">
+          <p class="tf-hero-focus-summary m-0">
             {{ featured_project_completed_count }}
             of {{ featured_project_task_count }}
             tasks completed
@@ -129,44 +129,44 @@
 
           {% if featured_project_next_task %}
 
-            <span class="tf-hero-focus-next-label">
+            <span class="tf-hero-focus-next-label d-block text-uppercase">
               NEXT OUTSTANDING TASK
             </span>
 
-            <strong class="tf-hero-focus-next-title">
+            <strong class="tf-hero-focus-next-title d-block">
               {{ featured_project_next_task.name }}
             </strong>
 
-            <span class="tf-hero-focus-next-date">
+            <span class="tf-hero-focus-next-date d-block">
               Due {{ featured_project_next_task.due_date|date:"j M Y" }}
             </span>
 
           {% elif featured_project_task_count == 0 %}
 
-            <span class="tf-hero-focus-next-label">
+            <span class="tf-hero-focus-next-label d-block text-uppercase">
               GET STARTED
             </span>
 
-            <strong class="tf-hero-focus-next-title">
+            <strong class="tf-hero-focus-next-title d-block">
               No tasks added yet
             </strong>
 
-            <span class="tf-hero-focus-next-date">
+            <span class="tf-hero-focus-next-date d-block">
               Tasks will appear here once they are added
               to this project.
             </span>
 
           {% else %}
 
-            <span class="tf-hero-focus-next-label">
+            <span class="tf-hero-focus-next-label d-block text-uppercase">
               PROJECT PROGRESS
             </span>
 
-            <strong class="tf-hero-focus-next-title">
+            <strong class="tf-hero-focus-next-title d-block">
               All tasks completed
             </strong>
 
-            <span class="tf-hero-focus-next-date">
+            <span class="tf-hero-focus-next-date d-block">
               There are no outstanding tasks.
             </span>
 
@@ -174,7 +174,7 @@
 
         </div>
 
-        <div class="tf-hero-focus-footer">
+        <div class="tf-hero-focus-footer d-flex align-items-center justify-content-between gap-3">
 
           <span>Open project workspace</span>
 
@@ -194,40 +194,40 @@
       <!-- Permission-aware empty workspace state. -->
       <a
         href="{% if can_manage_projects %}{% url 'projects:project_create' %}{% else %}{% url 'projects:project_list' %}{% endif %}"
-        class="tf-hero-focus"
+        class="tf-hero-focus position-relative d-flex flex-column overflow-hidden"
       >
 
-        <div class="tf-hero-focus-header">
-          <span class="tf-hero-focus-label">
+        <div class="tf-hero-focus-header d-flex align-items-center justify-content-between flex-wrap">
+          <span class="tf-hero-focus-label text-uppercase">
             YOUR WORKSPACE
           </span>
         </div>
 
         {% if can_manage_projects %}
 
-          <h2 class="tf-hero-focus-title">
+          <h2 class="tf-hero-focus-title m-0">
             Your next project starts here.
           </h2>
 
-          <p class="tf-hero-focus-summary">
+          <p class="tf-hero-focus-summary m-0">
             Create your first project to organize tasks,
             assign responsibilities and track progress.
           </p>
 
         {% else %}
 
-          <h2 class="tf-hero-focus-title">
+          <h2 class="tf-hero-focus-title m-0">
             No assigned projects yet.
           </h2>
 
-          <p class="tf-hero-focus-summary">
+          <p class="tf-hero-focus-summary m-0">
             Projects will appear here when the Career
             Services team grants you access.
           </p>
 
         {% endif %}
 
-        <div class="tf-hero-focus-footer">
+        <div class="tf-hero-focus-footer d-flex align-items-center justify-content-between gap-3">
 
           {% if can_manage_projects %}
             <span>Create a project</span>
@@ -404,11 +404,11 @@
 
   {% if next_deadline %}
 
-    <article class="tf-next-deadline">
+    <article class="tf-next-deadline d-flex align-items-center justify-content-between flex-wrap gap-4">
 
       <div class="tf-next-deadline-content">
 
-        <p class="tf-next-deadline-eyebrow">
+        <p class="tf-next-deadline-eyebrow text-uppercase">
           NEXT SCHEDULED DEADLINE · {{ next_deadline.type }}
         </p>
 
@@ -416,7 +416,7 @@
           {{ next_deadline.title }}
         </h3>
 
-        <p class="tf-next-deadline-project">
+        <p class="tf-next-deadline-project m-0">
           {{ next_deadline.project.name }}
         </p>
 
@@ -431,21 +431,21 @@
       </div>
 
       <div
-        class="tf-next-deadline-date"
+        class="tf-next-deadline-date d-flex flex-column align-items-center justify-content-center"
         aria-label="Due {{ next_deadline.due_date|date:'F j, Y' }}"
       >
         <span class="tf-next-deadline-day">
           {{ next_deadline.due_date|date:"d" }}
         </span>
 
-        <span class="tf-next-deadline-month">
+        <span class="tf-next-deadline-month fw-bold">
           {{ next_deadline.due_date|date:"M"|upper }}
         </span>
       </div>
 
       <a
         href="{% url 'projects:project_detail' next_deadline.project.pk %}"
-        class="tf-next-deadline-action"
+        class="tf-next-deadline-action d-inline-flex align-items-center justify-content-center fw-bold"
       >
         Open Workspace &rarr;
       </a>
@@ -455,12 +455,12 @@
   {% endif %}
 
 
-  <div class="tf-deadlines-grid">
+  <div class="tf-deadlines-grid d-grid">
 
     <!-- UPCOMING -->
     <div class="home-panel tf-deadlines-panel{% if not upcoming_task_deadlines and not upcoming_project_deadlines %} tf-deadlines-panel--empty{% endif %}">
 
-      <div class="tf-deadlines-panel-heading">
+      <div class="tf-deadlines-panel-heading d-flex align-items-center justify-content-between gap-3">
      <h3>Next 7 Days</h3>
         <span class="tf-deadlines-label">
           {% if upcoming_task_deadlines or upcoming_project_deadlines %}
@@ -474,19 +474,19 @@
 
       {% if upcoming_task_deadlines or upcoming_project_deadlines %}
 
-        <ul class="tf-deadlines-list">
+        <ul class="tf-deadlines-list d-grid p-0 m-0">
 
           {% for task in upcoming_task_deadlines %}
 
             <li class="tf-deadline-item">
 
-              <span class="tf-deadline-type">
+              <span class="tf-deadline-type d-block text-uppercase">
                 Task
               </span>
 
               <a
                 href="{% url 'projects:project_detail' task.project.pk %}"
-                class="tf-deadline-title"
+                class="tf-deadline-title d-inline-block fw-bold"
               >
                 {{ task.name }}
               </a>
@@ -495,7 +495,7 @@
                 {{ task.project.name }}
               </p>
 
-              <div class="tf-deadline-meta">
+              <div class="tf-deadline-meta d-flex flex-wrap">
                 <span>
                   Due {{ task.due_date|date:"M j, Y" }}
                 </span>
@@ -513,18 +513,18 @@
 
             <li class="tf-deadline-item">
 
-              <span class="tf-deadline-type">
+              <span class="tf-deadline-type d-block text-uppercase">
                 Project
               </span>
 
               <a
                 href="{% url 'projects:project_detail' project.pk %}"
-                class="tf-deadline-title"
+                class="tf-deadline-title d-inline-block fw-bold"
               >
                 {{ project.name }}
               </a>
 
-              <div class="tf-deadline-meta">
+              <div class="tf-deadline-meta d-flex flex-wrap">
                 <span>
                   Due {{ project.deadline|date:"M j, Y" }}
                 </span>
@@ -557,7 +557,7 @@
     <!-- OVERDUE -->
     <div class="home-panel tf-deadlines-panel{% if not overdue_tasks and not overdue_projects %} tf-deadlines-panel--empty{% endif %}">
 
-      <div class="tf-deadlines-panel-heading">
+      <div class="tf-deadlines-panel-heading d-flex align-items-center justify-content-between gap-3">
         <h3>Needs Attention</h3>
         <span class="tf-deadlines-label{% if overdue_tasks or overdue_projects %} tf-deadlines-label--overdue{% else %} tf-deadlines-label--clear{% endif %}">
           {% if overdue_tasks or overdue_projects %}
@@ -571,19 +571,19 @@
 
       {% if overdue_tasks or overdue_projects %}
 
-        <ul class="tf-deadlines-list">
+        <ul class="tf-deadlines-list d-grid p-0 m-0">
 
           {% for task in overdue_tasks %}
 
             <li class="tf-deadline-item">
 
-              <span class="tf-deadline-type">
+              <span class="tf-deadline-type d-block text-uppercase">
                 Overdue Task
               </span>
 
               <a
                 href="{% url 'projects:project_detail' task.project.pk %}"
-                class="tf-deadline-title"
+                class="tf-deadline-title d-inline-block fw-bold"
               >
                 {{ task.name }}
               </a>
@@ -592,7 +592,7 @@
                 {{ task.project.name }}
               </p>
 
-              <div class="tf-deadline-meta">
+              <div class="tf-deadline-meta d-flex flex-wrap">
                 <span>
                   Due {{ task.due_date|date:"M j, Y" }}
                 </span>
@@ -610,18 +610,18 @@
 
             <li class="tf-deadline-item">
 
-              <span class="tf-deadline-type">
+              <span class="tf-deadline-type d-block text-uppercase">
                 Overdue Project
               </span>
 
               <a
                 href="{% url 'projects:project_detail' project.pk %}"
-                class="tf-deadline-title"
+                class="tf-deadline-title d-inline-block fw-bold"
               >
                 {{ project.name }}
               </a>
 
-              <div class="tf-deadline-meta">
+              <div class="tf-deadline-meta d-flex flex-wrap">
                 <span>
                   Due {{ project.deadline|date:"M j, Y" }}
                 </span>

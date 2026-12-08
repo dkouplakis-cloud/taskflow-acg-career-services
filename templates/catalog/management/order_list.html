@@ -6,7 +6,7 @@
 
 {% block order_content %}
 
-<header class="ao-hero">
+<header class="ao-hero d-flex align-items-end justify-content-between flex-wrap">
     <div>
         <p class="ao-eyebrow">COMMERCE / ORDER OPERATIONS</p>
         <h1>Order Management</h1>
@@ -16,13 +16,13 @@
         </p>
     </div>
 
-    <a class="ao-button ao-button-secondary"
+    <a class="ao-button ao-button-secondary d-inline-flex align-items-center fw-bold text-center"
        href="{% url 'catalog_management:dashboard' %}">
         Administration Overview
     </a>
 </header>
 
-<section class="ao-stat-grid" aria-label="Order statistics">
+<section class="ao-stat-grid d-grid" aria-label="Order statistics">
 
     <article class="ad-stat-card">
         <span class="ad-stat-label">Total Orders</span>
@@ -68,7 +68,7 @@
 
 <section class="ao-panel" aria-labelledby="order-filters-heading">
 
-    <div class="ao-panel-heading">
+    <div class="ao-panel-heading d-flex align-items-start justify-content-between flex-wrap">
         <div>
             <h2 id="order-filters-heading">Find customer orders</h2>
             <p>Search and refine the order records below.</p>
@@ -84,7 +84,7 @@
     <form method="get"
           action="{% url 'catalog_management:order_list' %}">
 
-        <div class="ao-filter-grid">
+        <div class="ao-filter-grid d-grid">
             {% for field in filter_form.visible_fields %}
                 <div class="ao-field">
                     {{ field.label_tag }}
@@ -95,12 +95,12 @@
 
         <div class="ao-form-actions">
             <button type="submit"
-                    class="ao-button ao-button-primary">
+                    class="ao-button ao-button-primary d-inline-flex align-items-center fw-bold text-center">
                 Apply Filters
             </button>
 
             <a href="{% url 'catalog_management:order_list' %}"
-               class="ao-button ao-button-secondary">
+               class="ao-button ao-button-secondary d-inline-flex align-items-center fw-bold text-center">
                 Reset Filters
             </a>
         </div>
@@ -111,7 +111,7 @@
 
 <section class="ao-panel" aria-labelledby="customer-orders-heading">
 
-    <div class="ao-panel-heading">
+    <div class="ao-panel-heading d-flex align-items-start justify-content-between flex-wrap">
         <div>
             <h2 id="customer-orders-heading">Customer Orders</h2>
 
@@ -126,18 +126,18 @@
 
     {% if filter_error %}
 
-        <div class="ao-empty">
+        <div class="ao-empty text-center">
             Review the filters to display order records.
         </div>
 
     {% elif page_obj.object_list %}
 
-        <div class="ao-table-region ao-desktop-orders"
+        <div class="ao-table-region ao-desktop-orders mw-100"
              role="region"
              aria-label="Customer order results"
              tabindex="0">
 
-            <table class="ao-table">
+            <table class="ao-table w-100">
                 <caption class="visually-hidden">
                     Customer order management results
                 </caption>
@@ -162,7 +162,7 @@
                                    href="{% url 'catalog_management:order_detail' order.pk %}">
                                     #{{ order.pk }}
                                 </a>
-                                <time class="ao-secondary"
+                                <time class="ao-secondary d-block fw-normal"
                                       datetime="{{ order.created_at|date:'c' }}">
                                     {{ order.created_at|date:"M j, Y" }}
                                 </time>
@@ -175,46 +175,46 @@
                                     </strong>
 
                                     {% if full_name and full_name != order.user.username %}
-                                        <span class="ao-secondary">
+                                        <span class="ao-secondary d-block fw-normal">
                                             {{ order.user.username }}
                                         </span>
                                     {% endif %}
                                 {% endwith %}
                             </td>
 
-                            <td class="ao-money">
+                            <td class="ao-money text-nowrap">
                                 &euro;{{ order.total_amount|floatformat:2 }}
                             </td>
 
                             <td>
-                                <span class="ao-status"
+                                <span class="ao-status d-inline-block mw-100 text-wrap"
                                       data-state="{{ order.status }}">
                                     {{ order.get_status_display }}
                                 </span>
                             </td>
 
                             <td>
-                                <span class="ao-status"
+                                <span class="ao-status d-inline-block mw-100 text-wrap"
                                       data-state="{{ order.payment_status }}">
                                     {{ order.get_payment_status_display }}
                                 </span>
-                                <span class="ao-secondary">
+                                <span class="ao-secondary d-block fw-normal">
                                     {{ order.get_payment_method_display }}
                                 </span>
                             </td>
 
                             <td>
-                                <span class="ao-status"
+                                <span class="ao-status d-inline-block mw-100 text-wrap"
                                       data-state="{{ order.delivery_status }}">
                                     {{ order.get_delivery_status_display }}
                                 </span>
-                                <span class="ao-secondary">
+                                <span class="ao-secondary d-block fw-normal">
                                     {{ order.get_delivery_method_display }}
                                 </span>
                             </td>
 
                             <td>
-                                <a class="ao-button ao-button-secondary"
+                                <a class="ao-button ao-button-secondary d-inline-flex align-items-center fw-bold text-center"
                                    href="{% url 'catalog_management:order_detail' order.pk %}"
                                    aria-label="Manage order {{ order.pk }}">
                                     Manage
@@ -235,11 +235,11 @@
             {% for order in page_obj %}
 
                 <article
-                    class="ao-order-card"
+                    class="ao-order-card d-flex flex-column"
                     aria-labelledby="mobile-order-{{ order.pk }}"
                 >
 
-                    <header class="ao-order-card__header">
+                    <header class="ao-order-card__header d-flex align-items-start justify-content-between flex-wrap">
 
                         <div class="ao-order-card__identity">
 
@@ -249,7 +249,7 @@
 
                             <time
                                 datetime="{{ order.created_at|date:'c' }}"
-                                class="ao-secondary"
+                                class="ao-secondary d-block fw-normal"
                             >
                                 {{ order.created_at|date:"M j, Y" }}
                             </time>
@@ -258,11 +258,11 @@
 
                         <div class="ao-order-card__financial">
 
-                            <span class="ao-order-card__label">
+                            <span class="ao-order-card__label d-block">
                                 Order total
                             </span>
 
-                            <strong class="ao-order-card__amount">
+                            <strong class="ao-order-card__amount d-block">
                                 &euro;{{ order.total_amount|floatformat:2 }}
                             </strong>
 
@@ -272,7 +272,7 @@
 
                     <div class="ao-order-card__customer">
 
-                        <span class="ao-order-card__label">
+                        <span class="ao-order-card__label d-block">
                             Customer
                         </span>
 
@@ -284,7 +284,7 @@
 
                             {% if full_name and full_name != order.user.username %}
 
-                                <span class="ao-secondary">
+                                <span class="ao-secondary d-block fw-normal">
                                     {{ order.user.username }}
                                 </span>
 
@@ -303,7 +303,7 @@
                             <dd>
 
                                 <span
-                                    class="ao-status"
+                                    class="ao-status d-inline-block mw-100 text-wrap"
                                     data-state="{{ order.status }}"
                                 >
                                     {{ order.get_status_display }}
@@ -320,7 +320,7 @@
                             <dd>
 
                                 <span
-                                    class="ao-status"
+                                    class="ao-status d-inline-block mw-100 text-wrap"
                                     data-state="{{ order.payment_status }}"
                                 >
                                     {{ order.get_payment_status_display }}
@@ -328,7 +328,7 @@
 
                                 {% if order.payment_method != "not_recorded" %}
 
-                                    <span class="ao-secondary">
+                                    <span class="ao-secondary d-block fw-normal">
                                         {{ order.get_payment_method_display }}
                                     </span>
 
@@ -345,7 +345,7 @@
                             <dd>
 
                                 <span
-                                    class="ao-status"
+                                    class="ao-status d-inline-block mw-100 text-wrap"
                                     data-state="{{ order.delivery_status }}"
                                 >
                                     {{ order.get_delivery_status_display }}
@@ -353,7 +353,7 @@
 
                                 {% if order.delivery_method != "not_recorded" %}
 
-                                    <span class="ao-secondary">
+                                    <span class="ao-secondary d-block fw-normal">
                                         {{ order.get_delivery_method_display }}
                                     </span>
 
@@ -368,7 +368,7 @@
                     <footer class="ao-order-card__footer">
 
                         <a
-                            class="ao-button ao-button-secondary ao-order-card__action"
+                            class="ao-button ao-button-secondary ao-order-card__action d-inline-flex align-items-center fw-bold text-center w-100"
                             href="{% url 'catalog_management:order_detail' order.pk %}"
                             aria-label="View details for order {{ order.pk }}"
                         >
@@ -384,7 +384,7 @@
 
         </div>
 
-        <nav class="ao-pagination" aria-label="Order results pages">
+        <nav class="ao-pagination d-flex align-items-center justify-content-between flex-wrap" aria-label="Order results pages">
 
             <span>
                 Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }}
@@ -394,7 +394,7 @@
             <div class="ao-pagination-links">
 
                 {% if previous_url %}
-                    <a class="ao-button ao-button-secondary"
+                    <a class="ao-button ao-button-secondary d-inline-flex align-items-center fw-bold text-center"
                        href="{{ previous_url }}">
                         Previous
                     </a>
@@ -406,7 +406,7 @@
                 </span>
 
                 {% if next_url %}
-                    <a class="ao-button ao-button-secondary"
+                    <a class="ao-button ao-button-secondary d-inline-flex align-items-center fw-bold text-center"
                        href="{{ next_url }}">
                         Next
                     </a>
@@ -418,7 +418,7 @@
 
     {% else %}
 
-        <div class="ao-empty">
+        <div class="ao-empty text-center">
             <h3>No matching orders</h3>
             <p>Try changing or clearing the search filters.</p>
         </div>

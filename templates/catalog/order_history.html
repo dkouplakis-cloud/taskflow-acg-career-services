@@ -13,10 +13,10 @@
 
 {% block content %}
 
-<section class="tf-order" aria-labelledby="order-history-title">
+<section class="tf-order position-relative" aria-labelledby="order-history-title">
     <div class="container">
 
-        <nav class="tf-order__breadcrumb"
+        <nav class="tf-order__breadcrumb d-flex align-items-center flex-wrap"
              aria-label="Breadcrumb">
 
             <a href="{% url 'catalog:list' %}">
@@ -29,16 +29,16 @@
 
         </nav>
 
-        <header class="tf-history__header">
+        <header class="tf-history__header d-flex align-items-end justify-content-between flex-wrap">
 
             <div class="tf-history__introduction">
 
-                <span class="tf-order__eyebrow">
+                <span class="tf-order__eyebrow d-block">
                     ACG CAREER SERVICES
                 </span>
 
                 <h1 id="order-history-title"
-                    class="tf-order__title">
+                    class="tf-order__title m-0">
                     My Orders
                 </h1>
 
@@ -50,36 +50,36 @@
             </div>
 
             <a href="{% url 'catalog:list' %}"
-               class="tf-history__browse">
+               class="tf-history__browse d-inline-flex align-items-center justify-content-center fw-bold">
                 Explore Career Services
                 <span aria-hidden="true">&rarr;</span>
             </a>
 
         </header>
 
-        <div class="tf-history__toolbar">
+        <div class="tf-history__toolbar d-flex align-items-center justify-content-between flex-wrap">
 
             <h2>Your order history</h2>
 
-            <span class="tf-order__reference">
+            <span class="tf-order__reference d-inline-flex align-items-center justify-content-center">
                 {{ orders|length }}
                 order{{ orders|length|pluralize }} recorded
             </span>
 
         </div>
 
-        <div class="tf-history__orders">
+        <div class="tf-history__orders d-grid">
 
             {% for order in orders %}
 
-                <article class="tf-order__card tf-history__card"
+                <article class="tf-order__card tf-history__card overflow-hidden"
                          aria-labelledby="order-heading-{{ order.pk }}">
 
-                    <header class="tf-history__card-header">
+                    <header class="tf-history__card-header d-flex align-items-start justify-content-between flex-wrap">
 
                         <div class="tf-history__identity">
 
-                            <span class="tf-order__section-label">
+                            <span class="tf-order__section-label d-block">
                                 ORDER REFERENCE
                             </span>
 
@@ -93,7 +93,7 @@
 
                         </div>
 
-                        <div class="tf-history__financial">
+                        <div class="tf-history__financial d-flex flex-column">
 
                             <span class="tf-order__detail-label">
                                 Order Total
@@ -107,7 +107,7 @@
                                 {% endif %}
                             </strong>
 
-                            <div class="tf-order__detail">
+                            <div class="tf-order__detail d-flex flex-column">
 
                                 <strong class="tf-order__state{% if order.status == 'cancelled' %} tf-order__state--danger{% else %} tf-order__state--success{% endif %}">
 
@@ -125,7 +125,7 @@
 
                     </header>
 
-                    <div class="tf-order__details-grid tf-history__metadata">
+                    <div class="tf-order__details-grid tf-history__metadata d-grid">
 
                         {% include "catalog/_order_payment_delivery.html" with order=order only %}
 
@@ -135,9 +135,9 @@
 
                     <details class="tf-history__services">
 
-                        <summary class="tf-history__services-summary">
+                        <summary class="tf-history__services-summary d-flex align-items-center">
 
-                            <span class="tf-history__services-icon"
+                            <span class="tf-history__services-icon d-flex align-items-center justify-content-center flex-shrink-0"
                                   aria-hidden="true">
 
                                 <svg width="22" height="22"
@@ -158,7 +158,7 @@
 
                             </span>
 
-                            <span class="tf-history__services-label">
+                            <span class="tf-history__services-label d-flex">
 
                                 <strong>Ordered Services</strong>
 
@@ -169,7 +169,7 @@
 
                             </span>
 
-                            <span class="tf-history__chevron"
+                            <span class="tf-history__chevron flex-shrink-0"
                                   aria-hidden="true"></span>
 
                         </summary>
@@ -178,7 +178,7 @@
 
                             {% for line in order.items.all %}
 
-                                <div class="tf-order__item">
+                                <div class="tf-order__item d-flex justify-content-between align-items-start">
 
                                     <div class="tf-order__item-info">
 
@@ -186,7 +186,7 @@
                                             {{ line.item_name }}
                                         </h4>
 
-                                        <p class="tf-order__item-quantity">
+                                        <p class="tf-order__item-quantity m-0">
                                             Quantity:
                                             <strong>{{ line.quantity }}</strong>
                                         </p>
@@ -200,7 +200,7 @@
 
                                     </div>
 
-                                    <div class="tf-order__item-pricing">
+                                    <div class="tf-order__item-pricing d-flex flex-column flex-shrink-0">
 
                                         <strong class="tf-order__subtotal">
                                             {% if line.subtotal == 0 %}
@@ -226,14 +226,14 @@
 
                     </details>
 
-                    <footer class="tf-history__card-footer">
+                    <footer class="tf-history__card-footer d-flex justify-content-between flex-wrap">
 
                         <span class="tf-history__simulation">
                             Simulated transaction
                         </span>
 
                         <a href="{% url 'catalog:order_confirmation' order.pk %}"
-                           class="btn btn-primary tf-history__details-link"
+                           class="btn btn-primary tf-history__details-link align-items-center justify-content-center"
                            aria-label="View details for order {{ order.pk }}">
 
                             View Order Details
@@ -247,7 +247,7 @@
 
             {% empty %}
 
-                <section class="tf-order__card tf-history__empty"
+                <section class="tf-order__card tf-history__empty overflow-hidden text-center"
                          aria-labelledby="empty-orders-title">
 
                     <h3 id="empty-orders-title">

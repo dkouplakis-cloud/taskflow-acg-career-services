@@ -34,11 +34,11 @@
 
     <!-- Server-rendered monthly calendar -->
     <section
-        class="schedule-calendar"
+        class="schedule-calendar overflow-hidden"
         aria-labelledby="schedule-calendar-heading"
     >
         
-        <header class="schedule-calendar-header">
+        <header class="schedule-calendar-header d-flex justify-content-between flex-wrap gap-3">
 
             <!-- Display the month selected by the user. -->
             <h2 id="schedule-calendar-heading">
@@ -47,7 +47,7 @@
 
             <!-- Accessible, server-driven calendar navigation. -->
             <nav
-                class="schedule-calendar-navigation"
+                class="schedule-calendar-navigation d-flex align-items-center flex-wrap"
                 aria-label="Calendar month navigation"
             >
 
@@ -85,7 +85,7 @@
 
         <!-- Monday-first weekday headings -->
         <div
-            class="schedule-calendar-weekdays"
+            class="schedule-calendar-weekdays d-grid"
             aria-hidden="true"
         >
             <span>Mon</span>
@@ -98,7 +98,7 @@
         </div>
 
         <!-- Monthly calendar with tasks grouped by due date. -->
-        <ol class="schedule-calendar-grid">
+        <ol class="schedule-calendar-grid d-grid m-0 p-0">
             {% for week in calendar_task_weeks %}
                 {% for cell in week %}
                     <li
@@ -125,7 +125,7 @@
                         <!-- Display authorized tasks due on this date. -->
                         {% if cell.tasks %}
                             <ul
-                                class="schedule-calendar-day-tasks"
+                                class="schedule-calendar-day-tasks d-grid p-0"
                                 aria-label="Tasks due on this date"
                             >
                                 {% for task in cell.tasks %}
@@ -152,7 +152,7 @@
 
         {% if scheduled_tasks %}
 
-            <ul class="schedule-task-list">
+            <ul class="schedule-task-list d-grid m-0 p-0">
                 {% for task in scheduled_tasks %}
                     <li class="schedule-task-item">
                         <article>
@@ -187,7 +187,7 @@
         {% else %}
 
             <!-- Displayed when no accessible tasks exist. -->
-            <div class="schedule-empty-state">
+            <div class="schedule-empty-state text-center">
                 <h3>No scheduled tasks yet</h3>
 
                 <p>

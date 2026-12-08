@@ -18,13 +18,13 @@
 
 {% block content %}
 
-<section class="tf-cart" aria-labelledby="cart-title">
+<section class="tf-cart position-relative" aria-labelledby="cart-title">
 
     <div class="container">
 
         <!-- Breadcrumb navigation -->
         <nav
-            class="tf-cart__breadcrumb"
+            class="tf-cart__breadcrumb d-flex align-items-center flex-wrap"
             aria-label="Breadcrumb"
         >
             <a href="{% url 'catalog:list' %}">
@@ -45,7 +45,7 @@
                 ACG CAREER SERVICES
             </div>
 
-            <h1 id="cart-title" class="tf-cart__title">
+            <h1 id="cart-title" class="tf-cart__title m-0">
                 My Cart
             </h1>
 
@@ -59,18 +59,18 @@
         {% if cart_lines or missing_item_ids %}
 
             <!-- Populated shopping cart -->
-            <div class="tf-cart__layout">
+            <div class="tf-cart__layout d-grid">
 
                 <!-- Cart items -->
                 <div class="tf-cart__items">
 
-                    <div class="tf-cart__items-heading">
+                    <div class="tf-cart__items-heading d-flex align-items-center justify-content-between flex-wrap">
 
                         <h2>
                             Selected opportunities
                         </h2>
 
-                        <span class="tf-cart__count">
+                        <span class="tf-cart__count fw-bold">
                             {{ total_quantity }}
                             item{{ total_quantity|pluralize }}
                         </span>
@@ -79,10 +79,10 @@
 
                     {% for line in cart_lines %}
 
-                        <article class="tf-cart__item">
+                        <article class="tf-cart__item d-grid">
 
                             <!-- Service image -->
-                            <div class="tf-cart__item-media">
+                            <div class="tf-cart__item-media overflow-hidden w-100">
 
                                 {% if line.item.image %}
 
@@ -90,12 +90,12 @@
                                         src="{{ line.item.image.url }}"
                                         alt=""
                                         loading="lazy"
-                                        class="tf-cart__item-image"
+                                        class="tf-cart__item-image d-block w-100 h-100"
                                     >
 
                                 {% else %}
 
-                                    <div class="tf-cart__item-placeholder">
+                                    <div class="tf-cart__item-placeholder d-flex align-items-center justify-content-center w-100 h-100 fw-bold text-center">
                                         Career Services
                                     </div>
 
@@ -104,9 +104,9 @@
                             </div>
 
                             <!-- Service information -->
-                            <div class="tf-cart__item-content">
+                            <div class="tf-cart__item-content d-flex flex-column">
 
-                                <span class="tf-cart__item-category">
+                                <span class="tf-cart__item-category fw-bold">
                                     {{ line.item.category.name }}
                                 </span>
 
@@ -128,7 +128,7 @@
 
                                 </h3>
 
-                                <p class="tf-cart__item-meta">
+                                <p class="tf-cart__item-meta d-flex flex-wrap">
                                     {{ line.item.get_delivery_format_display }}
 
                                     {% if line.item.duration_minutes %}
@@ -137,7 +137,7 @@
                                     {% endif %}
                                 </p>
 
-                                <div class="tf-cart__item-bottom">
+                                <div class="tf-cart__item-bottom d-flex justify-content-between flex-wrap">
 
                                     {% if line.can_checkout %}
 
@@ -145,13 +145,13 @@
                                     <form
                                         method="post"
                                         action="{% url 'catalog:update_cart_quantity' slug=line.item.slug %}"
-                                        class="tf-cart__item-quantity tf-cart__quantity-form"
+                                        class="tf-cart__item-quantity tf-cart__quantity-form d-flex align-items-center m-0"
                                     >
                                         {% csrf_token %}
 
                                         <label
                                             for="cart-quantity-{{ line.item.pk }}"
-                                            class="tf-cart__quantity-label"
+                                            class="tf-cart__quantity-label m-0"
                                         >
                                             Quantity
                                         </label>
@@ -175,7 +175,7 @@
 
                                         <button
                                             type="submit"
-                                            class="btn btn-outline-primary btn-sm tf-cart__quantity-button"
+                                            class="btn btn-outline-primary btn-sm tf-cart__quantity-button align-items-center justify-content-center fw-bold"
                                         >
                                             Update
                                         </button>
@@ -184,14 +184,14 @@
                                     {% else %}
 
                                         <!-- Read-only quantity for unavailable services -->
-                                        <div class="tf-cart__item-quantity">
+                                        <div class="tf-cart__item-quantity d-flex align-items-center">
                                             <span>Quantity</span>
                                             <strong>{{ line.quantity }}</strong>
                                         </div>
 
                                     {% endif %}
 
-                                    <div class="tf-cart__item-pricing">
+                                    <div class="tf-cart__item-pricing d-flex flex-column">
 
                                         <span class="tf-cart__unit-price">
                                             {% if line.item.price == 0 %}
@@ -218,13 +218,13 @@
                                 <form
                                     method="post"
                                     action="{% url 'catalog:remove_from_cart' slug=line.item.slug %}"
-                                    class="tf-cart__remove-form"
+                                    class="tf-cart__remove-form d-flex justify-content-start"
                                 >
                                     {% csrf_token %}
 
                                     <button
                                         type="submit"
-                                        class="tf-cart__remove-button"
+                                        class="tf-cart__remove-button d-inline-flex align-items-center justify-content-center fw-bold"
                                         aria-label="Remove {{ line.item.name }} from cart"
                                     >
                                         Remove from cart
@@ -239,11 +239,11 @@
 
                     {% for item_id in missing_item_ids %}
 
-                        <article class="tf-cart__item tf-cart__item--missing">
+                        <article class="tf-cart__item tf-cart__item--missing d-grid">
 
                             <div class="tf-cart__item-details">
 
-                                <span class="tf-cart__item-category">
+                                <span class="tf-cart__item-category fw-bold">
                                     Removed from catalogue
                                 </span>
 
@@ -278,7 +278,7 @@
 
                     <a
                         href="{% url 'catalog:list' %}"
-                        class="tf-cart__continue-link"
+                        class="tf-cart__continue-link align-items-center fw-bold"
                     >
                         Explore more career services
                     </a>
@@ -291,11 +291,11 @@
                     aria-labelledby="cart-summary-title"
                 >
 
-                    <div class="tf-cart__summary-card">
+                    <div class="tf-cart__summary-card overflow-hidden">
 
                         <div class="tf-cart__summary-header">
 
-                            <span class="tf-cart__summary-eyebrow">
+                            <span class="tf-cart__summary-eyebrow d-block">
                                 YOUR SELECTION
                             </span>
 
@@ -311,7 +311,7 @@
 
                         <div class="tf-cart__summary-body">
 
-                            <div class="tf-cart__summary-row">
+                            <div class="tf-cart__summary-row d-flex justify-content-between">
 
                                 <span>
                                     Total items
@@ -323,7 +323,7 @@
 
                             </div>
 
-                            <div class="tf-cart__summary-row tf-cart__summary-total">
+                            <div class="tf-cart__summary-row tf-cart__summary-total d-flex justify-content-between">
 
                                 <span>
                                     Total
@@ -374,7 +374,7 @@
                             <form
                                 method="get"
                                 action="{% url 'catalog:checkout' %}"
-                                class="tf-cart__checkout-form"
+                                class="tf-cart__checkout-form w-100"
                             >
 
                                 <button
@@ -405,10 +405,10 @@
         {% else %}
 
             <!-- Empty cart -->
-            <div class="tf-cart__empty">
+            <div class="tf-cart__empty text-center">
 
                 <div
-                    class="tf-cart__empty-icon"
+                    class="tf-cart__empty-icon d-flex align-items-center justify-content-center"
                     aria-hidden="true"
                 >
                     <span>0</span>
@@ -426,7 +426,7 @@
 
                 <a
                     href="{% url 'catalog:list' %}"
-                    class="btn btn-primary tf-cart__empty-button"
+                    class="btn btn-primary tf-cart__empty-button align-items-center justify-content-center fw-bold"
                 >
                     Explore Career Services
                 </a>

@@ -69,9 +69,6 @@
    --------------------------------------------------------- */
 
 .tf-rating .tf-rating__summary {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
     gap: 20px;
 
     padding: 20px;
@@ -83,16 +80,10 @@
 }
 
 .tf-rating .tf-rating__average-group {
-    display: flex;
-    align-items: center;
     gap: 9px;
 }
 
 .tf-rating .tf-rating__summary-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 
     width: 46px;
     height: 46px;
@@ -202,17 +193,7 @@
    --------------------------------------------------------- */
 
 .tf-rating .tf-rating__options {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
     gap: 10px;
-}
-
-.tf-rating .tf-rating__option {
-    position: relative;
-
-    flex-shrink: 0;
 }
 
 
@@ -233,14 +214,10 @@
 }
 
 .tf-rating .tf-rating__star {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
 
     width: 56px;
     height: 56px;
 
-    margin: 0;
 
     color: var(--rating-star-empty);
     background: transparent;
@@ -342,7 +319,6 @@
 
     font-size: 0.95rem;
     font-weight: 650;
-    text-align: center;
 }
 
 .tf-rating .tf-rating__saved {
@@ -352,16 +328,9 @@
 
     font-size: 0.84rem;
     line-height: 1.6;
-    text-align: center;
-}
-
-.tf-rating .tf-rating__actions {
-    display: flex;
-    justify-content: center;
 }
 
 .tf-rating .tf-rating__submit {
-    width: 100%;
     max-width: 320px;
     min-height: 46px;
 
@@ -401,7 +370,6 @@
 
     font-size: 0.87rem;
     line-height: 1.6;
-    text-align: center;
 
     overflow-wrap: anywhere;
 }
@@ -434,9 +402,6 @@
    --------------------------------------------------------- */
 
 .tf-rating .tf-rating__guest {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
     gap: 14px;
 
     margin-top: 20px;
@@ -448,10 +413,6 @@
 }
 
 .tf-rating .tf-rating__guest-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 
     width: 42px;
     height: 42px;

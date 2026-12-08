@@ -24,7 +24,6 @@
 /* Two-column dashboard layout */
 
 .home-page .tf-deadlines-grid {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   align-items: start;
@@ -44,10 +43,6 @@
 /* Panel headings */
 
 .home-page .tf-deadlines-panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
   margin-bottom: 1.25rem;
 }
 
@@ -92,10 +87,7 @@
 /* Deadline entries */
 
 .home-page .tf-deadlines-list {
-  display: grid;
   gap: 0.75rem;
-  padding: 0;
-  margin: 0;
   list-style: none;
 }
 
@@ -115,20 +107,16 @@
 }
 
 .home-page .tf-deadline-type {
-  display: block;
   margin-bottom: 0.45rem;
   color: var(--muted);
   font-size: 0.7rem;
   font-weight: 750;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 
 .home-page .tf-deadline-title {
-  display: inline-block;
   color: var(--text);
   font-size: 1rem;
-  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -143,8 +131,6 @@
 }
 
 .home-page .tf-deadline-meta {
-  display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem 1rem;
   margin-top: 0.8rem;
   color: var(--muted);
@@ -222,11 +208,6 @@
    ========================================== */
 
 .home-page .tf-next-deadline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.5rem;
   margin-bottom: 1.25rem;
   padding: 1.5rem 1.75rem;
   background: var(--surface);
@@ -247,7 +228,6 @@
   font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .home-page .tf-next-deadline-title {
@@ -259,7 +239,6 @@
 }
 
 .home-page .tf-next-deadline-project {
-  margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -271,10 +250,6 @@
 }
 
 .home-page .tf-next-deadline-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   min-width: 82px;
   padding: 0.8rem 1rem;
   background: var(--background);
@@ -293,20 +268,15 @@
   margin-top: 0.3rem;
   color: var(--muted);
   font-size: 0.75rem;
-  font-weight: 700;
   letter-spacing: 0.1em;
 }
 
 .home-page .tf-next-deadline-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   padding: 0.7rem 1rem;
   border-radius: 10px;
   background: var(--primary);
   color: #ffffff;
   font-size: 0.85rem;
-  font-weight: 700;
   transition: opacity 180ms ease;
 }
 
@@ -511,13 +481,9 @@
    ========================================== */
 
 .home-page .tf-hero-focus {
-  position: relative;
-  display: flex;
-  flex-direction: column;
   gap: 1.25rem;
   min-width: 0;
   padding: clamp(1.35rem, 2.5vw, 2rem);
-  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 22px;
   background: var(--surface);
@@ -558,10 +524,6 @@
 }
 
 .home-page .tf-hero-focus-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -570,12 +532,9 @@
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .home-page .tf-hero-focus-status {
-  display: inline-flex;
-  align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
@@ -592,7 +551,6 @@
 }
 
 .home-page .tf-hero-focus-title {
-  margin: 0;
   color: var(--text);
   font-size: clamp(1.25rem, 2vw, 1.6rem);
   font-weight: 800;
@@ -602,14 +560,10 @@
 }
 
 .home-page .tf-hero-focus-progress {
-  display: grid;
   gap: 0.65rem;
 }
 
 .home-page .tf-hero-focus-progress-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   gap: 0.75rem;
   color: var(--muted);
   font-size: 0.82rem;
@@ -621,10 +575,7 @@
 }
 
 .home-page .tf-hero-focus-bar {
-  display: block;
-  width: 100%;
   height: 9px;
-  overflow: hidden;
   border: 0;
   border-radius: 999px;
   appearance: none;
@@ -647,7 +598,6 @@
 }
 
 .home-page .tf-hero-focus-summary {
-  margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
 }
@@ -660,17 +610,14 @@
 }
 
 .home-page .tf-hero-focus-next-label {
-  display: block;
   margin-bottom: 0.4rem;
   color: var(--muted);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .home-page .tf-hero-focus-next-title {
-  display: block;
   color: var(--text);
   font-size: 0.92rem;
   font-weight: 750;
@@ -679,17 +626,12 @@
 }
 
 .home-page .tf-hero-focus-next-date {
-  display: block;
   margin-top: 0.4rem;
   color: var(--muted);
   font-size: 0.78rem;
 }
 
 .home-page .tf-hero-focus-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--border);
   color: var(--text);

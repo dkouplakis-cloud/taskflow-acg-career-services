@@ -31,11 +31,11 @@
     </div>
 
     <!-- Public aggregate rating statistics -->
-    <div class="tf-rating__summary">
+    <div class="tf-rating__summary d-flex align-items-center flex-wrap">
 
-        <div class="tf-rating__average-group">
+        <div class="tf-rating__average-group d-flex align-items-center">
 
-            <span class="tf-rating__summary-icon">
+            <span class="tf-rating__summary-icon d-inline-flex align-items-center justify-content-center flex-shrink-0">
                 {% include "profiles/_icon.html" with name="star" only %}
             </span>
 
@@ -99,11 +99,11 @@
                         Select your rating from one to five stars
                     </legend>
 
-                    <div class="tf-rating__options">
+                    <div class="tf-rating__options d-flex align-items-center justify-content-center flex-wrap">
 
                         {% for value, label in rating_choices %}
 
-                            <div class="tf-rating__option">
+                            <div class="tf-rating__option position-relative flex-shrink-0">
 
                                 <input
                                     type="radio"
@@ -117,7 +117,7 @@
 
                                 <label
                                     for="catalog-rating-{{ value }}"
-                                    class="tf-rating__star"
+                                    class="tf-rating__star d-inline-flex align-items-center justify-content-center m-0"
                                 >
                                     {% include "profiles/_icon.html" with name="star" only %}
 
@@ -138,7 +138,7 @@
 
                 <!-- Current rating selection -->
                 <p
-                    class="tf-rating__selection"
+                    class="tf-rating__selection text-center"
                     data-rating-selection
                 >
                     {% if user_rating_score %}
@@ -150,7 +150,7 @@
 
                 <!-- Previously persisted personal rating -->
                 <p
-                    class="tf-rating__saved"
+                    class="tf-rating__saved text-center"
                     data-rating-saved
                 >
                     {% if user_rating_score %}
@@ -160,11 +160,11 @@
                     {% endif %}
                 </p>
 
-                <div class="tf-rating__actions">
+                <div class="tf-rating__actions d-flex justify-content-center">
 
                     <button
                         type="submit"
-                        class="btn btn-primary tf-rating__submit"
+                        class="btn btn-primary tf-rating__submit w-100"
                         data-rating-submit
                     >
                         {% if user_rating_score %}
@@ -178,7 +178,7 @@
 
                 <!-- Accessible asynchronous request feedback -->
                 <p
-                    class="tf-rating__feedback"
+                    class="tf-rating__feedback text-center"
                     data-rating-feedback
                     role="status"
                     aria-live="polite"
@@ -192,9 +192,9 @@
     {% else %}
 
         <!-- Authentication prompt for public visitors -->
-        <div class="tf-rating__guest">
+        <div class="tf-rating__guest d-flex align-items-start flex-wrap">
 
-            <div class="tf-rating__guest-icon">
+            <div class="tf-rating__guest-icon d-inline-flex align-items-center justify-content-center flex-shrink-0">
                 {% include "profiles/_icon.html" with name="profile" only %}
             </div>
 

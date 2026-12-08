@@ -51,7 +51,7 @@
 
     <div>
 
-      <p class="tf-profile-eyebrow">
+      <p class="tf-profile-eyebrow text-uppercase">
         Personal Account
       </p>
 
@@ -68,16 +68,16 @@
 
     <a
       href="{% url 'profile:detail' %}"
-      class="tf-profile-button tf-profile-button--secondary"
+      class="tf-profile-button tf-profile-button--secondary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
     >
       Back to Profile
     </a>
 
   </section>
 
-  <div class="tf-profile-grid">
+  <div class="tf-profile-grid d-grid">
 
-    <div class="tf-profile-column">
+    <div class="tf-profile-column d-grid">
 
       <!-- Independent personal information form. -->
       <section
@@ -85,7 +85,7 @@
         aria-labelledby="edit-details-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Personal identity
         </p>
 
@@ -126,7 +126,7 @@
 
           {% endif %}
 
-          <div class="tf-profile-fields">
+          <div class="tf-profile-fields d-grid">
 
             {% for field in details_form %}
 
@@ -169,14 +169,14 @@
 
             <a
               href="{% url 'profile:detail' %}"
-              class="tf-profile-button tf-profile-button--secondary"
+              class="tf-profile-button tf-profile-button--secondary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
             >
               Cancel
             </a>
 
             <button
               type="submit"
-              class="tf-profile-button tf-profile-button--primary"
+              class="tf-profile-button tf-profile-button--primary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
             >
               Save Changes
             </button>
@@ -193,7 +193,7 @@
         aria-labelledby="registered-account-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Account settings
         </p>
 
@@ -206,7 +206,7 @@
           to protect your account.
         </p>
 
-        <dl class="tf-profile-details">
+        <dl class="tf-profile-details d-grid">
 
           <div>
             <dt>Username</dt>
@@ -227,7 +227,7 @@
 
         <a
           href="{% url 'password_change' %}"
-          class="tf-profile-button tf-profile-button--secondary"
+          class="tf-profile-button tf-profile-button--secondary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
         >
           Change Password
         </a>
@@ -237,7 +237,7 @@
     </div>
 
     <aside
-      class="tf-profile-column"
+      class="tf-profile-column d-grid"
       aria-label="Profile picture management"
     >
 
@@ -246,7 +246,7 @@
         aria-labelledby="avatar-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Personalize your account
         </p>
 
@@ -254,7 +254,7 @@
           Profile Picture
         </h2>
 
-        <div class="tf-profile-avatar-preview">
+        <div class="tf-profile-avatar-preview d-flex align-items-center flex-column">
 
           {% include "profiles/_avatar.html" %}
 
@@ -319,7 +319,7 @@
 
           <button
             type="submit"
-            class="tf-profile-button tf-profile-button--primary tf-profile-button--full"
+            class="tf-profile-button tf-profile-button--primary tf-profile-button--full d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center w-100"
           >
             Upload Picture
           </button>
@@ -345,7 +345,7 @@
 
             <button
               type="submit"
-              class="tf-profile-button tf-profile-button--danger tf-profile-button--full"
+              class="tf-profile-button tf-profile-button--danger tf-profile-button--full d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center w-100"
             >
               Remove Picture
             </button>
@@ -361,7 +361,7 @@
         aria-labelledby="privacy-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Account guidance
         </p>
 

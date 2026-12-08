@@ -8,7 +8,7 @@
 
 {% block order_content %}
 
-<header class="ao-hero">
+<header class="ao-hero d-flex align-items-end justify-content-between flex-wrap">
     <div>
         <p class="ao-eyebrow">COMMERCE / ORDER DETAILS</p>
         <h1>Manage Order #{{ order.pk }}</h1>
@@ -20,7 +20,7 @@
         </p>
     </div>
 
-    <a class="ao-button ao-button-secondary"
+    <a class="ao-button ao-button-secondary d-inline-flex align-items-center fw-bold text-center"
        href="{% url 'catalog_management:order_list' %}">
         Back to Orders
     </a>
@@ -32,14 +32,14 @@
     </div>
 {% endif %}
 
-<div class="ao-detail-grid">
+<div class="ao-detail-grid d-grid">
 
     <div class="ao-detail-main">
 
         <section class="ao-panel"
                  aria-labelledby="order-overview-heading">
 
-            <div class="ao-panel-heading">
+            <div class="ao-panel-heading d-flex align-items-start justify-content-between flex-wrap">
                 <div>
                     <h2 id="order-overview-heading">Order Overview</h2>
                     <p>Current recorded payment and delivery information.</p>
@@ -50,12 +50,12 @@
                 </strong>
             </div>
 
-            <dl class="ao-metadata">
+            <dl class="ao-metadata d-grid">
 
                 <div>
                     <dt>Order Status</dt>
                     <dd>
-                        <span class="ao-status"
+                        <span class="ao-status d-inline-block mw-100 text-wrap"
                               data-state="{{ order.status }}">
                             {{ order.get_status_display }}
                         </span>
@@ -70,7 +70,7 @@
                 <div>
                     <dt>Payment Status</dt>
                     <dd>
-                        <span class="ao-status"
+                        <span class="ao-status d-inline-block mw-100 text-wrap"
                               data-state="{{ order.payment_status }}">
                             {{ order.get_payment_status_display }}
                         </span>
@@ -85,7 +85,7 @@
                 <div>
                     <dt>Delivery Status</dt>
                     <dd>
-                        <span class="ao-status"
+                        <span class="ao-status d-inline-block mw-100 text-wrap"
                               data-state="{{ order.delivery_status }}">
                             {{ order.get_delivery_status_display }}
                         </span>
@@ -108,19 +108,19 @@
         <section class="ao-panel"
                  aria-labelledby="ordered-services-heading">
 
-            <div class="ao-panel-heading">
+            <div class="ao-panel-heading d-flex align-items-start justify-content-between flex-wrap">
                 <div>
                     <h2 id="ordered-services-heading">Ordered Services</h2>
                     <p>Original service details and prices captured at checkout.</p>
                 </div>
             </div>
 
-            <div class="ao-table-region"
+            <div class="ao-table-region mw-100"
                  role="region"
                  aria-label="Ordered services"
                  tabindex="0">
 
-                <table class="ao-table">
+                <table class="ao-table w-100">
                     <caption class="visually-hidden">
                         Original order items
                     </caption>
@@ -139,16 +139,16 @@
                             <tr>
                                 <th scope="row">
                                     {{ line.item_name }}
-                                    <span class="ao-secondary">
+                                    <span class="ao-secondary d-block fw-normal">
                                         {{ line.get_delivery_method_display }}
                                     </span>
                                 </th>
 
                                 <td>{{ line.quantity }}</td>
-                                <td class="ao-money">
+                                <td class="ao-money text-nowrap">
                                     &euro;{{ line.unit_price|floatformat:2 }}
                                 </td>
-                                <td class="ao-money">
+                                <td class="ao-money text-nowrap">
                                     &euro;{{ line.subtotal|floatformat:2 }}
                                 </td>
                             </tr>
@@ -169,19 +169,19 @@
         <section class="ao-panel"
                  aria-labelledby="audit-heading">
 
-            <div class="ao-panel-heading">
+            <div class="ao-panel-heading d-flex align-items-start justify-content-between flex-wrap">
                 <div>
                     <h2 id="audit-heading">Administrative Activity</h2>
                     <p>Up to 50 most recent recorded changes.</p>
                 </div>
             </div>
 
-            <ol class="ao-audit-list">
+            <ol class="ao-audit-list m-0">
                 {% for entry in audit_entries %}
                     <li>
                         <strong>{{ entry.get_change_message }}</strong>
 
-                        <span class="ao-secondary">
+                        <span class="ao-secondary d-block fw-normal">
                             {{ entry.user.username }}
                             &middot;
                             <time datetime="{{ entry.action_time|date:'c' }}">
@@ -203,11 +203,11 @@
         <section class="ao-panel"
                  aria-labelledby="customer-heading">
 
-            <div class="ao-panel-heading">
+            <div class="ao-panel-heading d-flex align-items-start justify-content-between flex-wrap">
                 <h2 id="customer-heading">Customer</h2>
             </div>
 
-            <dl class="ao-customer">
+            <dl class="ao-customer d-grid m-0">
                 <dt>Full Name</dt>
                 <dd>{{ order.user.get_full_name|default:"Not provided" }}</dd>
 
@@ -223,7 +223,7 @@
         <section class="ao-panel"
                  aria-labelledby="order-actions-heading">
 
-            <div class="ao-panel-heading">
+            <div class="ao-panel-heading d-flex align-items-start justify-content-between flex-wrap">
                 <div>
                     <h2 id="order-actions-heading">Manage Order</h2>
                     <p>Select an available lifecycle action.</p>
@@ -273,7 +273,7 @@
                     </div>
 
                     <button type="submit"
-                            class="ao-button ao-button-primary ao-full-width">
+                            class="ao-button ao-button-primary ao-full-width d-inline-flex align-items-center fw-bold text-center w-100">
                         Apply Selected Action
                     </button>
 

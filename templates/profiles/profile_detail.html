@@ -37,11 +37,11 @@
 
   <!-- Personalized account header. -->
   <section
-    class="tf-profile-hero"
+    class="tf-profile-hero overflow-hidden"
     aria-labelledby="profile-title"
   >
 
-    <div class="tf-profile-cover">
+    <div class="tf-profile-cover position-relative overflow-hidden">
 
       <p>ACG Career Services</p>
 
@@ -57,7 +57,7 @@
 
         <div class="tf-profile-identity__copy">
 
-          <p class="tf-profile-eyebrow">
+          <p class="tf-profile-eyebrow text-uppercase">
             My Profile
           </p>
 
@@ -69,7 +69,7 @@
             @{{ account.username }}
           </p>
 
-          <span class="tf-profile-status">
+          <span class="tf-profile-status d-inline-flex align-items-center fw-bold">
             Active account
           </span>
 
@@ -81,14 +81,14 @@
 
         <a
           href="{% url 'password_change' %}"
-          class="tf-profile-button tf-profile-button--secondary"
+          class="tf-profile-button tf-profile-button--secondary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
         >
           Change Password
         </a>
 
         <a
           href="{% url 'profile:edit' %}"
-          class="tf-profile-button tf-profile-button--primary"
+          class="tf-profile-button tf-profile-button--primary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
         >
           Edit Profile
         </a>
@@ -100,16 +100,16 @@
   </section>
 
   <!-- Personal information and account overview. -->
-  <div class="tf-profile-grid">
+  <div class="tf-profile-grid d-grid">
 
-    <div class="tf-profile-column">
+    <div class="tf-profile-column d-grid">
 
       <section
         class="tf-profile-card"
         aria-labelledby="personal-information-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Personal identity
         </p>
 
@@ -121,7 +121,7 @@
           Your registered details and personal introduction.
         </p>
 
-        <dl class="tf-profile-details">
+        <dl class="tf-profile-details d-grid">
 
           <div>
             <dt>First name</dt>
@@ -152,7 +152,7 @@
         aria-labelledby="biography-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Your introduction
         </p>
 
@@ -186,7 +186,7 @@
     </div>
 
     <aside
-      class="tf-profile-column"
+      class="tf-profile-column d-grid"
       aria-label="Account overview"
     >
 
@@ -195,7 +195,7 @@
         aria-labelledby="account-overview-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Membership
         </p>
 
@@ -203,7 +203,7 @@
           Account Overview
         </h2>
 
-        <dl class="tf-profile-summary">
+        <dl class="tf-profile-summary m-0">
 
           <div>
             <dt>Account role</dt>
@@ -213,7 +213,7 @@
           <div>
             <dt>Account status</dt>
             <dd>
-              <span class="tf-profile-status">
+              <span class="tf-profile-status d-inline-flex align-items-center fw-bold">
                 Active
               </span>
             </dd>
@@ -238,7 +238,7 @@
         aria-labelledby="career-services-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Discover opportunities
         </p>
 
@@ -254,7 +254,7 @@
 
         <a
           href="{% url 'catalog:list' %}"
-          class="tf-profile-button tf-profile-button--secondary"
+          class="tf-profile-button tf-profile-button--secondary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
         >
           Explore Career Services
         </a>

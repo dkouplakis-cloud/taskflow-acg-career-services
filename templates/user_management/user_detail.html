@@ -462,14 +462,14 @@
 
       </header>
 
-      <div class="tf-lifecycle-management d-grid">
+      <div class="tf-lifecycle-management d-grid gap-3">
 
         <!-- Display only the appropriate account status action. -->
         {% if can_manage_account_status %}
 
           {% if account.is_active %}
 
-            <div class="tf-lifecycle-action-row d-grid">
+            <div class="tf-lifecycle-action-row d-grid gap-3">
 
               <div class="tf-lifecycle-action-icon
                           tf-lifecycle-icon-warning d-grid fw-bold"
@@ -509,7 +509,7 @@
 
           {% else %}
 
-            <div class="tf-lifecycle-action-row d-grid">
+            <div class="tf-lifecycle-action-row d-grid gap-3">
 
               <div class="tf-lifecycle-action-icon
                           tf-lifecycle-icon-success d-grid fw-bold"
@@ -554,7 +554,7 @@
         <!-- Permanent deletion requires additional authority. -->
         {% if can_delete_account %}
 
-          <div class="tf-lifecycle-action-row d-grid">
+          <div class="tf-lifecycle-action-row d-grid gap-3">
 
             <div class="tf-lifecycle-action-icon
                         tf-lifecycle-icon-danger d-grid fw-bold"

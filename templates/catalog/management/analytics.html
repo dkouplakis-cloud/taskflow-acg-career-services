@@ -23,39 +23,39 @@
 {% block content %}
 
 <div
-    class="container tf-business-analytics"
+    class="container tf-business-analytics w-100"
     id="business-analytics"
     data-analytics-endpoint="{% url 'catalog_management:analytics_data' %}"
 >
 
     <!-- DASHBOARD HEADER -->
 
-    <header class="ba-header">
+    <header class="ba-header justify-content-between">
 
         <div class="ba-header-copy">
 
             <a
                 href="{% url 'catalog_management:dashboard' %}"
-                class="ba-back-link"
+                class="ba-back-link align-items-center"
             >
                 <span aria-hidden="true">&larr;</span>
                 Administration Overview
             </a>
 
-            <p class="ba-eyebrow">
+            <p class="ba-eyebrow text-uppercase">
                 ADMINISTRATION / BUSINESS INTELLIGENCE
             </p>
 
             <h1>Career Services Analytics</h1>
 
-            <p class="ba-description">
+            <p class="ba-description m-0">
                 Monitor catalogue performance, order activity,
                 user engagement and service satisfaction.
             </p>
 
         </div>
 
-        <span class="ba-access-label">
+        <span class="ba-access-label d-inline-flex align-items-center flex-shrink-0">
             Administrator report
         </span>
 
@@ -87,12 +87,12 @@
                 id="analytics-filter-form"
                 method="get"
                 action="{% url 'catalog_management:analytics' %}"
-                class="ba-filter-form"
+                class="ba-filter-form d-grid gap-3 w-100 m-0 p-0"
             >
 
                 {% for field in form %}
 
-                    <div class="ba-filter-field">
+                    <div class="ba-filter-field d-flex flex-column">
 
                         {{ field.label_tag }}
 
@@ -102,18 +102,18 @@
 
                 {% endfor %}
 
-                <div class="ba-filter-actions">
+                <div class="ba-filter-actions align-items-center">
 
                     <button
                         type="submit"
-                        class="ba-button ba-button-primary"
+                        class="ba-button ba-button-primary d-inline-flex align-items-center justify-content-center m-0 text-center"
                     >
                         Apply Filters
                     </button>
 
                     <a
                         href="{% url 'catalog_management:analytics' %}"
-                        class="ba-button ba-button-secondary"
+                        class="ba-button ba-button-secondary d-inline-flex align-items-center justify-content-center m-0 text-center"
                     >
                         Reset
                     </a>
@@ -184,7 +184,7 @@
 
             <!-- REPORTING PERIOD -->
 
-            <div class="ba-report-meta">
+            <div class="ba-report-meta d-flex justify-content-between flex-wrap">
 
                 <p>
                     Reporting period:
@@ -224,7 +224,7 @@
 
                 <div class="ba-section-heading">
 
-                    <p class="ba-eyebrow">
+                    <p class="ba-eyebrow text-uppercase">
                         PERFORMANCE SNAPSHOT
                     </p>
 
@@ -234,9 +234,9 @@
 
                 </div>
 
-                <div class="ba-kpi-grid">
+                <div class="ba-kpi-grid d-grid">
 
-                    <article class="ba-kpi-card">
+                    <article class="ba-kpi-card position-relative d-flex flex-column">
 
                         <h3>Available Services</h3>
 
@@ -251,7 +251,7 @@
 
                     </article>
 
-                    <article class="ba-kpi-card">
+                    <article class="ba-kpi-card position-relative d-flex flex-column">
 
                         <h3>Active Orders</h3>
 
@@ -266,7 +266,7 @@
 
                     </article>
 
-                    <article class="ba-kpi-card">
+                    <article class="ba-kpi-card position-relative d-flex flex-column">
 
                         <h3>Recorded Interactions</h3>
 
@@ -281,7 +281,7 @@
 
                     </article>
 
-                    <article class="ba-kpi-card">
+                    <article class="ba-kpi-card position-relative d-flex flex-column">
 
                         <h3>Average Rating</h3>
 
@@ -310,7 +310,7 @@
 
                 <div class="ba-section-heading">
 
-                    <p class="ba-eyebrow">CATALOGUE</p>
+                    <p class="ba-eyebrow text-uppercase">CATALOGUE</p>
 
                     <h2 id="catalogue-analytics-heading">
                         Catalogue Performance
@@ -323,13 +323,13 @@
 
                 </div>
 
-                <div class="ba-detail-grid">
+                <div class="ba-detail-grid d-grid align-items-stretch gap-3">
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Inventory Breakdown</h3>
 
-                        <dl class="ba-metrics">
+                        <dl class="ba-metrics d-grid">
 
                             <dt>Total services</dt>
                             <dd data-metric="catalogue.total_items">
@@ -355,18 +355,18 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Category Distribution</h3>
 
                         <div
                             id="category-distribution-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
-                        <div class="ba-table-wrapper">
+                        <div class="ba-table-wrapper w-100 mw-100">
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Current services by category
@@ -422,7 +422,7 @@
 
                 <div class="ba-section-heading">
 
-                    <p class="ba-eyebrow">TRANSACTIONS</p>
+                    <p class="ba-eyebrow text-uppercase">TRANSACTIONS</p>
 
                     <h2 id="order-analytics-heading">
                         Order Performance
@@ -435,13 +435,13 @@
 
                 </div>
 
-                <div class="ba-detail-grid">
+                <div class="ba-detail-grid d-grid align-items-stretch gap-3">
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Order Summary</h3>
 
-                        <dl class="ba-metrics">
+                        <dl class="ba-metrics d-grid">
 
                             <dt>Total orders</dt>
                             <dd data-metric="orders.total_orders">
@@ -486,13 +486,13 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Daily Order Activity</h3>
 
                         <div
                             id="daily-orders-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
                         <details class="ba-chart-details">
@@ -500,13 +500,13 @@
                             <summary>View daily order data</summary>
 
                             <div
-                                class="ba-table-wrapper"
+                                class="ba-table-wrapper w-100 mw-100"
                                 tabindex="0"
                                 role="region"
                                 aria-label="Daily order data"
                             >
 
-                                <table class="ba-table">
+                                <table class="ba-table w-100 m-0">
 
                                     <caption>
                                         Active orders by date
@@ -542,13 +542,13 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Daily Simulated Revenue</h3>
 
                         <div
                             id="daily-revenue-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
                         <details class="ba-chart-details">
@@ -556,13 +556,13 @@
                             <summary>View daily revenue data</summary>
 
                             <div
-                                class="ba-table-wrapper"
+                                class="ba-table-wrapper w-100 mw-100"
                                 tabindex="0"
                                 role="region"
                                 aria-label="Daily simulated revenue data"
                             >
 
-                                <table class="ba-table">
+                                <table class="ba-table w-100 m-0">
 
                                     <caption>
                                         Simulated revenue by date
@@ -604,18 +604,18 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Top Five Best-Selling Services</h3>
 
                         <div
                             id="best-selling-items-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
-                        <div class="ba-table-wrapper">
+                        <div class="ba-table-wrapper w-100 mw-100">
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Services ranked by ordered units
@@ -676,7 +676,7 @@
 
                 <div class="ba-section-heading">
 
-                    <p class="ba-eyebrow">ENGAGEMENT</p>
+                    <p class="ba-eyebrow text-uppercase">ENGAGEMENT</p>
 
                     <h2 id="engagement-heading">
                         User Engagement
@@ -689,13 +689,13 @@
 
                 </div>
 
-                <div class="ba-detail-grid">
+                <div class="ba-detail-grid d-grid align-items-stretch gap-3">
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Engagement Summary</h3>
 
-                        <dl class="ba-metrics">
+                        <dl class="ba-metrics d-grid">
 
                             <dt>Service views</dt>
                             <dd data-metric="engagement.item_views">
@@ -722,13 +722,13 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Daily Engagement</h3>
 
                         <div
                             id="daily-engagement-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
                         <details class="ba-chart-details">
@@ -736,13 +736,13 @@
                             <summary>View daily engagement data</summary>
 
                             <div
-                                class="ba-table-wrapper"
+                                class="ba-table-wrapper w-100 mw-100"
                                 tabindex="0"
                                 role="region"
                                 aria-label="Daily engagement data"
                             >
 
-                                <table class="ba-table">
+                                <table class="ba-table w-100 m-0">
 
                                     <caption>
                                         Recorded interactions by date
@@ -778,18 +778,18 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Most Viewed Services</h3>
 
                         <div
                             id="popular-services-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
-                        <div class="ba-table-wrapper">
+                        <div class="ba-table-wrapper w-100 mw-100">
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Up to ten services ranked by recorded views
@@ -831,18 +831,18 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Most Viewed Categories</h3>
 
                         <div
                             id="most-viewed-categories-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
-                        <div class="ba-table-wrapper">
+                        <div class="ba-table-wrapper w-100 mw-100">
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Categories ranked by recorded service views
@@ -905,7 +905,7 @@
 
                 <div class="ba-section-heading">
 
-                    <p class="ba-eyebrow">SATISFACTION</p>
+                    <p class="ba-eyebrow text-uppercase">SATISFACTION</p>
 
                     <h2 id="rating-analytics-heading">
                         Service Satisfaction
@@ -918,13 +918,13 @@
 
                 </div>
 
-                <div class="ba-detail-grid">
+                <div class="ba-detail-grid d-grid align-items-stretch gap-3">
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Rating Summary</h3>
 
-                        <dl class="ba-metrics">
+                        <dl class="ba-metrics d-grid">
 
                             <dt>Total ratings</dt>
                             <dd data-metric="ratings.total_ratings">
@@ -963,18 +963,18 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3>Rating Distribution</h3>
 
                         <div
                             id="rating-distribution-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
-                        <div class="ba-table-wrapper">
+                        <div class="ba-table-wrapper w-100 mw-100">
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Number of ratings at each score
@@ -1008,18 +1008,18 @@
 
                     </article>
 
-                    <article class="ba-panel ba-panel-wide">
+                    <article class="ba-panel ba-panel-wide d-flex flex-column">
 
                         <h3>Top Five Highest-Rated Services</h3>
 
                         <div
                             id="highest-rated-items-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
-                        <div class="ba-table-wrapper">
+                        <div class="ba-table-wrapper w-100 mw-100">
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Services ranked by average user rating
@@ -1088,7 +1088,7 @@
 
                 <div class="ba-section-heading">
 
-                    <p class="ba-eyebrow">PERFORMANCE OPPORTUNITIES</p>
+                    <p class="ba-eyebrow text-uppercase">PERFORMANCE OPPORTUNITIES</p>
 
                     <h2 id="performance-opportunities-heading">
                         Catalogue Performance Opportunities
@@ -1101,13 +1101,13 @@
 
                 </div>
 
-                <div class="ba-detail-grid">
+                <div class="ba-detail-grid d-grid align-items-stretch gap-3">
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3 id="no-view-items-heading">Services Without Views</h3>
 
-                        <dl class="ba-metrics">
+                        <dl class="ba-metrics d-grid">
 
                             <dt>Services without recorded views</dt>
 
@@ -1118,13 +1118,13 @@
                         </dl>
 
                         <div
-                            class="ba-table-wrapper"
+                            class="ba-table-wrapper w-100 mw-100"
                             tabindex="0"
                             role="region"
                             aria-labelledby="no-view-items-heading"
                         >
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Services with no recorded views
@@ -1169,11 +1169,11 @@
 
                     </article>
 
-                    <article class="ba-panel">
+                    <article class="ba-panel d-flex flex-column">
 
                         <h3 id="no-sale-items-heading">Services Without Sales</h3>
 
-                        <dl class="ba-metrics">
+                        <dl class="ba-metrics d-grid">
 
                             <dt>Services without qualifying sales</dt>
 
@@ -1184,13 +1184,13 @@
                         </dl>
 
                         <div
-                            class="ba-table-wrapper"
+                            class="ba-table-wrapper w-100 mw-100"
                             tabindex="0"
                             role="region"
                             aria-labelledby="no-sale-items-heading"
                         >
 
-                            <table class="ba-table">
+                            <table class="ba-table w-100 m-0">
 
                                 <caption>
                                     Services with no qualifying sales
@@ -1235,7 +1235,7 @@
 
                     </article>
 
-                    <article class="ba-panel ba-panel-wide">
+                    <article class="ba-panel ba-panel-wide d-flex flex-column">
 
                         <h3>Interpreting Performance Opportunities</h3>
 
@@ -1263,7 +1263,7 @@
 
                 <div class="ba-section-heading">
 
-                    <p class="ba-eyebrow">ACCOUNT GROWTH</p>
+                    <p class="ba-eyebrow text-uppercase">ACCOUNT GROWTH</p>
 
                     <h2 id="registration-analytics-heading">
                         User Registration Analytics
@@ -1276,13 +1276,13 @@
 
                 </div>
 
-                <div class="ba-detail-grid">
+                <div class="ba-detail-grid d-grid align-items-stretch gap-3">
 
-                    <article class="ba-panel ba-panel-wide">
+                    <article class="ba-panel ba-panel-wide d-flex flex-column">
 
                         <h3>Account Registration Trends</h3>
 
-                        <dl class="ba-metrics">
+                        <dl class="ba-metrics d-grid">
 
                             <dt>New user accounts</dt>
 
@@ -1294,7 +1294,7 @@
 
                         <div
                             id="daily-registrations-chart"
-                            class="ba-chart"
+                            class="ba-chart w-100"
                         ></div>
 
                         <details class="ba-chart-details">
@@ -1304,13 +1304,13 @@
                             </summary>
 
                             <div
-                                class="ba-table-wrapper"
+                                class="ba-table-wrapper w-100 mw-100"
                                 tabindex="0"
                                 role="region"
                                 aria-label="Daily user registration data"
                             >
 
-                                <table class="ba-table">
+                                <table class="ba-table w-100 m-0">
 
                                     <caption>
                                         New accounts by registration date

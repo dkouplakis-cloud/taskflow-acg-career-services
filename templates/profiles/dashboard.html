@@ -59,13 +59,13 @@
 
   <!-- Personalized welcome and primary actions. -->
   <section
-    class="tf-dashboard-hero"
+    class="tf-dashboard-hero d-flex justify-content-between"
     aria-labelledby="dashboard-title"
   >
 
     <div class="tf-dashboard-hero__copy">
 
-      <p class="tf-dashboard-eyebrow">
+      <p class="tf-dashboard-eyebrow text-uppercase">
         Your Career Journey
       </p>
 
@@ -78,18 +78,18 @@
         development in one place.
       </p>
 
-      <div class="tf-dashboard-hero__actions">
+      <div class="tf-dashboard-hero__actions d-flex flex-wrap">
 
         <a
           href="{% url 'catalog:list' %}"
-          class="tf-profile-button tf-dashboard-explore"
+          class="tf-profile-button tf-dashboard-explore d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
         >
           Explore Career Services
         </a>
 
         <a
           href="{% url 'profile:detail' %}"
-          class="tf-profile-button tf-dashboard-profile-link"
+          class="tf-profile-button tf-dashboard-profile-link d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
         >
           My Profile
         </a>
@@ -108,11 +108,11 @@
     aria-labelledby="dashboard-overview-title"
   >
 
-    <div class="tf-dashboard-section-heading">
+    <div class="tf-dashboard-section-heading d-flex align-items-center justify-content-between flex-wrap">
 
       <div>
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Personal activity
         </p>
 
@@ -128,17 +128,17 @@
 
     </div>
 
-    <div class="tf-dashboard-metrics">
+    <div class="tf-dashboard-metrics d-grid">
 
       <a
         href="#recently-viewed"
-        class="tf-dashboard-metric"
+        class="tf-dashboard-metric d-flex flex-column align-items-start"
       >
 
-        <span class="tf-dashboard-metric__label">
+        <span class="tf-dashboard-metric__label d-flex align-items-center justify-content-between w-100">
           Services Viewed
 
-          <span class="tf-dashboard-metric__icon">
+          <span class="tf-dashboard-metric__icon d-inline-flex align-items-center justify-content-center flex-shrink-0">
             {% include "profiles/_icon.html" with name="history" only %}
           </span>
         </span>
@@ -151,7 +151,7 @@
           Distinct available services
         </span>
 
-        <span class="tf-dashboard-metric__action">
+        <span class="tf-dashboard-metric__action fw-bold">
           Recent activity &rarr;
         </span>
 
@@ -159,13 +159,13 @@
 
       <a
         href="{% url 'catalog:order_history' %}"
-        class="tf-dashboard-metric"
+        class="tf-dashboard-metric d-flex flex-column align-items-start"
       >
 
-        <span class="tf-dashboard-metric__label">
+        <span class="tf-dashboard-metric__label d-flex align-items-center justify-content-between w-100">
           My Orders
 
-          <span class="tf-dashboard-metric__icon">
+          <span class="tf-dashboard-metric__icon d-inline-flex align-items-center justify-content-center flex-shrink-0">
             {% include "profiles/_icon.html" with name="package" only %}
           </span>
         </span>
@@ -178,7 +178,7 @@
           Total recorded orders
         </span>
 
-        <span class="tf-dashboard-metric__action">
+        <span class="tf-dashboard-metric__action fw-bold">
           View order history &rarr;
         </span>
 
@@ -186,13 +186,13 @@
 
       <a
         href="#recent-ratings"
-        class="tf-dashboard-metric"
+        class="tf-dashboard-metric d-flex flex-column align-items-start"
       >
 
-        <span class="tf-dashboard-metric__label">
+        <span class="tf-dashboard-metric__label d-flex align-items-center justify-content-between w-100">
           My Ratings
 
-          <span class="tf-dashboard-metric__icon">
+          <span class="tf-dashboard-metric__icon d-inline-flex align-items-center justify-content-center flex-shrink-0">
             {% include "profiles/_icon.html" with name="star" only %}
           </span>
         </span>
@@ -205,7 +205,7 @@
           Ratings of available services
         </span>
 
-        <span class="tf-dashboard-metric__action">
+        <span class="tf-dashboard-metric__action fw-bold">
           View recent ratings &rarr;
         </span>
 
@@ -213,13 +213,13 @@
 
       <a
         href="{% url 'catalog:cart' %}"
-        class="tf-dashboard-metric"
+        class="tf-dashboard-metric d-flex flex-column align-items-start"
       >
 
-        <span class="tf-dashboard-metric__label">
+        <span class="tf-dashboard-metric__label d-flex align-items-center justify-content-between w-100">
           Cart Items
 
-          <span class="tf-dashboard-metric__icon">
+          <span class="tf-dashboard-metric__icon d-inline-flex align-items-center justify-content-center flex-shrink-0">
             {% include "profiles/_icon.html" with name="cart" only %}
           </span>
         </span>
@@ -232,7 +232,7 @@
           Selected quantities
         </span>
 
-        <span class="tf-dashboard-metric__action">
+        <span class="tf-dashboard-metric__action fw-bold">
           Open shopping cart &rarr;
         </span>
 
@@ -245,9 +245,9 @@
   <!-- Personalized career service recommendations. -->
   {% include "catalog/_recommendations.html" with recommendations=recommendations only %}
 
-  <div class="tf-profile-grid tf-dashboard-grid">
+  <div class="tf-profile-grid tf-dashboard-grid d-grid">
 
-    <div class="tf-profile-column">
+    <div class="tf-profile-column d-grid">
 
       <!-- Recently viewed distinct catalogue services. -->
       <section
@@ -256,11 +256,11 @@
         aria-labelledby="recently-viewed-title"
       >
 
-        <div class="tf-dashboard-section-heading">
+        <div class="tf-dashboard-section-heading d-flex align-items-center justify-content-between flex-wrap">
 
           <div>
 
-            <p class="tf-profile-eyebrow">
+            <p class="tf-profile-eyebrow text-uppercase">
               Continue exploring
             </p>
 
@@ -272,7 +272,7 @@
 
           <a
             href="{% url 'catalog:list' %}"
-            class="tf-dashboard-text-link"
+            class="tf-dashboard-text-link fw-bold"
           >
             Explore all
           </a>
@@ -286,7 +286,7 @@
 
         {% if recently_viewed %}
 
-          <ul class="tf-dashboard-list">
+          <ul class="tf-dashboard-list m-0 p-0">
 
             {% for item in recently_viewed %}
 
@@ -294,11 +294,11 @@
 
                 <a
                   href="{% url 'catalog:detail' item.slug %}"
-                  class="tf-dashboard-service"
+                  class="tf-dashboard-service d-flex align-items-center"
                 >
 
                   <div
-                    class="tf-dashboard-service__image"
+                    class="tf-dashboard-service__image d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
                     aria-hidden="true"
                   >
 
@@ -324,7 +324,7 @@
 
                   <div class="tf-dashboard-service__details">
 
-                    <span class="tf-dashboard-service__category">
+                    <span class="tf-dashboard-service__category d-block">
                       {{ item.category.name }}
                     </span>
 
@@ -351,7 +351,7 @@
                   </div>
 
                   <span
-                    class="tf-dashboard-arrow"
+                    class="tf-dashboard-arrow flex-shrink-0"
                     aria-hidden="true"
                   >
                     &rarr;
@@ -367,10 +367,10 @@
 
         {% else %}
 
-          <div class="tf-dashboard-empty">
+          <div class="tf-dashboard-empty text-center">
 
             <span
-              class="tf-dashboard-empty__symbol"
+              class="tf-dashboard-empty__symbol d-flex align-items-center justify-content-center"
               aria-hidden="true"
             >
               {% include "profiles/_icon.html" with name="history" only %}
@@ -386,7 +386,7 @@
 
             <a
               href="{% url 'catalog:list' %}"
-              class="tf-profile-button tf-profile-button--primary"
+              class="tf-profile-button tf-profile-button--primary d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center"
             >
               Browse Career Services
             </a>
@@ -404,7 +404,7 @@
         aria-labelledby="recent-ratings-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Your feedback
         </p>
 
@@ -414,7 +414,7 @@
 
         {% if recent_ratings %}
 
-          <ul class="tf-dashboard-list">
+          <ul class="tf-dashboard-list m-0 p-0">
 
             {% for rating in recent_ratings %}
 
@@ -424,7 +424,7 @@
 
                   <a
                     href="{% url 'catalog:detail' rating.item.slug %}"
-                    class="tf-dashboard-text-link"
+                    class="tf-dashboard-text-link fw-bold"
                   >
                     {{ rating.item.name }}
                   </a>
@@ -435,7 +435,7 @@
 
                 </div>
 
-                <span class="tf-dashboard-rating__score">
+                <span class="tf-dashboard-rating__score flex-shrink-0 fw-bold">
 
                   <span aria-hidden="true">&#9733;</span>
 
@@ -451,10 +451,10 @@
 
         {% else %}
 
-          <div class="tf-dashboard-empty">
+          <div class="tf-dashboard-empty text-center">
 
             <span
-              class="tf-dashboard-empty__symbol"
+              class="tf-dashboard-empty__symbol d-flex align-items-center justify-content-center"
               aria-hidden="true"
             >
               {% include "profiles/_icon.html" with name="star" only %}
@@ -476,7 +476,7 @@
     </div>
 
     <aside
-      class="tf-profile-column"
+      class="tf-profile-column d-grid"
       aria-label="Orders and account actions"
     >
 
@@ -486,7 +486,7 @@
         aria-labelledby="recent-orders-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Your transactions
         </p>
 
@@ -496,7 +496,7 @@
 
         {% if recent_orders %}
 
-          <ul class="tf-dashboard-list">
+          <ul class="tf-dashboard-list m-0 p-0">
 
             {% for order in recent_orders %}
 
@@ -517,7 +517,7 @@
                       {{ order.created_at|date:"j M Y" }}
                     </p>
 
-                    <span class="tf-dashboard-order__status">
+                    <span class="tf-dashboard-order__status d-inline-block">
                       {{ order.get_status_display }}
                     </span>
 
@@ -537,10 +537,10 @@
 
         {% else %}
 
-          <div class="tf-dashboard-empty">
+          <div class="tf-dashboard-empty text-center">
 
             <span
-              class="tf-dashboard-empty__symbol"
+              class="tf-dashboard-empty__symbol d-flex align-items-center justify-content-center"
               aria-hidden="true"
             >
               {% include "profiles/_icon.html" with name="package" only %}
@@ -559,7 +559,7 @@
 
         <a
           href="{% url 'catalog:order_history' %}"
-          class="tf-profile-button tf-profile-button--secondary tf-profile-button--full"
+          class="tf-profile-button tf-profile-button--secondary tf-profile-button--full d-inline-flex align-items-center justify-content-center mw-100 fw-bold text-center w-100"
         >
           View Order History
         </a>
@@ -572,7 +572,7 @@
         aria-labelledby="quick-actions-title"
       >
 
-        <p class="tf-profile-eyebrow">
+        <p class="tf-profile-eyebrow text-uppercase">
           Account shortcuts
         </p>
 
@@ -580,7 +580,7 @@
           Quick Actions
         </h2>
 
-        <div class="tf-dashboard-shortcuts">
+        <div class="tf-dashboard-shortcuts d-grid">
 
           <a href="{% url 'profile:edit' %}">
             Edit Personal Profile

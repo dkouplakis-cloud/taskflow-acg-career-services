@@ -6,11 +6,11 @@
          data-progress-state="{{ progress.state }}"
          aria-labelledby="delivery-progress-{{ order.pk }}">
 
-    <header class="tf-tracking__header">
+    <header class="tf-tracking__header d-flex align-items-center justify-content-between">
 
         <div>
 
-            <span class="tf-order__section-label">
+            <span class="tf-order__section-label d-block">
                 SERVICE FULFILMENT
             </span>
 
@@ -30,7 +30,7 @@
 
         </div>
 
-        <span class="tf-tracking__icon" aria-hidden="true">
+        <span class="tf-tracking__icon d-inline-flex align-items-center justify-content-center" aria-hidden="true">
 
             <svg width="26" height="26"
                  viewBox="0 0 24 24"
@@ -59,7 +59,7 @@
 
     {% if progress.steps %}
 
-        <ol class="tf-tracking__steps"
+        <ol class="tf-tracking__steps d-grid gap-0 p-0"
             aria-label="Delivery stages"
             role="list">
 
@@ -69,7 +69,7 @@
                     data-stage="{{ step.key }}"
                     {% if step.is_current %}aria-current="step"{% endif %}>
 
-                    <span class="tf-tracking__marker"
+                    <span class="tf-tracking__marker position-relative d-inline-flex align-items-center justify-content-center flex-shrink-0"
                           aria-hidden="true">
 
                         {% if step.state == "complete" %}
@@ -84,7 +84,7 @@
 
                         <strong>{{ step.label }}</strong>
 
-                        <span class="tf-tracking__step-status">
+                        <span class="tf-tracking__step-status d-block">
 
                             {% if step.state == "complete" %}
                                 Complete
@@ -104,7 +104,7 @@
 
         </ol>
 
-        <p class="tf-tracking__note">
+        <p class="tf-tracking__note m-0">
             Progress is updated by authorized Career Services
             administrators.
         </p>

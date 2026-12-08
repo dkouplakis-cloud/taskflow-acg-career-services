@@ -9,9 +9,7 @@
 /* 1. Personalized welcome banner */
 
 .tf-dashboard-page .tf-dashboard-hero {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 32px;
 
     margin-bottom: 36px;
@@ -55,7 +53,6 @@
     font-size: 0.75rem;
     font-weight: 750;
     letter-spacing: 0.12em;
-    text-transform: uppercase;
 }
 
 .tf-dashboard-page .tf-dashboard-introduction {
@@ -68,8 +65,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
     gap: 12px;
 }
 
@@ -104,10 +99,6 @@
 /* 2. Section headings */
 
 .tf-dashboard-page .tf-dashboard-section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 14px;
 
     margin-bottom: 20px;
@@ -130,7 +121,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-metrics {
-    display: grid;
 
     grid-template-columns: repeat(4, minmax(0, 1fr));
 
@@ -138,9 +128,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-metric {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
 
     min-width: 0;
     padding: 24px;
@@ -166,12 +153,8 @@
 }
 
 .tf-dashboard-page .tf-dashboard-metric__label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 10px;
 
-    width: 100%;
 
     color: var(--pf-muted);
     font-size: 0.84rem;
@@ -181,10 +164,6 @@
 /* Consistent visual identifiers for activity metrics. */
 
 .tf-dashboard-page .tf-dashboard-metric__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 
     width: 36px;
     height: 36px;
@@ -226,7 +205,6 @@
 
     color: var(--pf-accent);
     font-size: 0.8rem;
-    font-weight: 700;
 }
 
 
@@ -237,8 +215,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-list {
-    margin: 0;
-    padding: 0;
 
     list-style: none;
 }
@@ -257,7 +233,6 @@
 .tf-dashboard-page .tf-dashboard-text-link {
     color: var(--pf-accent);
     font-size: 0.85rem;
-    font-weight: 700;
     text-decoration: none;
     overflow-wrap: anywhere;
 }
@@ -270,8 +245,6 @@
 /* 5. Recently viewed service rows */
 
 .tf-dashboard-page .tf-dashboard-service {
-    display: flex;
-    align-items: center;
     gap: 18px;
 
     min-width: 0;
@@ -291,15 +264,10 @@
 }
 
 .tf-dashboard-page .tf-dashboard-service__image {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 
     width: 80px;
     height: 80px;
 
-    overflow: hidden;
 
     background: var(--pf-avatar);
     border: 1px solid var(--pf-border);
@@ -325,7 +293,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-service__category {
-    display: block;
     margin-bottom: 5px;
 
     color: var(--pf-accent);
@@ -360,7 +327,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-arrow {
-    flex-shrink: 0;
 
     color: var(--pf-accent);
     font-size: 1.2rem;
@@ -399,7 +365,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-order__status {
-    display: inline-block;
     margin-top: 9px;
     padding: 4px 9px;
 
@@ -417,7 +382,6 @@
 }
 
 .tf-dashboard-page .tf-dashboard-rating__score {
-    flex-shrink: 0;
     padding: 7px 11px;
 
     background: var(--pf-surface-soft);
@@ -426,7 +390,6 @@
 
     color: var(--pf-heading);
     font-size: 0.85rem;
-    font-weight: 700;
 }
 
 .tf-dashboard-page .tf-dashboard-list + .tf-profile-button {
@@ -444,13 +407,9 @@
     border: 1px dashed var(--pf-input-border);
     border-radius: 12px;
 
-    text-align: center;
 }
 
 .tf-dashboard-page .tf-dashboard-empty__symbol {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
     width: 54px;
     height: 54px;
@@ -488,7 +447,6 @@
 /* 8. Personal account shortcuts */
 
 .tf-dashboard-page .tf-dashboard-shortcuts {
-    display: grid;
     gap: 10px;
 
     margin-top: 18px;
