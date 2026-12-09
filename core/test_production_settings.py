@@ -546,50 +546,43 @@ for url, expected_status in endpoints:
         )
 """)
 
-    def test_staged_hsts_applies_only_to_https(self):
+    def test_production_hsts_applies_only_to_https(self):
 
         self.run_transport_test("""
-from django.test import override_settings
+from django.conf import settings
 
-# Simulate the planned initial production HSTS policy
-# without permanently changing the application settings.
-with override_settings(
-    SECURE_HSTS_SECONDS=3600,
-    SECURE_HSTS_INCLUDE_SUBDOMAINS=False,
-    SECURE_HSTS_PRELOAD=False,
-):
+assert settings.SECURE_HSTS_SECONDS == 3600
+assert settings.SECURE_HSTS_INCLUDE_SUBDOMAINS is False
+assert settings.SECURE_HSTS_PRELOAD is False
+assert settings.SECURE_PROXY_SSL_HEADER is None
 
-    staged_client = Client(
-        enforce_csrf_checks=True
-    )
+secure_response = client.get(
+    "/production-hsts-test-missing/",
+    HTTP_HOST=host,
+    secure=True,
+)
 
-    secure_response = staged_client.get(
-        "/production-hsts-test-missing/",
-        HTTP_HOST=host,
-        secure=True,
-    )
+assert secure_response.status_code == 404
 
-    assert secure_response.status_code == 404
+assert secure_response.headers.get(
+    "Strict-Transport-Security"
+) == "max-age=3600"
 
-    assert secure_response.headers.get(
-        "Strict-Transport-Security"
-    ) == "max-age=3600"
+insecure_response = client.get(
+    "/production-hsts-test-missing/",
+    HTTP_HOST=host,
+    secure=False,
+)
 
-    insecure_response = staged_client.get(
-        "/production-hsts-test-missing/",
-        HTTP_HOST=host,
-        secure=False,
-    )
+assert insecure_response.status_code == 301
 
-    assert insecure_response.status_code == 301
+assert "Strict-Transport-Security" not in (
+    insecure_response.headers
+)
 
-    assert "Strict-Transport-Security" not in (
-        insecure_response.headers
-    )
-
-    assert insecure_response["Location"].startswith(
-        "https://taskflow.example.com/"
-    )
+assert insecure_response["Location"].startswith(
+    "https://taskflow.example.com/"
+)
 """)
 
     def test_production_request_body_size_boundary(self):

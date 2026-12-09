@@ -257,9 +257,12 @@ prepared; it does not provision them automatically.
    private files. Restrict mappings to the intended directories.
 6. Verify the hosting proxy's HTTPS signalling before trusting any
    forwarded header. `SECURE_SSL_REDIRECT` and secure cookies are
-   enabled by default. The current configuration deliberately leaves
-   `SECURE_PROXY_SSL_HEADER=None` and HSTS disabled until deployment
-   verification; do not enable either blindly or suppress check warnings.
+   enabled by default. After successful live HTTPS verification, the
+   initial HSTS policy is host-only with a one-hour max-age (3600 seconds).
+   Subdomain coverage and preload remain disabled. The proxy setting
+   remains `SECURE_PROXY_SSL_HEADER=None`; do not trust forwarded headers
+   blindly. Verify the live HSTS header after reload. Do not suppress
+   deployment warnings; document the intentional HSTS scope.
 7. Reload the hosted application and verify valid HTTPS, redirect
    behaviour, cookie security, custom 404/500 handling, static assets,
    public catalogue images, role restrictions and the three demo logins.

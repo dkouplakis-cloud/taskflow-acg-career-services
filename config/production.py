@@ -101,8 +101,8 @@ X_FRAME_OPTIONS = "DENY"
 # Enable only after verifying the deployment proxy.
 SECURE_PROXY_SSL_HEADER = None
 
-# Introduce HSTS after successful HTTPS verification.
-SECURE_HSTS_SECONDS = 0
+# Initial host-only HSTS policy after successful live HTTPS verification.
+SECURE_HSTS_SECONDS = 3600
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_HSTS_PRELOAD = False
 
