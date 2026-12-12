@@ -6,7 +6,6 @@ authenticated users with appropriate ownership.
 """
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_protect
@@ -17,14 +16,12 @@ from tasks.models import Task
 from collections import defaultdict
 from .forms import ProjectForm
 from .models import Project
-from calendar import Calendar
 from .transactions import workspace_write_transaction
 from core.permissions import (
     career_services_staff_required,
     is_career_services_staff,
     workspace_required,
 )
-from datetime import date
 from .permissions import (
     can_modify_project_tasks,
     visible_projects_for_user,

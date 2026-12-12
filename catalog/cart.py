@@ -80,22 +80,3 @@ def sanitize_cart(stored_cart):
         cart[item_id] = quantity
 
     return cart
-
-
-def save_cart(request, cart):
-    """
-    Save cart contents into the Django session.
-    """
-
-    previous_cart = load_cart(request)
-
-    if previous_cart != cart:
-        request.session.pop(
-            CHECKOUT_ATTEMPT_SESSION_KEY,
-            None,
-        )
-
-    request.session[CART_SESSION_KEY] = cart
-
-    # Explicitly mark the session as changed.
-    request.session.modified = True

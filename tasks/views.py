@@ -1,6 +1,5 @@
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import (
     get_object_or_404,
     redirect,
@@ -11,7 +10,6 @@ from django.urls import reverse
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
 from .models import Task
-from projects.models import Project
 from .forms import TaskForm
 from core.permissions import workspace_required
 from projects.transactions import workspace_write_transaction

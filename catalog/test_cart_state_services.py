@@ -12,7 +12,6 @@ from unittest.mock import patch
 from django.contrib.auth import (
     BACKEND_SESSION_KEY,
     HASH_SESSION_KEY,
-    SESSION_KEY,
     get_user_model,
 )
 from django.contrib.auth.models import AnonymousUser
